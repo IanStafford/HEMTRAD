@@ -655,3 +655,25 @@ with open("sweeps/params_meshChkStress.txt", "w") as f:
         f.write(f"mc_sin_{tag}|{FE};occSafe=1;Vd_stress=28.0;stressStep=1.0;meshY={{{my}}};damPeak=1.5e18;stressOnly=1;"
                 f"stressSaveEvery=1.0{SINd};stressSaveDir={LIB}/meshchk/sin_{tag};stressSavePrefix=sin_{tag}\n")
 print("meshChkStress", len(MESHCHK))
+
+# ---- 2026-11-18 (Ian): threshold damage law (radIV levers damEth / damN0): N = N0 + damPeak*max(0,(E-Eth)/Eref)^m
+# instead of damPeak*(E/Eref)^m, main site only (gate-edge dam2 site and everything else unchanged), no strikes.
+# Both decks load the library's 28 V state, scale 1.5e18, m 4, Eref 5e5. Each m 4 threshold case rescales damPeak so
+# N at E* = 6.3e5 V/cm (SiN's 28 V field under the T-gate overhang, y 0.5, 20 nm down) equals the baseline's 3.8e18;
+# HighK's field there is 3.1e5. T_sin_pow repeats C_p1.5_N0 with the new driver (default path, must reproduce it);
+# T_sin_eth0 must equal it. m 0 controls at damPeak 1.5e18 (the baseline's N at Eref): uniform over the window
+# (power law) and a step where E > 3e5 (threshold law).
+ESTAR = 6.3e5
+def ethPk(eth):
+    return f"{1.5e18 * (ESTAR / (ESTAR - eth))**4:.2g}"
+rowsT = [("T_sin_pow", G28, "damPeak=1.5e18"),
+         ("T_sin_eth0", G28, "damPeak=1.5e18;damEth=0.0;damN0=0.0")]
+for deck, base in (("sin", G28), ("hk", G28HK)):
+    rowsT += [(f"T_{deck}_eth{k}e5", base, f"damPeak={ethPk(k * 1e5)};damEth={k}e5") for k in (2, 3, 4)]
+    rowsT += [(f"T_{deck}_eth3e5_N0_1e17", base, f"damPeak={ethPk(3e5)};damEth=3e5;damN0=1e17"),
+              (f"T_{deck}_m0", base, "damPeak=1.5e18;damM=0"),
+              (f"T_{deck}_eth3e5_m0", base, "damPeak=1.5e18;damM=0;damEth=3e5")]
+with open("sweeps/params_radEth1.txt", "w") as f:
+    for lab, base, lev in rowsT:
+        f.write(f"{lab}|{base};{lev}\n")
+print("radEth1", len(rowsT))

@@ -9,6 +9,8 @@
 #   - biased-irradiation part (damPeak > 0): acceptor traps whose density follows the
 #     lateral field |dEpsi/dy| at the irradiation bias (Vg_stress, Vd_stress):
 #       N = min(damMax, damPeak * (E/damEref)^damM)   for 0 <= x <= damXmax (um)
+#     or, with damEth set (threshold law, 2026-11-18),
+#       N = min(damMax, damN0 + damPeak * max(0, (E-damEth)/damEref)^damM)
 #     Trap level / hot-electron capture as in the trap model (trapLevel, hotEb, ...).
 #   - lumped gate-drain leakage Rgd (ohm*mm, 0 = none): the localized leakage paths
 #     ion strikes leave (steps in the irradiation monitor) are 3D, not in a 2D cut;
@@ -17,7 +19,7 @@
 # hot-electron FillStep at each Id-Vd point.
 # damList (optional): several damage settings after ONE stress solve, e.g.
 #   set damList {{d1 {damPeak 1e17 damM 2}} {d2 {damPeak 3e17 damM 3}}}
-# each entry {suffix {lever value ...}} (damPeak/damM/damEref/damMax/damXmax/damY*/damIns*/Rgd/hotTau);
+# each entry {suffix {lever value ...}} (damPeak/damM/damEref/damEth/damN0/damMax/damXmax/damY*/damIns*/Rgd/hotTau);
 # (insTrapSign must be set before the model is sourced, i.e. as a task lever, not in damList)
 # outputs get the prefix ${tag}_<suffix>. Traps are reset (ThawTraps) between entries.
 # Outputs (prefix $tag): <tag>_IdVg.csv (Vg, Id_dev, Id_ext mA/mm),
@@ -70,6 +72,12 @@ if {![info exists damMax]}    { set damMax 1.0e19 }
 if {![info exists damXmax]}   { set damXmax 0.05 }    ;# um below the AlGaN top
 if {![info exists damYmin]}   { set damYmin -1.0e3 }  ;# um; damage window along y (diagnostic,
 if {![info exists damYmax]}   { set damYmax 1.0e3 }   ;#   default = whole device)
+# threshold law for the first site (2026-11-18): damEth (V/cm) set -> N = damN0 + damPeak*max(0,(E-damEth)/damEref)^damM,
+# capped at damMax, same window. No field damage below damEth; damM 0 is then a step (damPeak where E > damEth, not
+# 0^0 = 1 everywhere). damN0 (cm^-3) is a field-independent floor over the window. damEth "" = power law (old
+# behaviour). damM 0 with the power law is the field-independent control: damPeak uniform over the window.
+if {![info exists damEth]}    { set damEth "" }
+if {![info exists damN0]}     { set damN0 0.0 }
 # passivation damage (branch, 2026-10-24): fixed charge in the insulator layer
 # damInsXmin <= x < 0 (um above the AlGaN top), density from the field there at the
 # stress bias: N = min(damMax, damInsPeak*(E/damInsEref)^damInsM), charge sign
@@ -180,7 +188,7 @@ if {![info exists hotTau]}    { set hotTau 1.0e-14 }
 if {![info exists fillIters]} { set fillIters 4 }
 if {![info exists fillRelax]} { set fillRelax 0.5 }
 
-set useTraps [expr {$radState eq "post" && ($damPeak > 0.0 || $damInsPeak > 0.0 || $dam2Peak > 0.0 || $dam3Peak > 0.0 || [llength $damList] > 0 || [llength $damSites] > 0 || [llength $damGauss] > 0 || [llength $damTube] > 0 || [llength $damRod] > 0)}]
+set useTraps [expr {$radState eq "post" && ($damPeak > 0.0 || $damN0 > 0.0 || $damInsPeak > 0.0 || $dam2Peak > 0.0 || $dam3Peak > 0.0 || [llength $damList] > 0 || [llength $damSites] > 0 || [llength $damGauss] > 0 || [llength $damTube] > 0 || [llength $damRod] > 0)}]
 set trapEn $useTraps
 set trapShape field
 
@@ -426,13 +434,22 @@ flush $sf
 
 # Switch the damage in at rest (Vg = Vd = 0) for the present damage levers.
 proc DamageIn {tg} {
-    global damPeak damM damEref damMax damXmax damYmin damYmax sf
+    global damPeak damM damEref damMax damXmax damYmin damYmax sf damEth damN0
     global damInsPeak damInsM damInsEref damInsXmin damField damInsField
     global dam2Peak dam2M dam2Ymin dam2Ymax dam2Field dam2Eref dam2Xmax damNexp damNref dam3Peak dam3Ymin dam3Ymax damSites damGauss damTube trackFieldM damMax deviceDim damRod gaussFieldM
+    if {$damEth eq "" && $damN0 != 0.0} { error "damN0 needs the threshold law (set damEth)" }
     ThawTraps
     set fld [expr {$damField eq "tot" ? "EstressT" : ($damField eq "ne" ? "EstressNE" : "Estress")}]
-    set n "($damPeak*exp($damM*log($fld/$damEref+1.0e-30)))"
+    if {$damEth eq ""} {
+        set n "($damPeak*exp($damM*log($fld/$damEref+1.0e-30)))"
+    } else {
+        # field term in a data field (FLOOXS's parser has a fixed buffer): damPeak*(E>Eth)*max(0,(E-Eth)/Eref)^m
+        sel z=($fld-$damEth)/$damEref name=DamThr
+        sel z=$damPeak*($fld>$damEth)*exp($damM*log(0.5*(DamThr+abs(DamThr))+1.0e-30)) name=DamThr
+        set n "DamThr"
+    }
     if {$damNexp != 0.0} { set n "($n*exp($damNexp*log(ElecStress/$damNref+1.0e-30)))" }
+    if {$damEth ne ""} { set n "($damN0+$n)" }
     set n "(0.5*($n+$damMax-abs($n-$damMax)))*(x>=0.0)*(x<=$damXmax)*(y>=$damYmin)*(y<=$damYmax)"
     if {$dam2Peak > 0.0} {
         set f2 $fld
@@ -505,6 +522,7 @@ proc DamageIn {tg} {
     }
     sel z=TrapN
     puts $sf "$tg damPeak=$damPeak damM=$damM damEref=$damEref damField=$damField damNexp=$damNexp damNref=$damNref damXmax=$damXmax damY=$damYmin..$damYmax peakN(GaN)=[lindex [peak GaN] 1] at [lrange [peak GaN] 2 3] peakN(AlGaN)=[lindex [peak AlGaN] 1]"
+    if {$damEth ne ""} { puts $sf "$tg threshold law damEth=$damEth damN0=$damN0" }
     if {$dam3Peak > 0.0} { puts $sf "$tg dam3Peak=$dam3Peak dam3Y=$dam3Ymin..$dam3Ymax" }
     if {$dam2Peak > 0.0} {
         puts $sf "$tg dam2Peak=$dam2Peak dam2M=$dam2M dam2Field=$dam2Field dam2Eref=$dam2Eref dam2Y=$dam2Ymin..$dam2Ymax"
