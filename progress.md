@@ -2397,3 +2397,10 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - Still running locally on the trimmed pack: 28 V end-to-end check, both transfer curves, field script to 50 V.
 - 20:35: local checks of the trimmed pack all done. 28 V end-to-end identical; transfer curves identical to the untrimmed pack apart from the off-state (≤1e-9 A/mm at Vg ≤ −3.5 V); field script to 50 V on HighK, 46.5 V on SiN (stopped by convergence; was 22 V before the damping/bisection fixes). Trimmed copy swapped in as the pack. Waiting on 52800059 for the 28 V strike curves, then zip and send.
 - **fxFieldStrike1 52761027 read (72 of 72 completed; 25 HighK runs gave up at 9.2-11.9 V, flat when they stopped; no SiN give-ups, no cores, no Tcl errors).** HighK is flat in all 36 runs (946-961 mA/mm, no fall over 1 mA/mm). SiN has one drop in most runs (0.4-2.9 V, 3-100%, current low afterwards); two drops only with a single strike at base 8e17 (band 2e17: 282 → 152 at 1.0-1.3 V, 328 → 231 at 6.8-8.0 V; trap 0.40: 100% + 29% at 9.1-10.1 V). Two or three strikes in y 0.47-0.65 never add drops (one pocket). Contrast yes, steps with strike count no. Figure `figures/rad/fpfix/fieldstrike1.png` (`analysis/plot_fxFieldStrike1.py`). **Decision for Ian:** what next (see the message of 21:30).
+
+## 2026-11-30 Data pack 28 V runs read (52800059)
+
+- **52800059 finished (both tasks COMPLETED: SiN 2 d 17 h, HighK 3 d 2 h, 4.1-4.2 GB).** Each task solved its own 28 V stress (reached 28 V; peak lateral field GaN 8.7e5 V/cm SiN, 5.0e5 HighK) and ran pre, then 0-3 strikes, all to 12 V except the SiN pre curve (stopped at 10.4 V, no convergence). No GAVE UP or errors in any log.
+- SiN equals the HPG study `fx_M_m5fix_F_lev0.4` (N0, n7e+18 N1-3) to 0.00 mA/mm at all 121 points: 1 / 1 / 2 / 3 drops. HighK (first run at 0.40 eV / 7e18 on m5fix): flat without strikes (952 mA/mm at 12 V), 1 / 2 / 3 drops with 1 / 2 / 3 strikes. KB: `step-search-28v`.
+- The 10 strike CSVs are in the pack's figures/ (pack outside the repo); final review of the pack running, then zip and send to Ian.
+- HPG master was down on Nov 30; reconnected with one Duo push (Ian approved).
