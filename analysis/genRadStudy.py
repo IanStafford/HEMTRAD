@@ -29,6 +29,7 @@ Studies (STUDIES, in build order; each writes sweeps/params_<name>.txt; driver r
   2026-11-22     fxRadHV fxRadStrike2 fxRadStrikeN fxSeeMap28 (DRV=seeIV) fxMeshStressM10
   2026-11-25     fxFieldStrike1
   2026-11-24     fxNoCut28 fxStrikeField28 (DRV=seeIV); the 28 V rounds remade on the fixed box (FX28_ROUNDS; built once radparams.R_28V is set)
+  2026-12-03     fxFsMeshStress fxFsMeshLoad
 Each function's docstring says what the study is for. Results and job IDs are in progress.md and the KB
 (kb/results/damage-region-map.md, kb/results/step-search-28v.md, kb/results/fp-contact-fix.md).
 
@@ -55,6 +56,7 @@ import sys
 
 from radparams import (
     BASE_1104, B_OS17_1112, B_RADCHK2_1107, B_RADEB1_1109, B_S28_1112, B_S28_1115, DAM2_GATE, DECK_FILE, FIXLIB,
+    FSMESH, HOMELIB,
     HPG_RESULTS, INS, LIB, LIB_MESH, LIB_SRC, LIB_STRESS_1115, LOAD28_HK_1117, LOAD28_SIN_1117, M2P5, MESHCHK,
     NB_DECKS, NB_RADFINAL8_1026, PRE, PULSED_GAUSS_1107, SEE28_1118, SIN, SKIP, STRIKES_Y, SURF, Y_ALL, Y_GATE,
     Y_GD, Y_SD, Study, by_label, fine, fpfix_state, gauss, gauss_w, join, lib_state, load_at_1117, meshchk_state,
@@ -1002,6 +1004,44 @@ def fxStrikeField28(see):
     return rows
 
 
+def fxFsMeshStress(lib):
+    """2026-12-03 (Ian: "resume research"; option 1 of Nov 25, mesh-check the field-scaled single-strike cases with
+    two SiN drops). Their strikes (y 0.47-0.65) sit on the 10 nm part of every earlier mesh, so new 28 V stresses:
+    SiN on fs5 and fs2p5, HighK on fs5 (radparams.FSMESH), with the fpFixStress levers, saved every volt to the HPG
+    home (HOMELIB; the ee1 /blue quota is full)."""
+    rows = []
+    for lab, lev in fpFixStress(lib):
+        deck = "sin" if "rfdevice_SiN.tcl" in lev else "hk"
+        for m in (("fs5", "fs2p5") if deck == "sin" else ("fs5",)):
+            new = swap(lev, LIB_MESH, "meshY={" + FSMESH[m] + "}")
+            new = swap(new, f"stressSaveDir={FIXLIB}/{deck}_Vg-10;stressSavePrefix=fpfix_{deck}_Vg-10",
+                       f"stressSaveDir={HOMELIB}/fsmesh/{deck}_{m};stressSavePrefix=fx_{deck}_{m}")
+            rows.append((f"fx_fsmesh_{deck}_{m}", new))
+    return rows
+
+
+def fxFsMeshLoad(fs1):
+    """2026-12-03: the fxFieldStrike1 lines on the fxFsMeshStress 28 V states (state and meshY swapped). SiN on fs5
+    and fs2p5: band 2e17 with 8e17 strikes, trap 0.30, N0-N3 (N1 gave two drops on the library mesh), and band 3e17
+    with 8e17 strikes, trap 0.40, N0 and N1 (two drops); HighK on fs5: band 2e17 with 8e17 strikes, N0 and N1
+    (flat on the library mesh). N0 is the N1 line without the strike."""
+    base = by_label(fs1)
+    cases = {"sin": (("d2e17_b8e17", (0, 1, 2, 3)), ("d3e17_b8e17_lev0.4", (0, 1))), "hk": (("d2e17_b8e17", (0, 1)),)}
+    rows = []
+    for deck, meshes in (("sin", ("fs5", "fs2p5")), ("hk", ("fs5",))):
+        for m in meshes:
+            for case, ks in cases[deck]:
+                for k in ks:
+                    lev = base[f"fx_fs1_{deck}_{case}_N{max(k, 1)}"]
+                    if k == 0:
+                        lev = swap(lev, ";damGaussF={{0.55 0.0 0.03 8e17}};gaussFieldMF=4.0", "")
+                    lev = swap(lev, f"stressLoad={fpfix_state(deck)}",
+                               f"stressLoad={HOMELIB}/fsmesh/{deck}_{m}/fx_{deck}_{m}_Vd028.00.str.gz")
+                    lev = swap(lev, LIB_MESH, "meshY={" + FSMESH[m] + "}")
+                    rows.append((f"fx_fsm_{deck}_{m}_{case}_N{k}", lev))
+    return rows
+
+
 # The 28 V rounds (each study's rows on the fixed-box library and mesh states, field-dependent damage rescaled by
 # R_28V). Rows that load a state above 28 V are dropped (round E vs30). rad28strike (superseded by round S,
 # rad28strikeL) is not remade. Not built until R_28V is set, so the generator stays unchanged until then.
@@ -1101,6 +1141,8 @@ STUDIES = [
     Study("fxNoCut28", fxNoCut28, ("fpFixLoad",), base=LOADSIN),
     Study("fxStrikeField28", fxStrikeField28, ("fxSeeMap28",), base=("SEE28_1118", SEE28_1118), driver="seeIV"),
     Study("fxFieldStrike1", fxFieldStrike1, ("fpFixLoad",), base=LOADSIN),
+    Study("fxFsMeshStress", fxFsMeshStress, ("stressLib",), base=BLIB),
+    Study("fxFsMeshLoad", fxFsMeshLoad, ("fxFieldStrike1",), base=LOADSIN),
 ]
 if R_28V is not None:
     STUDIES += [Study("fx" + n[0].upper() + n[1:], fx28_study(n), (n,), base=LOADSIN) for n in FX28_ROUNDS]
