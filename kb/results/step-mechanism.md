@@ -1,24 +1,70 @@
 ---
 title: Why the 28 V strike curves step
 tags: [results, rad-model, strikes, mechanism]
-date: 2026-11-19
-source: progress.md 2026-11-19 (pre-fix marker 2026-11-20); HPG jobs radStepDiag 51998840, radStepDiag5b 52018703, meshChkLoad_m5fix 51939192; fact-checked by three independent agents (workflow wf_0a18b21d-f13)
+date: 2026-12-04
+source: progress.md 2026-11-19 and 2026-11-24; commit 55bbe89 (fixed-contact re-check, 2026-12-03, figures and scripts); HPG jobs radStepDiag 51998840, radStepDiag5b 52018703, meshChkLoad_m5fix 51939192 (old box); fxRadStepDiag 52610361, fxRadStepDiag5 52610362, fpFixScale28 52385669, fpFixScale28b 52585664 (fixed contact); old-box reading fact-checked by three independent agents (workflow wf_0a18b21d-f13)
 ---
 # Why the 28 V strike curves step (each drop is one damaged spot switching)
 
-**Pre-fix.** Every run here loaded a 28 V stress state saved with the old FP contact box, so during the stress the drain edge of the T-gate head sat near 0 V instead of −10 V. The mechanism and numbers below are pre-fix; the stress and the key series are being rerun ([[fp-contact-fix]]).
+**Geometry.** The mechanism was worked out on runs with the old FP contact box (2026-11-19), in which the T-gate head's drain edge sat near 0 V instead of −10 V during the stress. It was re-checked on the fixed contact ([[fp-contact-fix]]): the stress band alone on 2026-11-24 (0.46-0.57 V across the band when its drop starts, for stress scales 5e17-7e17), and the same nine vdCuts cases with strikes on 2026-12-03 (next section). The picture holds: each damaged spot switches once about 0.5 V sits across it (0.46-0.60 V at 13 first switches on the fixed contact, against 0.46-0.59 V at 14 on the old box), the same pockets switch in the same order, and the mesh moves the later steps as before. The detailed numbers in "The mechanism", the row A table and "Why the steps move with the mesh" are from the old-box runs unless marked.
 
-**Setup.** Diagnostic reruns of the [[step-search-28v]] cases with `vdCuts=1` ([[levers]]). SiN deck, 28 V stress damage (scale 1.5e18), Vg +1 V, hotEb 1.0 eV. Strikes are 6e18 (σ 40 nm) at y 0.8 / 1.6 / 2.4 µm with trap level 0.30 eV, except E_lev0.4_N2 (0.40 eV) and C_n8e18_N2 (8e18). Case labels (C_N0, A_N1, B_N2, A_N3, row A) and the meshes (library, m5fix) are defined in the Labels section of [[step-search-28v]].
+**Setup.** Diagnostic reruns of the [[step-search-28v]] cases with `vdCuts=1` ([[levers]]). SiN deck, 28 V stress damage (scale 1.5e18 on the old box, 6e17 on the fixed contact; the labels keep p1.5), Vg +1 V, hotEb 1.0 eV. Strikes are 6e18 (σ 40 nm) at y 0.8 / 1.6 / 2.4 µm with trap level 0.30 eV, except E_lev0.4_N2 (0.40 eV) and C_n8e18_N2 (8e18). Case labels (C_N0, A_N1, B_N2, A_N3, row A) and the meshes (library, m5fix) are defined in the Labels section of [[step-search-28v]].
 
 **Runs and what they cut.**
-- radStepDiag 51998840: library mesh, 0-3 strikes. Cuts along the channel at every Id-Vd point, 1 nm below the AlGaN/GaN interface (x 0.016 µm): filled traps, electrons, lateral field, TeTrap.
-- radStepDiag5b 52018703: the four 5 nm ("m5fix") cases plus the library 1-strike case. Also cuts mid-barrier (x 0.008 µm).
-- Barrier filling is seen directly at 10 of the 14 first switches. For the 4 library-only ones (C_N0, B_N2 ×2, A_N3) it is inferred from the 2DEG cut.
+- radStepDiag 51998840 (old box): library mesh, 0-3 strikes. Cuts along the channel at every Id-Vd point, 1 nm below the AlGaN/GaN interface (x 0.016 µm): filled traps, electrons, lateral field, TeTrap.
+- radStepDiag5b 52018703 (old box): the four 5 nm ("m5fix") cases plus the library 1-strike case. Also cuts mid-barrier (x 0.008 µm).
+- On the old box, barrier filling is seen directly at 10 of the 14 first switches. For the 4 library-only ones (C_N0, B_N2 ×2, A_N3) it is inferred from the 2DEG cut.
+- fxRadStepDiag 52610361 and fxRadStepDiag5 52610362 (fixed contact, 2026-11-24): the same nine cases (`fx_D_` and `fx_D5_` labels); both sets also cut mid-barrier (x 0.008 µm).
 - The cuts don't change the curves: they are identical to the original runs to the last digit.
-- Tools: read the cuts with `analysis/vdcuts.py`, tabulate the drops with `analysis/vdcutsDropTable.py`, plot with `analysis/plot_pocketVolts.py`.
+- Tools: read the cuts with `analysis/vdcuts.py`, tabulate the drops with `analysis/vdcutsDropTable.py`, plot with `analysis/plot_pocketVolts.py`; for the fixed-contact re-check also `analysis/pocketSwitches.py` and `analysis/plot_pocketThreshold.py` (next section).
 - **Cut resolution:** FLOOXS's `print1d` samples on a plot grid of at most 500 points per direction, merging the closest pairs ([[flooxs-gotchas]]). The library mesh has 520 y lines and m5fix 554, so some 5 nm cells are sampled at ~10 nm in the cuts. Pocket voltages are integrals and robust, but peak fields and widths below ~10-20 nm are approximate.
 
-## The mechanism
+## Fixed-contact re-check
+
+### Stress band only (2026-11-24, verified from the fpFixScale28/28b cuts)
+
+SiN, stress damage only, fixed FP contact, per-Vd cuts (`vdCuts=1`, jobs 52385669 and 52585664), N0 5e17 to 7e17 cm⁻³:
+- **The ∫|Ey| over the damaged band (y 0.45-0.72 µm) when the first drop starts is 0.57 / 0.56 / 0.51 / 0.46 / 0.46 V** for N0 5 / 5.5 / 6 / 6.5 / 7e17 (0.12-0.15 V already at Vd 0.1). So the ~0.5 V threshold seen on the old geometry holds on the corrected one for the stress band, over a scale range where the drop itself changes from 60 to 212 mA/mm. At 1e18 and 1.5e18, where the curve collapses, it is 0.41 and 0.45 V.
+- At N0 6e17 the drop runs 398 → 266 mA/mm between 1.6 and 2.0 V. The GaN-side damage (5.3e18 cm⁻³) is full throughout; the barrier traps (x 0.008) at y 0.58 fill from 5.3e17 to 3.7e18, and the 2DEG there falls from 1.0e19 to 2.4e18.
+- Max TeTrap in the band: 362 K at 1.6 V, 709 K at 2.0 V, 1313 K at 12 V.
+
+### With strikes (2026-12-03; fxRadStepDiag 52610361, fxRadStepDiag5 52610362)
+
+The nine vdCuts cases of the old-box diagnostics, rerun on the fixed contact at stress scale 6e17: library C_N0, A_N1, B_N2 and A_N3; 5 nm (m5fix) C_N0, A_N1, E_lev0.4_N2 and C_n8e18_N2; and the library A_N1 again.
+
+Figures and scripts (commit 55bbe89):
+- `figures/rad/fpfix/pocket_threshold_fixed.png` (`analysis/plot_pocketThreshold.py`): the voltage across each pocket when it first switches, old box against fixed contact, with the Vd and the Id drop of each switch.
+- `figures/rad/fpfix/pocket_volts_fixed.png` (library 0-3 strikes and the 5 nm one-strike case) and `pocket_volts_fixed_m5.png` (the four 5 nm cases): Id-Vd with each drop coloured by the pocket that switches, and the pocket voltages against Vd, with the old-box runs dashed (`analysis/plot_pocketVolts.py --ref`).
+- `figures/rad/fpfix/diag/{lib_C_N0,lib_A_N1,lib_B_N2,lib_A_N3,m5_E_lev0.4_N2}.png`: channel profiles before and after each drop (`analysis/plot_vdcutsDrops.py`).
+- `analysis/pocketSwitches.py` prints, per run, each pocket's voltage at Vd 0.1 and where it reaches 0.5 V, its switch (the first Vd at which its voltage rises by at least 0.7 V per V of drain voltage on two consecutive 0.1 V steps), the barrier fill before and after, and every drop with the pocket it is attributed to.
+
+Results:
+- **The threshold holds.** At every one of the 13 first switches with a drop of at least 8 mA/mm, the ∫|Ey| across the pocket was 0.46-0.60 V (old box: 0.46-0.59 V at 14). Two more first switches cost under 8 mA/mm: the y 2.4 pocket with 3 strikes (library, as on the old box) and the y 0.8 pocket with 2 strikes at 0.40 eV (5 nm), which dropped 15 mA/mm on the old box.
+- **The same pockets switch, in the same order,** at the same Vd within 0.3 V, except the two 5 nm stress-band switches, which come 0.6 V later (Vd at the switch, Id drop in mA/mm, from `pocket_threshold_fixed.png`):
+
+| Run | Pocket | Old box | Fixed contact |
+|---|---|---|---|
+| library, 0 strikes | stress band | 1.6 V, 115 | 1.6 V, 132 |
+| library, 1 strike | y 0.8 | 1.9 V, 105 | 1.8 V, 110 |
+| | stress band | 6.1 V, 53 | 6.2 V, 66 |
+| library, 2 strikes | y 1.6 | 2.1 V, 8 | 2.1 V, 8 |
+| | y 0.8 | 3.0 V, 83 | 2.9 V, 81 |
+| library, 3 strikes | y 2.4 | 2.4 V, under 8 | 2.4 V, under 8 |
+| | y 0.8 | 4.4 V, 64 | 4.1 V, 65 |
+| 5 nm, 0 strikes | stress band | 1.6 V, 115 | 1.6 V, 132 |
+| 5 nm, 1 strike | y 0.8 | 1.8 V, 21 | 1.8 V, 24 |
+| | stress band | 3.1 V, 56 | 3.7 V, 43 |
+| 5 nm, 2 strikes, 0.40 eV | y 1.6 | 1.4 V, 33 | 1.4 V, 33 |
+| | y 0.8 | 2.4 V, 15 | 2.2 V, under 8 |
+| | stress band | 6.3 V, 56 | 6.9 V, 59 |
+| 5 nm, 2 strikes, 8e18 | y 1.6 | 1.4 V, 106 | 1.4 V, 103 |
+| | y 0.8 | 3.3 V, 56 | 3.1 V, 46 |
+
+- **The second stage is still there on the library mesh.** The one-strike curve drops 387 → 276 mA/mm at 1.8-2.2 V (y 0.8 pocket), 403 → 337 at 6.2-6.7 V (stress band) and 388 → 220 at 10.2-11.0 V (the y 0.8 pocket's second stage; old box 398 → 222 at 10.0-10.8 V; table rule, at least 8 mA/mm). On the 5 nm mesh the second stage is again missing: two drops only (`pocket_volts_fixed.png`, `figures/rad/fpfix/meshchk_steps_fixed.png`).
+- **With 2 and 3 strikes the stress band again does not switch** (library), and in every multi-strike run the pocket nearest the drain again switches first (`pocket_volts_fixed.png`, `pocket_volts_fixed_m5.png`).
+- **The mesh effect stays.** On the 5 nm mesh the one-strike y 0.8 drop is 24 mA/mm against 110 on the library, and the stress band then switches at 3.7 V instead of 6.2 V (old box: 21 against 105 mA/mm, 3.1 against 6.1 V).
+
+## The mechanism (old box; the fixed-contact re-check above agrees)
 
 1. **Each damaged spot is a partly depleted "pocket" in the 2DEG.**
    - The damage on the GaN side (x 0.016) is completely filled at rest and stays constant through the sweep (IonAcceptor = TrapN).
@@ -27,7 +73,7 @@ source: progress.md 2026-11-19 (pre-fix marker 2026-11-20); HPG jobs radStepDiag
 2. **The pockets sit in series along the channel and share the drain voltage.** The voltage across a pocket is measured as the integral of |Ey| over its y range (stress 0.45-0.72, strikes 0.72-1.1, 1.45-1.85, 2.25-2.65 µm).
    - This overcounts slightly: |Ey| counts the pocket's own built-in barrier on both flanks. That already gives 0.13-0.24 V at Vd 0.1, against 0.006-0.012 V over undamaged stretches.
 3. **Each first switch came once ~0.5 V sat across the pocket.**
-   - The |Ey| integral was 0.46-0.59 V at every one of the 14 first switches with a drop of at least 8 mA/mm (6 on the library mesh, 8 on the 5 nm mesh).
+   - The |Ey| integral was 0.46-0.59 V at every one of the 14 first switches with a drop of at least 8 mA/mm (6 on the library mesh, 8 on the 5 nm mesh). On the fixed contact: 0.46-0.60 V at 13 (above).
    - Counting field reversals inside the pocket as negative gives 0.36-0.59 V.
    - Reaching 0.5 V is necessary but not always enough. With 2 strikes (library), the stress band holds 0.50-0.54 V from Vd 10.6 to 12 V without switching: TeTrap stays at 365-379 K and there is no runaway.
 4. **What happens at the switch.**
@@ -42,7 +88,9 @@ source: progress.md 2026-11-19 (pre-fix marker 2026-11-20); HPG jobs radStepDiag
    - Its high-field region spreads toward the drain into nearly undamaged channel: n falls 2-10× at y 0.94 and 1.74, where TrapN is ~1e16.
    - Some extra fill happens in one core cell (y 0.81: 1.5 → 5.3e18; y 1.62: 4.6 → 6.1e18).
 
-## What switches in the deliverable's row A (library mesh, `figures/rad/step28/diag/pocket_volts.png`)
+## What switches in the deliverable's row A (old box, library mesh, `figures/rad/step28/diag/pocket_volts.png`)
+
+Fixed-contact version: `figures/rad/fpfix/pocket_volts_fixed.png` and the table in the re-check above (same pockets, same order).
 
 | Strikes | Drops (≥ 8 mA/mm) | What switches |
 |---|---|---|
@@ -57,7 +105,7 @@ source: progress.md 2026-11-19 (pre-fix marker 2026-11-20); HPG jobs radStepDiag
 - **Drop size varies.** It depends on the spot, the strike density and the mesh, and is not yet understood. In row A the far strikes' switches cost under 10 mA/mm. With 8e18 strikes on the 5 nm mesh the y 1.6 strike's switch costs 106 mA/mm (263 → 156).
 - **Order of switching.** In every case run, the pocket nearest the drain switched first (barrier-confirmed in 4 runs). The margin can be small: on the 5 nm E and C runs the y 0.8 pocket was filling alongside y 1.6 until y 1.6 switched. Much of the drain-side pockets' lead in |Ey| integral is already there at Vd 0.1. Why the drain side leads is not established.
 
-## Why the steps move with the mesh
+## Why the steps move with the mesh (old box; the effect stays on the fixed contact, see the re-check)
 
 **What the 5 nm check mesh actually changes** (true node positions, from a VTK export of locally built meshes):
 - m5fix is a clean 5 nm over y 0.64-0.96, where the library mesh has 4.8-19.6 nm (9.5-17.2, mean 13, at 0.76-0.90).
@@ -72,22 +120,15 @@ source: progress.md 2026-11-19 (pre-fix marker 2026-11-20); HPG jobs radStepDiag
 - So on the 5 nm mesh the stress band reaches its threshold sooner (0.55 V at Vd 3.1 against 0.36 V) and switches at 3.1-3.6 V instead of 6.1-6.6 V.
 - The y 0.8 drop itself shrinks from 105 to 20 mA/mm. The stress-band drop keeps its size (56 vs 53 mA/mm).
 
-**The second-stage switch near 10.5 V doesn't happen on 5 nm, and the voltage share doesn't explain why.** The 5 nm y 0.8 pocket carries 5.76 V at Vd 10.0 (6.00 on the library mesh), passes 6 V at 10.4 and reaches 7.5 V at 12 V without switching. This is open.
-
-## Corrected geometry, stress band only (2026-11-24, verified from the fpFixScale28/28b cuts)
-
-SiN, stress damage only, fixed FP contact, per-Vd cuts (`vdCuts=1`, jobs 52385669 and 52585664), N0 5e17 to 7e17 cm⁻³:
-- **The ∫|Ey| over the damaged band (y 0.45-0.72 µm) when the first drop starts is 0.57 / 0.56 / 0.51 / 0.46 / 0.46 V** for N0 5 / 5.5 / 6 / 6.5 / 7e17 (0.12-0.15 V already at Vd 0.1). So the ~0.5 V threshold seen on the old geometry holds on the corrected one for the stress band, over a scale range where the drop itself changes from 60 to 212 mA/mm. At 1e18 and 1.5e18, where the curve collapses, it is 0.41 and 0.45 V.
-- At N0 6e17 the drop runs 398 → 266 mA/mm between 1.6 and 2.0 V. The GaN-side damage (5.3e18 cm⁻³) is full throughout; the barrier traps (x 0.008) at y 0.58 fill from 5.3e17 to 3.7e18, and the 2DEG there falls from 1.0e19 to 2.4e18.
-- Max TeTrap in the band: 362 K at 1.6 V, 709 K at 2.0 V, 1313 K at 12 V.
-- Not checked on the corrected geometry: discrete strikes (no cuts), the second-stage drops and the series order of switching.
+**The second-stage switch near 10.5 V doesn't happen on 5 nm, and the voltage share doesn't explain why.** The 5 nm y 0.8 pocket carries 5.76 V at Vd 10.0 (6.00 on the library mesh), passes 6 V at 10.4 and reaches 7.5 V at 12 V without switching. This is open, and the same happens on the fixed contact.
 
 ## Open
 
 - Drop size per switch (some ~100 mA/mm, some under 10).
 - Why reaching ~0.5 V is sometimes not enough (2-strike stress band).
 - Why the drain-side pocket switches first.
-- Why the second-stage switch is missing on the 5 nm mesh.
-- Whether the steps converge at 2.5 nm. The old-box 2.5 nm stress (meshChkStress2p5 52044407) was cancelled at Vd 20 on Nov 20; fixed-box 5 nm and 2.5 nm stresses are queued (fpFixMesh 52135538). The 5 nm m5fix B_N2 and A_N3 cases have no vdCuts run.
+- Why the second-stage switch is missing on the 5 nm mesh (old box and fixed contact).
+- The 2.5 nm mesh. On the fixed contact the plain-strike series ran at 2.5 nm (trap 0.40 / 7e18: 1 / 2 / 3 drops at both 5 and 2.5 nm; 0.30 / 8e18: 2 / 3 / 3 at 5 nm, 1 / 2 / 3 at 2.5 nm; [[step-search-28v]]). Those runs (fxRadStepM3 52610365) recorded vdCuts, but the pocket analysis has not been run on them. The 5 nm m5fix B_N2 and A_N3 cases have no vdCuts run on either geometry.
+- The field-scaled strikes: fxFieldStrike1 52761027 ran with `vdCuts=0` (no per-Vd cuts), so a pocket analysis of the field-scaled strikes needs a vdCuts rerun (fxFsMeshLoad 54018786 also has `vdCuts=0`). Their two-drop single-strike cases are being mesh-checked on fs5 / fs2p5 ([[step-search-28v]]).
 
 Related: [[step-search-28v]], [[hot-electron-capture]], [[trap-model]], [[rad-literature-steps]], [[fp-contact-fix]].

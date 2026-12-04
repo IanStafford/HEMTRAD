@@ -1,8 +1,8 @@
 ---
 title: Device structure
 tags: [device]
-source: model/rfdevice.tcl, model/rfdevice_SiN.tcl
-date: 2026-11-20
+source: model/rfdevice.tcl, model/rfdevice_SiN.tcl; progress.md 2026-11-20 to 2026-11-25
+date: 2026-12-04
 ---
 # Device structure (`model/rfdevice.tcl`)
 
@@ -29,7 +29,7 @@ date: 2026-11-20
 
 **SiN deck.** `model/rfdevice_SiN.tcl` is the same structure with the three HighK region lines changed to Nitride ([[highk-vs-sin]]); select it with the `deviceDeck` lever. Mesh lines and geometry are identical.
 
-**FP contact (fixed 2026-11-20).** Before 2026-11-20 the FP contact box was x −0.571 … −0.150, y 0.284 … 0.886. It reached past the FP metal into the T-gate head, so the head's top surface and the top of its drain wall were FP contact nodes. During the 28 V stress (Vg −10 V, FP 0 V) the head's drain corner sat at about −0.5 to −0.6 V instead of the gate potential. The box now matches the FP metal; the deck lever `fpBoxOld 1` rebuilds the old box, only to reproduce pre-fix runs. Every stress state saved before the fix carries the old box ([[fp-contact-fix]], [[stress-library]]).
+**FP contact (fixed 2026-11-20).** Before 2026-11-20 the FP contact box was x −0.571 … −0.150, y 0.284 … 0.886. It reached past the FP metal into the T-gate head, so the head's top surface and the top of its drain wall were FP contact nodes. During the 28 V stress (Vg −10 V, FP 0 V) the head's drain corner sat at about −0.5 to −0.6 V instead of the gate potential. The box now matches the FP metal; the deck lever `fpBoxOld 1` rebuilds the old box, only to reproduce pre-fix runs. Every stress state saved before the fix carries the old box and loads only with `fpBoxOld 1`. Every current 2D result after the Nov 11 model was rerun on the fixed box (the A1 list of [[fpfix-rerun-list]]), the 28 V studies from the fixed-box stress library ([[fp-contact-fix]], [[stress-library]]). Not rerun: 3D, the superseded explorations (A2), rad28strike, round E's 30 V rows and radEth1. Without a stress the change is small: the rad-device pre-irradiation curves moved by at most 1.2%, and the HfO2 calibration curve (Vd 10 V) is 2-5% lower between Vg −2.5 and −1.75 V (rms 1.8 → 2.6%, no refit) ([[calibration]]).
 
 - Source/drain have Gaussian contact doping (1e19 peak, ~0.03 µm depth) so they are ohmic.
 - Barrier height `phiB` sets Vth rigidly ([[calibration]], `model/Metal.tcl`).

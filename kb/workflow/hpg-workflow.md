@@ -1,6 +1,7 @@
 ---
 title: HiPerGator workflow
 tags: [workflow, hpg]
+date: 2026-12-04
 ---
 # HiPerGator (HPG) workflow
 
@@ -19,7 +20,9 @@ The binding rules (ask before sbatch/scancel, connection-failure procedure) are 
 - `ssh hpg-tmux` — attach (or create) the tmux session `hemtrad` (`RemoteCommand bash -lc "module load tmux && tmux new -A -s hemtrad"`, tmux 3.5 is a module; `screen` is in `/usr/bin`).
 Non-interactive use: `ssh -o BatchMode=yes hpg-login7 'bash -lc "module load tmux; tmux send-keys -t hemtrad \"<cmd>\" Enter"'`, read back with `tmux capture-pane -p -t hemtrad`. The session survives the master dropping (verified: created, then reattached from a separate connection). Use it for long `rsync`s, builds, `srun --pty` interactive jobs (they keep running while detached), HPG-side watchers; **never `flooxs` on the login node**. A login-node reboot (maintenance) kills the session; `sbatch` jobs are unaffected. Ian can attach from his laptop with the same alias if his config has it (`ssh hpg`, then `ssh login7`, `module load tmux`, `tmux attach -t hemtrad`).
 
-**Paths:** `/home/ianstafford/blue/ee1/ianstafford` (the HEMTRAD checkout and worktrees, stock FLOOXS, every sweep's `results/`) is in the 40 GB NFS home. `/blue/ee1/ianstafford` is the real `/blue`: the HEMTRAD stress library (`stress/`, [[stress-library]]), FANGS (`flooxs-pyplot/`, `runs/`, `conda/envs/fangs`) and HEMTRAD-FANGS. They are separate directories. Write each path exactly as [[repo-locations]] and the params files give it; a `stressLoad=/blue/ee1/ianstafford/stress/...` path is correct.
+**Paths:** `/home/ianstafford/blue/ee1/ianstafford` (the HEMTRAD checkout and worktrees, stock FLOOXS, every sweep's `results/`) is in the 40 GB NFS home. `/blue/ee1/ianstafford` is the real `/blue`: the HEMTRAD stress library (`stress/`, [[stress-library]]; the fsmesh states of 2026-12-03 on are in the home, see Storage below), FANGS (`flooxs-pyplot/`, `runs/`, `conda/envs/fangs`) and HEMTRAD-FANGS. They are separate directories. Write each path exactly as [[repo-locations]] and the params files give it; a `stressLoad=/blue/ee1/ianstafford/stress/...` path is correct.
+
+**Storage: the ee1 `/blue` is full (since 2026-11-30; checked again 2026-12-04).** The group's `/blue` is at its 1 TB quota (1024 G of 1 T on Dec 4; `blue_quota` shows only the group total and Ian's share, 13.4 GB, not the other members), so nothing new can be written there until the group frees space. New run folders and saved states go to the HPG home instead: the data-pack job 53609574 ran in `~/blue/ee1/ianstafford/dataPack_fs_run/`, and the fsmesh stresses save to `/home/ianstafford/blue/ee1/ianstafford/stress/fsmesh/` (`analysis/radparams.HOMELIB`, [[stress-library]]). The home had 17 of 40 GB used on Dec 4 (HEMTRAD 4.8 GB, of which results 4.7; old worktrees `HEMTRAD-wt` 4.4 GB; `sensitivityAnalysis` 1.5 GB; `.vscode-server` 4.3 GB; four FLOOXS core files, 5.0 GB on disk). Deletion candidates in both places were put to Ian on Dec 4; nothing has been deleted.
 
 **Commands:** always a login shell with a quoted heredoc:
 ```bash
@@ -48,9 +51,9 @@ $FLXSHOME/release/flooxs script.tcl
 
 **Resources:**
 - `pulsedIV` (Oct era): `--cpus-per-task=1 --mem=4gb --time=03:00:00` for a 0–3/0–4 V sweep (20–60 min; tasks bisecting through a collapse up to 2 h; Te-ramp/energy-balance runs set 6 h).
-- `radIV.slurm` asks for 1 CPU, 4 GB and 24 h; override `--mem`/`--time` on the `sbatch` line ([[sweep-pattern]]). A run that loads a saved 28 V state (`stressLoad`) and measures takes a few hours; recent ones ask 8 GB and a 2-day limit (16 GB on the 2.5 nm mesh).
-- A 28 V stress solve on 1 CPU takes about a day on the mesh-check meshes (m5fix 24 h); the 2.5 nm mesh (157k points) reached Vd 20 in 21.6 h. Stress jobs ask 8 GB (16 GB on 2.5 nm) and the 4-day limit. In the 84 V library (stressLib 51459840) the SiN task hit that limit and was resumed with `stressResume` (stressLibResume 51998839); HighK finished.
+- `radIV.slurm` asks for 1 CPU, 4 GB and 24 h; override `--mem`/`--time` on the `sbatch` line ([[sweep-pattern]]). A run that loads a saved 28 V state (`stressLoad`) and measures takes a few hours; the 28 V remakes of 2026-11-24 asked 8 GB and a 2-day limit (fxRadStepM3 on the 2.5 nm mesh 12 GB and 4 days).
+- A 28 V stress solve on 1 CPU takes about a day on the mesh-check meshes (old-box m5fix 24 h; HighK fs5 19.2 h) and about two days on the library mesh (fixed-box SiN 47.8 h); the old-box 2.5 nm mesh (157k points) reached Vd 20 in 21.6 h. Stress jobs ask 8 GB (16 GB on the 2.5 nm m2p5 mesh; fxFsMeshStress, fs2p5 included, 8 GB) and the 4-day limit. In the 84 V library (stressLib 51459840) the SiN task hit that limit and was resumed with `stressResume` (stressLibResume 51998839); HighK finished.
 - 3D slices (`deviceDim 3`): the rad3dTrack1 track runs (51061334, z spacing 20 nm at the track, BiCGSTAB) took about 1-1.5 h per Vd point. UMFPACK already fails at 5 z lines (test 51061333, 128 GB): above roughly 50k points it hits its 32-bit index limit, not RAM. Those runs used stock FLOOXS before the brick-gradient bug was found; 3D now needs a build with the brick fix (`~/flooxs-brickfix` locally, or FANGS with the fix on HPG; `CLAUDE.md` §6, [[3d-plan]]).
 - Raise `--mem` on OOM; don't change the deck. Poll every 5 min with a background `sleep 300` loop.
 
-Related: [[sweep-pattern]], [[repo-locations]].
+Related: [[sweep-pattern]], [[repo-locations]], [[stress-library]].

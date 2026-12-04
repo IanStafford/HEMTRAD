@@ -1,32 +1,38 @@
 ---
 title: Pre/post-irradiation model (HPD vs SiN, biased heavy-ion)
 tags: [results, radiation, model]
-date: 2026-10-25
-source: drivers/radIV.tcl (developed on explore/rad-model, merged to main 2026-11-04); sweeps/params_rad*.txt (the Oct 24 radFine params are only in git history, commit 0fbf0ce); progress.md 2026-10-23 to 2026-11-20
+date: 2026-12-04
+source: drivers/radIV.tcl (developed on explore/rad-model, merged to main 2026-11-04); sweeps/params_rad*.txt, params_fpFix*.txt and params_fx*.txt (the Oct 24 radFine params are only in git history, commit 0fbf0ce); analysis/radparams.py (R_NOV11, R_28V); progress.md 2026-10-23 to 2026-12-04
 ---
 # Pre/post-irradiation model (HPD vs SiN, biased heavy-ion)
 
-> **Current model (as of 2026-11-20; pre-fix, being rerun, [[fp-contact-fix]])**
-> - **Stress:** off-state at Vg −10 / Vd 28 V (Ian, 2026-11-12), with `occSafe 1`. Runs load the saved 28 V state from the stress library instead of solving the stress again ([[stress-library]]).
-> - **Damage** ([[damage-model]]): lateral-field acceptor damage N = damPeak·(E_lat/5e5)⁴ for y ≥ 0.30 µm in the top 50 nm, at **damPeak 1.5e18**. That is the 28 V scale closest to the Nov 11 collapse (refit below) and the base scale of the step search (rounds A-M2; round A also tried 1.6-1.8e18, rad28strikeL 2e18). **No decision on the scale is recorded:** 1.6-1.8e18 was proposed on Nov 17 with no recorded answer (round A ran them stress-only: one drop each).
-> - **Traps and capture:** acceptor level 0.30 eV, hot-electron fill-only capture with **hotEb 1.0 eV** and hotTau 1e-14. The Vth shift comes from surfCharge −4e11 cm⁻² and 5e17 cm⁻³ AlGaN acceptors under the gate (dam2).
-> - **Parameters:** the library lines in `sweeps/params_stressLib.txt` and the loading runs in `sweeps/params_radStep*.txt`, all written by `analysis/genRadStudy.py`.
-> - **Results at 28 V and 1.5e18:** SiN biased drops once, 395 → 273-281 mA/mm at 1.6-2.0 V on the library, m10 and m5fix meshes, then creeps up. HighK biased does not collapse (956 mA/mm at 10 V, rad28fit). Vth +0.21 V on both decks (round S, rad28strikeL 51763582, against the pre runs).
-> - **Mesh caveat:** the stress-only drop is mesh-converged. Strike steps after the first drop move with the mesh. The mesh-robust stepped series (strikes on top of this model) is in [[step-search-28v]], the mechanism in [[step-mechanism]].
-> - **FP contact fix (2026-11-20):** every result in this note used the old FP contact box, which held the T-gate head's drain edge near 0 V during the stress instead of −10 V. The library, the step series and the Nov 11 model are being rerun with the fixed box (fpFixStress 52134552, then fpFixLoad; fpFixEB1 52134554).
-> - **Not reproduced by the stress damage alone:** a second SiN step, the current staying down after the drop, and onset moving later at higher Vg.
+> **Current model (as of 2026-12-04; fixed FP contact, [[fp-contact-fix]])**
+> - **Geometry:** everything in this box uses the fixed FP contact box (2026-11-20; deck lever `fpBoxOld`, default 0). The old box held the T-gate head's drain edge near 0 V during the stress instead of −10 V. With the fixed box the same damage scale gives about 5× more damage at the 17.66 V stress, so the damage scales were refitted (4.7× lower at 17.66 V, 2.5× lower at 28 V) and every current result after the Nov 11 model (the A1 list of [[fpfix-rerun-list]]) was rerun. Not rerun: superseded explorations (radExp1-3, rad28strike, round E's three 30 V rows), the branch-only radEth1 and 3D.
+> - **Stress:** off-state at Vg −10 / Vd 28 V (Ian, 2026-11-12), with `occSafe 1`. Runs load the saved 28 V state from the fixed-box stress library (fpFixStress 52134552, `/blue/ee1/ianstafford/stress/fpfix/`) instead of solving the stress again ([[stress-library]]).
+> - **Damage** ([[damage-model]]): lateral-field acceptor damage N = damPeak·(E_lat/5e5)⁴ for y ≥ 0.30 µm in the top 50 nm, at **damPeak 6e17**. That is `R_28V` = 0.4 times the old-box 1.5e18 (`analysis/radparams.py`): the fixed-box SiN stress-only curve closest to the old-box 1.5e18 curve C_p1.5_N0 (rms 11.8 mA/mm; fpFixScale28 52354341 / 52385669, fpFixScale28b 52585664; figure `figures/rad/fpfix/scale28_fit.png`, `analysis/plot_fxScale28.py`). The y ≥ 0.30 cut-off no longer matters: moving it to y 0.0 changes the stress-only curves by 0.1-0.7 mA/mm rms on both decks (fxNoCut28 52605290).
+> - **Traps and capture:** acceptor level 0.30 eV, hot-electron fill-only capture with **hotEb 1.0 eV** and hotTau 1e-14. The Vth shift comes from surfCharge −4e11 cm⁻² and 5e17 cm⁻³ AlGaN acceptors under the gate (dam2); neither depends on the stress field.
+> - **Parameters:** the fixed-box library lines in `sweeps/params_fpFixStress.txt`, the stress-only scale lines in `sweeps/params_fpFixScale28.txt` / `params_fpFixScale28b.txt` and the loading runs in `sweeps/params_fx*.txt`, all written by `analysis/genRadStudy.py` (the 28 V remakes rescale every field-dependent density by `R_28V` through `radparams.fx28_rows`).
+> - **Results at 28 V and 6e17:** SiN biased drops once, 398 → 266 mA/mm at 1.6-2.0 V, then creeps up to 428 at 11.9 V (old box at 1.5e18: 395 → 281 and 432 at 12 V). The single stress-only drop holds on the library, 10 nm, 5 nm and 2.5 nm meshes ([[step-search-28v]]). HighK biased stays flat (961 mA/mm at 11.0 V).
+> - **The Nov 11 model (17.66 V stress) on the fixed contact:** damPeak **1.5e18** instead of 7e18 (`R_NOV11` = 1.5/7; fpFixScaleEB1 52223190; figures `figures/rad/fpfix_scale_eb1.png` and `figures/rad/fpfix/nov11_IdVd.png`). SiN biased 376 → 223 mA/mm at 1.5-2.0 V and 397 at 10 V; HighK biased flat, 955 at 10 V. The old curve's second SiN dip near 7 V does not appear. This refit curve is the reference in the fixed-contact step figures.
+> - **Strikes on top of the 28 V model** ([[step-search-28v]], mechanism in [[step-mechanism]]): plain Gaussian strikes step SiN with strike count (trap 0.40 eV / 7e18: 1 / 2 / 3 drops for 1 / 2 / 3 strikes on the 5 nm and 2.5 nm meshes; trap 0.30 / 8e18: 1 / 2 / 3 at 2.5 nm, 2 / 3 / 3 at 5 nm), but HighK drops with the same strikes, and no strike density gives SiN steps with HighK flat. Field-scaled strikes keep HighK flat and give SiN one drop (two only with one dense strike).
+> - **The data-pack model (Ian, 2026-11-30; revision sent 2026-12-01):** the model in which HighK stays flat and SiN drops. A weak E⁴ stress band at **damPeak 2e17** (no SiN drop on its own: 939 mA/mm at 12 V) plus 1-3 field-scaled strikes (`damGaussF`, base density **8e17** cm⁻³ at 5e5 V/cm times (E/5e5)⁴, σ 30 nm, at y 0.55 / 0.50+0.60 / 0.47+0.56+0.65 µm), trap level **0.30 eV**, library mesh, everything else as above. Its strike curves are the fxFieldStrike1 study (52761027, `figures/rad/fpfix/fieldstrike1.png`). All 8 pack curves (0-3 strikes, both decks; 6 from job 53609574, SiN N2 and HighK N1 run locally) equal the study runs to 0.0000 mA/mm: N1-3 equal `fx_fs1_<deck>_d2e17_b8e17_N<k>` (fxFieldStrike1), N0 equals `fpscale28_<deck>_d2e17` (fpFixScale28). SiN: 0 / 2 / 1 / 1 drops for 0-3 strikes (939 / 323 / 176 / 325 mA/mm at 12 V); HighK flat in all four (960 mA/mm).
+> - **Open, the mesh check of the pack model:** the single-strike SiN case with two drops (282 → 152 at 1.0-1.3 V, 328 → 231 at 6.8-8.0 V) ran on the library mesh, which is not refined at its strike (5.5-10 nm over y 0.48-0.63, [[mesh]]). It is being rerun on the fs5 and fs2p5 meshes (fxFsMeshStress 54018785, fxFsMeshResume 54243913, fxFsMeshLoad 54018786; [[step-search-28v]]).
+> - **Vth:** +0.21 V on both decks with the old box (round S, rad28strikeL 51763582, against the pre runs). No fixed-contact value is recorded.
+> - **Not reproduced by the stress damage alone:** a second SiN step and the current staying down after the drop (on the fixed contact SiN creeps back to 428 mA/mm at 11.9 V). Onset moving later at higher Vg is not reproduced either; that was found with the old box and has not been re-checked on the fixed contact.
 
 **Superseded (kept below as history):**
+- **The old-box 28 V model (Nov 12-20):** damPeak 1.5e18 with the old FP contact box. SiN biased dropped once, 395 → 273-281 mA/mm at 1.6-2.0 V on the library, m10 and m5fix meshes; HighK biased 956 mA/mm at 10 V (rad28fit); Vth +0.21 V (round S). The 1.6-1.8e18 scales proposed on Nov 17 (no recorded answer) were old-box values too. Replaced by 6e17 on the fixed contact (2026-11-24).
+- **The plain-strike data pack (Nov 25-30):** trap 0.40 eV, 7e18 plain strikes at y 0.8 / 1.6 / 2.4 µm on the m5fix mesh (job 52800059). In it HighK also stepped (1 / 2 / 3 drops for 1 / 2 / 3 strikes). On Nov 30 Ian asked for the pack to use the model in which HighK stays flat and SiN drops, so it was rebuilt on the field-scaled strikes; the plain-strike version is kept outside the repo as `plain_strikes_pack` ([[step-search-28v]]).
 - **The two SiN steps of radFinal8 / radFinal11 (Oct 27):** mesh artifacts. On 10 nm the same set rises smoothly (radFine Nov 5, job 49735196).
 - **"Stress at 17 V" (until Nov 11):** `occSafe` removed the solver limit on Oct 29 (rad28a 48206375 reaches 28 V). The pre-occSafe final runs (radFinal8 through radEB1 / radEB2) were really stressed at about 17.6-17.7 V, radEB1 at 17.66 V.
 - **hotEb 0.5 (radFinal5 to radFinal11):** replaced by 1.0 eV on Nov 11, because 0.5 gives no collapse on a fine mesh.
 - **The hand-placed second SiN site (dam3, Oct 26):** dropped on Nov 11. Its drops are mesh-sensitive (radEB2 50470082).
 - **The n·E access-region damage (Oct 25):** dropped on Oct 26. Its band is larger in HighK, the wrong deck direction.
 - **Under-gate acceptors 1.5e17 (radFinal5):** 5e17 from radFinal8 on.
-- **The Nov 11 model (17.66 V stress, `sweeps/params_radFinal12.txt`):** replaced by the 28 V stress on Nov 12. It stays the reference curve (radEB1) in the step figures, and fpFixEB1 reruns it with the fixed box.
+- **The Nov 11 model (17.66 V stress, `sweeps/params_radFinal12.txt`):** replaced by the 28 V stress on Nov 12. Its old-box curve (radEB1, damPeak 7e18) was the reference in the old-box step figures. On the fixed contact it needs damPeak 1.5e18 (fpFixScaleEB1 52223190, in the box above).
 - **Open points settled later:** "the final set is unchanged pending Ian's decision" (Nov 5) and "the final model stays at 0.5 unless Ian decides otherwise" (Nov 9) were settled on Nov 11. "Running (radExp2)" (Nov 12) now has its result.
 
-Below: the goal, the driver and tools, then the record of each step in date order, with numbers as found at the time.
+Below: the goal, the driver and tools, then the record of each step in date order, with numbers as found at the time. **Every run in these dated sections used the old FP contact box (the pre-fix box).** Of them, the Nov 11 model, the 28 V refit (rad28fit) and the Nov 12-14 checks (radHV, radStrike2, radStrikeN) were remade on the fixed contact ([[fp-contact-fix]], [[fpfix-rerun-list]]); the rest are history and were not rerun.
 
 Goal (2026-10-23): one model that reproduces, **qualitatively** (Ian, 2026-10-25), the measured pre- and post-irradiation behaviour of the HPD (#11) and SiN (#35) devices, irradiated non-biased and biased (Vg −10 / Vd 28 V) with high-LET heavy ions. The measured data are kept untracked (`data/rad_y2/`, `kb/results/measured-rad-y2.md` on the workstation only), so this note gives model numbers and qualitative comparisons only.
 
@@ -97,7 +103,7 @@ The radFine row is the Oct 24 study (job 47562303). `sweeps/params_radFine.txt` 
 
 ## Caveats (2026-10-25)
 - The off-state stress solve stopped at Vd 17 V (Vdg ≈ 27 V; NaN in the minority quasi-Fermi levels in the depleted AlGaN), not 28 V. The damage scale absorbs the field magnitude. **Fixed 2026-10-29:** with `occSafe 1` the stress reaches 28 V (below).
-- The y ≥ 0.30 µm exclusion of gate-edge damage is a fitting choice. Without it, gate-edge damage collapses both decks equally, which the data don't show. n·E weighting gives no gate-edge damage naturally (no electrons there at stress), but it can't produce the SiN late collapse.
+- The y ≥ 0.30 µm exclusion of gate-edge damage is a fitting choice. Without it, gate-edge damage collapses both decks equally, which the data don't show (old box; on the fixed contact the cut-off makes no difference, fxNoCut28 52605290). n·E weighting gives no gate-edge damage naturally (no electrons there at stress), but it can't produce the SiN late collapse.
 - The measured SiN collapse steps down twice (event-like damage); the stress damage alone gives one step. In Oct the steps came from a second site added by hand; since Nov 17 they come from strikes ([[step-search-28v]]).
 - The leakage (Rgd) and the low-Vd contact offset (V0, from radFit) are lumped elements.
 
@@ -241,7 +247,7 @@ Each row is one mechanism, no stress solve, ratios against the undamaged referen
 - **Vth alone can't separate these.** Ron and gm can: gate-local routes leave Ron within 2%, whole-device routes raise it, and channel-depth routes cost gm.
 - **One lever for two effects?** A whole-device route gives the Vth shift and a small Ron rise together, which the current model does with two levers (`dam2Peak`, `surfCharge`). Not yet tested against measured data.
 - **Dielectric charge isn't a Vth route.** At the gate it reaches only +0.03 V at 1e18, because there's no dielectric under the gate foot.
-- **Back-gating works but takes a lot of charge.** The model's buffer is undoped and holds no electrons to fill levels at 0.30–1.7 eV: at 1.7 eV, IonAcceptor is about 4e-9 cm⁻³ out of 5e17 (local check). A level of 3.3 eV does fill, 58–100% at 1e16 (local check). With it (radVth3, job 49614033), +0.108 V takes 1e17 cm⁻³ over 1.3 µm, a sheet of about 1e13 cm⁻², roughly ten times what surface charge needs for a similar shift.
+- **Back-gating works but takes a lot of charge.** The model's buffer is p-type (8e16 cm⁻³ acceptors, `model/rfdevice.tcl`) and holds almost no electrons to fill levels at 0.30–1.7 eV: at 1.7 eV, IonAcceptor is about 4e-9 cm⁻³ out of 5e17 (local check). A level of 3.3 eV does fill, 58–100% at 1e16 (local check). With it (radVth3, job 49614033), +0.108 V takes 1e17 cm⁻³ over 1.3 µm, a sheet of about 1e13 cm⁻², roughly ten times what surface charge needs for a similar shift.
 - **Reduced polarization needs care on SiN.** `sin_polAll9.7e12`, `sin_polAll9e12` and `sin_polGate0.9` ran hours longer than the rest, retrying in Id–Vd with Qfp not converging. Their Id–Vg is fine.
 
 Reachable size is a separate question: [[rad-literature]] finds no Vth data near 1e7 cm⁻². Candidate high-Vd behaviour isn't covered, since these runs stop at 5 V to save CPU.
@@ -274,6 +280,7 @@ The radFinal8 parameter set with the hot-electron capture barrier at **1.0 eV** 
 - HighK biased: 342 / 951 mA/mm at 1 / 10 V (0.93 / 0.92 of pre), no collapse, gm −2%.
 - SiN biased: 306 at 1 V (0.83), 374 → 255 mA/mm at 1.6–1.8 V, partial recovery to about 390 at 6 V, a dip near 7–8 V, 370 at 10 V (0.36). gm −6%.
 - Not reproduced: the measured second step, the current staying down after the drop, and onset moving later at higher Vg. The steps of the earlier final sets (radFinal8, radFinal11) are mesh artifacts.
+- **On the fixed contact** (2026-11-22, fpFixScaleEB1 52223190, stress pinned at 17.66 V): the same curves need damPeak 1.5e18. SiN biased 376 → 223 mA/mm at 1.5-2.0 V, 300 at 4 V, 397 at 10 V; HighK biased flat, 955 at 10 V, and flat up to 3e18 (889 at 10 V). With the Nov 11 levers unchanged (7e18) SiN collapses completely at 0.1-0.4 V (fpFixEB1 52134554, fpFixEB1p 52140899). Figures `figures/rad/fpfix_scale_eb1.png`, `figures/rad/fpfix/nov11_IdVd.png` ([[fp-contact-fix]]).
 
 ## Exploring from the final set (radExp1 50831893, radExp1c 50892179, 2026-11-11/12, history)
 
@@ -317,8 +324,11 @@ Final set at a true 17.0 V stress (occSafe), biased, plus 0–3 Gaussian strikes
 - HighK has no such limit, so each strike lowers saturation (first strike −136 mA/mm at 10 V, then −45, −27); no collapse.
 - Both: about −0.04 of pre per strike at 1 V, gm −2–3% per strike, Vth +0.21 V unchanged.
 - Figures `figures/rad/strikeN/` (`analysis/plot_radStrikeN.py`); slides https://claude.ai/artifact/JPnVbhvJAwrKyBm2XTFFLs.
+- **Remade on the fixed contact** (fxRadStrikeN 52357003, damage scale ×1.5/7; figure `figures/rad/fpfix/strikeN_IdVd.png`): the SiN drop is 414 → 306 mA/mm with no strike and 413-414 → 341-346 with 1-3 strikes, moving from 1.6-2.0 V to 1.9-2.3 V; a strike adds no new SiN step. HighK has no drops and stays within 1% of the old 10 V currents (956 / 812 / 770 / 744 mA/mm for 0-3 strikes).
 
 ## Stress at 28 V: refit and checks (2026-11-12 to 11-15, history)
+
+Old box throughout. On the fixed contact the 28 V scale is 6e17, not 1.5e18 (fpFixScale28 / 28b, figure `figures/rad/fpfix/scale28_fit.png`; the current-model box and [[fp-contact-fix]]).
 
 Ian moved the final model to a 28 V stress on 2026-11-12. The damage scale was refitted at hotEb 1.0 on 10 nm over y 0.3-2.6 µm (occSafe, Vd step 0.1 V):
 - rad28fit 51040272 (6 tasks) and the three 28 V tasks of radExp3 51021670;
@@ -345,10 +355,12 @@ Figure `figures/rad/step28/rad28fit.png` (`archive/analysis_dayfigs/plot_rad28fi
 - SiN biased, Vg +1: 457 → 370 mA/mm over 1.8-2.4 V, a second dip 528 → 460 over 9.2-12 V, 621 at 28 V.
 - SiN biased, Vg 0: under 8 mA/mm up to 5 V, 600 at 28 V.
 - The pre SiN and non-biased Vg +1 curves stopped early (pre SiN at 17 V, nb SiN at 8.8 V, nb HighK at 10 V).
+- **Remade on the fixed contact** (fxRadHV 52357001, damage scale ×1.5/7; figure `figures/rad/fpfix/strike2_radHV.png`): SiN biased to 23.0 V drops 415 → 257 at 1.6-2.2 V, with further dips at 10.2-11.4 V (456 → 413) and 12.6-14.2 V (429 → 413); HighK biased flat to 14.6 V. Four tasks gave up early (at 10.6, 12.2, 14.8 and 23.2 V); the nb curves now reach 28 V.
 
 **radStrike2 51027921** (8 tasks; true 17.0 V stress): the final SiN set plus one Gaussian strike (3e18, σ 40 nm, AlGaN top) at y 0.8 / 1.2 / 2.0 / 2.4 / 2.8 / 3.1 µm, each with a 5 nm patch round the strike, and two runs with the field damage cut off past y 0.7 and 1.0 µm (10 nm mesh). Figure `figures/rad/radStrike2_pos.png` (`analysis/plot_nov12.py`).
 - Strikes at y 1.2-2.8 give nearly the same curve: 401-403 mA/mm at 2.4 V and 505-506 at 10 V (y 1.2 ended at 8.1 V). At y 0.8 the curve is about 30 mA/mm higher from the drop on (429 at 2.4 V, 533 at 10 V).
 - Cutting the field damage past y 0.7 or 1.0 µm changes nothing; the two cut runs agree to 0.1 mA/mm.
 - The y 3.1 task (nearest the drain) failed in the stress ramp at 7 V (`RAMP GAVE UP`).
+- **Remade on the fixed contact** (fxRadStrike2 52357002, damage scale ×1.5/7; figure `figures/rad/fpfix/strike2_radHV.png`): strikes at y 1.2 to 3.1 µm leave the drop at 414-415 → 307 mA/mm at 1.7-2.1 V and 455 at 10 V, all the same; at y 0.8 it is 413 → 341. The cut-offs at y 0.7 and 1.0 equal the no-strike SiN curve. The old run's second dip at 9.2-10 V is gone.
 
-At the 28 V stress, the strike-step search (rounds S and A-K) and the mesh-robust stepped series are in [[step-search-28v]], and why the curves step is in [[step-mechanism]]. All of it is pre-fix and being rerun ([[fp-contact-fix]]).
+At the 28 V stress, the strike-step search (rounds S and A-K) and the mesh-robust stepped series are in [[step-search-28v]], and why the curves step is in [[step-mechanism]]. All of it was remade on the fixed contact at the 6e17 scale (262 tasks, jobs 52610347-52610365: 260 completed, 2 cancelled; figures in `figures/rad/fpfix/`, commit 55bbe89; [[fpfix-rerun-list]]). Those notes give the fixed-contact results.

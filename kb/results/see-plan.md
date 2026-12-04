@@ -1,8 +1,8 @@
 ---
-title: Single-event transient (ion strike): method and results
+title: "Single-event transient (ion strike): method and results"
 tags: [results, radiation, transient]
-date: 2026-10-29
-source: progress.md 2026-10-29 to 2026-11-19; drivers/seeIV.tcl; sweeps/params_see*.txt
+date: 2026-12-04
+source: progress.md 2026-10-29 to 2026-11-25; drivers/seeIV.tcl; sweeps/params_see*.txt, params_fxSeeMap28.txt, params_fxStrikeField28.txt; deposited-charge unit check 2026-12-03
 ---
 # Single-event transient (ion strike): method and results
 
@@ -28,7 +28,7 @@ Goal (Ian, 2026-10-29): recreate in FLOOXS, as a transient, the single event see
 
 - **2D normalisation: taken** (2026-10-29; Ian asked for "good decisions" on the open items). A 2D cross-section turns the cylindrical track into a slab uniform along the 200 µm width, so the charge per µm of width had to be chosen.
   - The options were: (a) the real track's peak density, which overestimates the total charge ~W/2σ; (b) the total charge spread over the 200 µm width, far too dilute; (c) an effective width W_eff ~ 0.1-1 µm.
-  - Taken: (c), lever `seeWeff`, 1 µm. Every SEE run so far uses 1 µm. **Open:** the planned bracket at 0.1 µm has not been run.
+  - Taken: (c), lever `seeWeff`, 1 µm. Every SEE run uses 1 µm except two tasks of fxStrikeField28 (52605291, 2026-11-25): 0.1 µm at y 0.2 on each deck (below). Those two runs recorded contact currents to 1 ns (`fx_sin_w0.1_y0.2_map_see.csv`, `fx_hk_w0.1_y0.2_map_see.csv`), but only their fields were analysed, so the 0.1 µm strike currents are run but not read.
 - **SRH recombination: taken** (2026-10-29; a physics change, approved). Lever `srhTau` in `model/Continuity.tcl` adds R = np/(τ(n + p)), default off. It was used once, at 1 ns (seeGen1). **Open:** it is still needed before trusting anything past ~1 ns.
 - **Target: taken** (2026-10-29): the prompt strike first, the lasting leakage step later. **Open:** the lasting step needs a damage term that seeIV doesn't have.
 - **R35 bias: taken for the strike runs** (2026-10-29): each device at its slide-legend irradiation bias, HPD at Vg −10 V and SiN at Vg −5 V, Vd 28 V (seeGen1, seeGen2). The seeMap28 maps use Vg −10 on both decks. **Open:** rerun the SiN rad-model stress at the R35 bias? The rad model stresses both decks at Vg −10 ([[rad-model]]).
@@ -41,10 +41,23 @@ Goal (Ian, 2026-10-29): recreate in FLOOXS, as a transient, the single event see
 - **R35 bias:** the slide legend gives a different gate bias for R35 than the −10 V the rad model assumed for both devices (see Decisions).
 
 ## Ion and track
-- Au 2256 MeV, LET 66.8 MeV·cm²/mg → Se ≈ 41 keV/nm in GaN; ~9–10 eV per pair gives ~4.3e10 pairs/cm ≈ 0.7 pC/µm.
+- Au 2256 MeV, LET 66.8 MeV·cm²/mg → Se ≈ 41 keV/nm in GaN; ~9–10 eV per pair gives ~4.3e10 pairs/cm ≈ 0.7 pC per µm of track length.
 - Range ≫ the 1.5 µm stack, so normal incidence gives a uniform vertical track through passivation, AlGaN, GaN:Fe and on into the SiC.
 - Radial Gaussian, σ ~ 20–50 nm (peak ~1e20 cm⁻³).
 - **2D caveat:** a 2D cross-section turns the cylindrical track into a slab uniform along the 200 µm width; the charge per µm of width is set by `seeWeff` (see Decisions).
+
+## Deposited charge: unit check (2026-12-03)
+
+Checked by hand against `drivers/seeIV.tcl` (track profile and `seeGenExpr`), `model/Continuity.tcl` and the run summaries.
+- **Track.** LET 66.8 MeV·cm²/mg × 6.15 g/cm³ = 4.11e5 MeV/cm = 41 keV/nm. At 9.5 eV per pair that is 4.3e10 pairs/cm (`seePairs`), or 6.9e-13 C per µm of track length.
+- **Profile.** N0 = seePairs/(W_eff·√(2π)·σ), with W_eff and σ converted from µm to cm, so the units are cm⁻¹/cm² = cm⁻³. For σ 0.05 µm and W_eff 1 µm, N0 is 3.43e19 cm⁻³, as every summary prints (`peak dN 3.4309e+19`). Integrated over y, ΔN gives seePairs/W_eff per cm of depth and per cm of width.
+- **Pulse.** G = SeeDN·exp(−((t − t0)/τ)²)/(τ√π) is in cm⁻³ s⁻¹, the unit of the continuity equations. Its time integral from t = 0 (t0 = 3τ) is 1 − 1.1e-5, so each point receives ΔN pairs. Generation enters both equations with the sign opposite to the SRH term. Units: correct.
+- **Total in the 2D runs.** The slab runs over x 0 to 1.4 µm of AlGaN and GaN (L = 1.4 µm). Per µm of simulated width, which is the unit of FLOOXS's A/µm currents and of the C/µm charges in this note, the generated charge is q·seePairs·L·(1 µm/W_eff). That is 9.6e-13 C/µm at W_eff 1 µm and 9.6e-12 C/µm at 0.1 µm.
+- **What this corrects.** The "6.9e-13 C/µm deposited" used below for seeGen1 and seeGen2 is the charge per µm of track *length*. The drain charge it was compared with is per µm of device *width*, and in that unit the runs generated 1.4× more (9.6e-13). Against the generated charge, the corrected ratios are:
+  - seeGen1 drain charge by 1 ns: 2.3× (HighK, 2.25e-12 C/µm) and 2.0× (SiN, 1.96e-12), not 3.3× and 2.9×;
+  - seeGen1 holes collected at the bottom contact: 38% of the generated charge (3.7e-13 of 9.6e-13 C/µm), not 54%;
+  - seeGen2 drain charge at the end: 3.1× (HighK) and 2.8× (SiN), not about 4×.
+  The drain still collects more charge than the strike generated, so the reading that the strike opens the channel is unchanged.
 
 ## Quasi-Fermi route (tried 2026-11-02, abandoned: TR-BDF2 first step fails)
 
@@ -66,17 +79,17 @@ What happened: Nilsson's closed form is within 0.5% of FLOOXS f12, and with two 
 3. **Transient driver** `drivers/seeIV.tcl`: done. DC at the strike bias (full drain bias with `occSafe 1`), then the strike, `device time=` with log-growing steps to `seeTend`, contact currents every step, field cuts at log times, maps on request.
 4. **Validation:** partly. At the plateau S + D − B closes to ~1e-6 A/µm (0.03%), and net electrons out equal holes out (seeGen1). Not done: ambipolar spreading in a field-free region, time-step and σ convergence.
 5. **Recombination:** the `srhTau` lever exists (Decisions); one 1 ns run.
-6. **Position scan** (≤ ~30 tasks: source access, gate centre, gate drain edge, T-gate overhang, field-plate edge, drain access, near drain; both decks; both irradiation biases): not run. Strikes so far are at y 0.2, 0.5 and 1.0 µm.
+6. **Position scan** (≤ ~30 tasks: source access, gate centre, gate drain edge, T-gate overhang, field-plate edge, drain access, near drain; both decks; both irradiation biases): not run. Strike currents have been analysed at y 0.2, 0.5 and 1.0 µm. The fixed-contact runs of fxStrikeField28 (done; only their fields read, below) added y 0.53 and 0.8; they also recorded contact currents (`*_map_see.csv`), which have not been analysed.
 7. **Link to the rad model** (where the transient puts the peak fields and currents could place the stress damage and strikes on a physical basis, and the lasting leakage step could be damage left by the event): not done ([[rad-model]], [[step-search-28v]]).
 
 ## First results: seeGen1 (job 49135298, 2026-11-04)
-Generation-pulse strike (`seeMethod gen`, τ 1 ps, `tranSign 1`, W_eff 1 µm, 6.9e-13 C/µm deposited), Vd 28 V. Currents below are magnitudes; drain current flows in, source and bottom-hole current flow out.
-- HighK, y 1.0, Vg −10: Id ~2.3 mA/µm, still near that plateau at 1 ns. Drain charge by 1 ns is 2.25e-12 C/µm, 3.3× deposited. Holes at the bottom contact are 54% of deposited.
-- SiN, y 0.5, Vg −5: Id ~2.0 mA/µm, drain charge 2.9× deposited.
+Generation-pulse strike (`seeMethod gen`, τ 1 ps, `tranSign 1`, W_eff 1 µm, 9.6e-13 C generated per µm of width; the 6.9e-13 C/µm first quoted is per µm of track length, see the unit check), Vd 28 V. Currents below are magnitudes; drain current flows in, source and bottom-hole current flow out.
+- HighK, y 1.0, Vg −10: Id ~2.3 mA/µm, still near that plateau at 1 ns. Drain charge by 1 ns is 2.25e-12 C/µm, 2.3× the generated charge. Holes at the bottom contact are 38% of it.
+- SiN, y 0.5, Vg −5: Id ~2.0 mA/µm, drain charge 2.0× the generated charge.
 - SRH 1 ns: tracks the no-SRH run until a bad step at 0.70 ns, then stalls until the 24 h limit. Discard the last row.
 - Control without a strike stays ≤ ~5e-13 A/µm.
 - The output misses displacement current, so the columns only balance on the plateau.
-- Mechanism (inferred from cuts at x 0.016 and 0.5 µm, HighK at 1 ns vs control): gate barrier gone (DevPsi 3.94 → 2.84, level with the source; Elec ~1e-27 → 1.1e19); buffer flooded (x 0.5 DevPsi 6.37 → 2.94, n ≈ p ≈ 1e18); peak lateral field moves from the gate edge (7e5 V/cm) to near the drain (1.4e6 V/cm at y 3.19). About 3.2e-13 C/µm of holes remain, ~0.9 ns at the 0.35 mA/µm bottom-contact current, so Id should fall over a few ns. seeGen2 then showed the current turning over (next section).
+- Mechanism (inferred from cuts at x 0.016 and 0.5 µm, HighK at 1 ns vs control): gate barrier gone (DevPsi 3.94 → 2.84, level with the source; Elec ~1e-27 → 1.1e19); buffer flooded (x 0.5 DevPsi 6.37 → 2.94, n ≈ p ≈ 1e18); peak lateral field moves from the gate edge (7e5 V/cm) to near the drain (1.4e6 V/cm at y 3.19). About 5.9e-13 C/µm of holes remain (9.6e-13 generated minus 3.7e-13 collected; first given as 3.2e-13 from the per-length 6.9e-13), ~1.7 ns at the 0.35 mA/µm bottom-contact current, so Id should fall over a few ns. seeGen2 then showed the current turning over (next section).
 - Not reproduced yet: the lasting leakage step (no damage term) and the gate current (gate column stays at its DC value).
 
 ## seeGen2 (2026-11-05, job 49511531): decay has started, run stopped at about 1.3 ns
@@ -89,7 +102,7 @@ Same strikes as seeGen1, aimed at 10 ns. Both tasks accepted one bad step (HighK
 | SiN, y 0.5 | 2.02 mA/µm | 0.65 ns | 1.89 mA/µm at 1.38 ns | 2.70e-12 C/µm |
 
 - **The current does turn over**, peaking near 0.7 ns. If the fall from 0.8 ns continued as an exponential, the time constant would be about 3.5 ns (HighK) and 7.6 ns (SiN), so it would take over 10 ns to end. That's an extrapolation from a short stretch.
-- **Charge through the drain is already 4× the deposited 6.9e-13 C/µm.**
+- **Charge through the drain is already 3.1× (HighK) and 2.8× (SiN) the generated 9.6e-13 C/µm** (first given as about 4× against 6.9e-13, the charge per µm of track length; see the unit check).
 - The bad steps came at dt of 6e-11 to 9e-11 s. A rerun would need a maximum time step, and would cost well over a day per task.
 
 ## Current-density maps (2026-11-18, side project after Sun et al., IEEE EDL 46, 813 (2025), Fig. 5)
@@ -105,13 +118,14 @@ Same strikes as seeGen1, aimed at 10 ns. Both tasks accepted one bad step (HighK
   - Electrons: swept out of the track within a few ps; by 100 ps the strike plasma fills the buffer under the off gate and the device conducts 1.68 mA/µm into the drain (1.34 out of the source).
   - So in this HEMT the analogue of the paper's hole path is the p-type buffer to the substrate; there is no hole build-up at the gate as in their Schottky control diode, because the gate can't take hole current. The 28 V off-state bias with SiN and HighK rows followed as seeMap28 (below); SRH (`srhTau`) for times beyond ~1 ns has not been run.
 
-### seeMap28 (job 51945449, 2026-11-19): 28 V off-state, SiN vs HighK (pre-fix)
+### seeMap28 (job 51945449, 2026-11-19; fixed-contact rerun fxSeeMap28 52357004): 28 V off-state, SiN vs HighK
 
 - **Setup:** both decks at Vg −10 / Vd 28 V, unirradiated, strike at y 0.2 µm, τ 2 ps, W_eff 1 µm, to 1 ns. Maps at DC and 3, 6, 12, 30, 100 and 300 ps and 1 ns (`sweeps/params_seeMap28.txt`, 2 tasks, 2-day limit). Figures `figures/see/map28_holeJ.png` and `map28_elecJ.png` (`analysis/plot_seeMaps.py`, one row per deck).
 - **Result: SiN and HighK are nearly identical.**
   - Holes run down the track (~1e6 A/cm² at 6-12 ps) and out through the p-type buffer to the substrate contact: 0.34 mA/µm from 100 ps on in both decks. None reach the gate.
   - The drain current at 1 ns is 1.9-2.0 mA/µm in both (1.91 SiN, 1.96 HighK).
-- **Pre-fix:** these runs had the old FP contact box. Their DC snapshot is where the bug showed up: the T-gate head's drain corner sat at −0.5 to −0.6 V against the FP instead of near −10 V ([[fp-contact-fix]]). The strike at y 0.2 µm lies under the head, so the maps may change with the fixed box. No fixed-box rerun is queued yet.
+- **Old box:** seeMap28 had the old FP contact box. Its DC snapshot is where the bug showed up: the T-gate head's drain corner sat at −0.5 to −0.6 V against the FP instead of near −10 V ([[fp-contact-fix]]).
+- **Fixed-contact rerun (fxSeeMap28 52357004, 2 of 2 done, read 2026-11-24):** the strike transient is unchanged. Drain current at 1 ns: SiN 1.910 mA/µm (old box 1.913), HighK 1.947 (old 1.957). The spurious 4.5e-5 A/µm that flowed between the gate and FP contacts with the old box is gone (~1e-14). Figures `figures/see/map28_fix_holeJ.png` and `map28_fix_elecJ.png`; the field read from these snapshots is in the next section.
 
 ### The field during the strike, fixed contact (2026-11-24; fxSeeMap28 52357004, `figures/see/strike_field_28V.png`)
 
@@ -129,12 +143,12 @@ Lateral field |Ey| on the GaN row at x 16 nm, from the snapshot potentials (`ana
 - The strike adds 11% (SiN) and 19% (HighK) to the head-edge field for a few ps, then the plasma screens it away within about 30 ps. The high field moves to the drain end and stays there to 1 ns (the end of the run), with nearly the same size on both decks.
 - The head-edge DC field ratio to the fourth power is (8.82/7.01)^4 = 2.5 between the fixed and old contact on SiN: the same factor by which the 28 V damage scale was refit (1.5e18 → about 6e17). HighK: 4.3. SiN/HighK: 9.0 with the fixed contact (15 with the old).
 - The gate-foot peak (y 0.15) was as high as the head-edge peak with the old contact (7.4e5) and is 3.7e5 with the fix, so (foot/head)^4 is 3% on SiN and 23% on HighK. The `damYmin` 0.30 cutoff that keeps stress damage off the gate foot was a fitting choice; it may matter much less now. Not tested.
-- **Caveats.** The strike is a 1 µm slab (`seeWeff`), so it screens the field over the whole simulated width, which a real track (about 0.1 µm wide) would not. No traps or damage in these runs. Only one strike position; no unbiased (0 V) strike has been run. The mesh is not refined at y 3.2 or at the head edge, so peak values there are approximate.
+- **Caveats.** The strike is a 1 µm slab (`seeWeff`), so it screens the field over the whole simulated width, which a real track (about 0.1 µm wide) would not. No traps or damage in these runs. Only one strike position here (fxStrikeField28, next section, adds y 0.53 and 0.8 and a 0.1 µm width); no fully unbiased (Vg 0 / Vd 0) strike has been run, since the gate-only control there keeps Vg −10 V. The mesh is not refined at y 3.2 or at the head edge, so peak values there are approximate.
 - If damage follows field to the fourth power times time, the drain end would outweigh the gate edge (E^4 about a third of the head peak, but lasting ~1 ns against ~10 ps). The present model takes the pre-strike DC field only.
 
 ### Gate-only bias, strike position and width (2026-11-25; fxStrikeField28 52605291, `figures/see/strike_field_bias.png`)
 
-Same method and settings as above (Vg −10 V, fixed contact); 7 of 8 runs finished to 1 ns, the gate-only HighK run stopped at 0.14 ns (maps to 104 ps). Lateral field on the 2DEG row.
+Same method and settings as above (Vg −10 V, fixed contact); 7 of 8 runs finished to 1 ns, the gate-only HighK run stuck at 0.14 ns (maps to 104 ps) and was cancelled on 2026-11-25 (Ian). Lateral field on the 2DEG row.
 
 | | DC, head edge (y 0.3-0.725) | DC, gate foot (y 0.15) |
 |---|---|---|

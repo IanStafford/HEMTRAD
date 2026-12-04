@@ -1,8 +1,8 @@
 ---
 title: Damage model (radIV damage laws)
 tags: [model, radiation, damage]
-date: 2026-11-20
-source: drivers/radIV.tcl (StressFields, DamageIn), model/GaN_modelfile_masterD (TrapConc_field), model/Poisson.tcl, sweeps/params_*.txt, progress.md
+date: 2026-12-04
+source: drivers/radIV.tcl (StressFields, DamageIn), model/GaN_modelfile_masterD (TrapConc_field), model/Poisson.tcl, sweeps/params_*.txt, analysis/radparams.py (rescale_damage, R_NOV11, R_28V), progress.md
 ---
 # Damage model (`drivers/radIV.tcl`)
 
@@ -10,7 +10,7 @@ In a post run (`radState post`) radIV writes the radiation damage into the data 
 
 Coordinates are in µm. x is depth: 0 = AlGaN top, the AlGaN is 0 to 0.015, x < 0 is the passivation (the 50 nm SiN layer is -0.05 to 0). y runs along the channel: the gate foot is -0.125 to 0.125.
 
-**FP contact fix.** Every law that reads the stress field depends on the T-gate head potential during the stress, which the 2026-11-20 fix changed. Damage built on a stress state saved before then is pre-fix; being rerun, [[fp-contact-fix]].
+**FP contact fix.** Every law that reads the stress field depends on the T-gate head potential during the stress, which the 2026-11-20 fix changed ([[fp-contact-fix]]). With the fixed box the same damPeak gives about 5× more damage at the 17.66 V stress, so the scales were refitted: the Nov 11 model at 17.66 V goes from 7e18 to 1.5e18 (`R_NOV11` = 1.5/7) and the 28 V model from 1.5e18 to 6e17 (`R_28V` = 0.4), both in `analysis/radparams.py`. The fixed-contact remakes (label prefix `fx_`) multiply every field-dependent density by that ratio through `radparams.rescale_damage`: damPeak; dam2Peak and damInsPeak only when their exponent is non-zero; damGauss only when gaussFieldM ≠ 0; damGaussF always. Plain strikes, uniform dam2 (dam2M 0) and damSites are field-independent and keep their values; a line with dam3Peak, damList, damTube, damRod or trackFieldM set is refused, so no law is skipped silently. Damage built on a stress state saved before the fix is old-box (pre-fix); the studies that were not remade keep that geometry.
 
 ## Stress fields
 
@@ -49,18 +49,18 @@ TrapN is the sum of the terms below. F is the field picked by `damField`, and mi
 
 | Law | Settings | Studies (params files) | Notes |
 |---|---|---|---|
-| 1, lateral field | damM 2 (radCal1), 1 / 2 / 4 (radDam1, 2026-10-23), 4 / 6 (radDam2, radPost), then 4 in nearly every study from radWin and radFine (2026-10-24) on (radIns also 6; radStress, 2026-11-04, 1 / 2 / 4); damEref 5e5 everywhere except radCal1 and radDam1 (the 1e6 default) | Nearly every post study: radCal1, radDam1/2, radWin, radPost, radFit1/2, radFinal-radFinal12, radEB1/2, rad28*, radExp*, radStrike*, radStep*, meshChk*, fpFix*. Also the Oct 24 radFine (job 47562303, params at commit 0fbf0ce) | The final setting is damYmin 0.30, damXmax 0.05, damMax 1e20, m 4 ([[rad-model]]) |
+| 1, lateral field | damM 2 (radCal1), 1 / 2 / 4 (radDam1, 2026-10-23), 4 / 6 (radDam2, radPost), then 4 in nearly every study from radWin and radFine (2026-10-24) on (radIns also 6; radStress, 2026-11-04, 1 / 2 / 4); damEref 5e5 everywhere except radCal1 and radDam1 (the 1e6 default) | Nearly every post study: radCal1, radDam1/2, radWin, radPost, radFit1/2, radFinal-radFinal12, radEB1/2, rad28*, radExp*, radStrike*, radStep*, meshChk*, fpFix*, and the fixed-contact fx* studies (fxRad*, fxMeshChkLoad*, fxNoCut28, fxFieldStrike1, fxFsMeshLoad). Also the Oct 24 radFine (job 47562303, params at commit 0fbf0ce) | The final setting is damYmin 0.30, damXmax 0.05, damMax 1e20, m 4 ([[rad-model]]). On the fixed contact damPeak is 6e17 at 28 V (1.5e18 for the Nov 11 model at 17.66 V), and 2e17 under the field-scaled strikes of the data-pack model. fxNoCut28 moved damYmin to 0.0 with no effect on the fixed contact (0.1-0.7 mA/mm rms) |
 | 1, `damField ne` | damEref 1.0, damM 1-2 | radNE1, radNE2, radNEsmoke | n·E damage in the access region ([[rad-model]]) |
 | 1 with `damNexp` | damNexp 1 | radPhys1 | Hot-electron rate ~ n·E^m |
 | 2, n·E | dam2Field ne, dam2M 1, dam2Eref 1.0 | radFinal, radFinal2, radPhys1 | Ron-like loss that recovers toward high Vd |
-| 2, uniform under the gate | dam2M 0, y -0.125 to 0.125; 1e18 / 3e18 to damXmax in radFinal3, 1.5e17-4e17 in radFinal4-6, 5e17 to x 0.014 (AlGaN only) from radFinal7 on | radFinal3-radFinal12, the Nov 11 model (radEB1/2, fpFixEB1) and the strike-era base line (radExp*, radStrike*, rad28*, radStep*, meshChkLoad*, fpFixLoad) | Hand-placed site under the gate |
+| 2, uniform under the gate | dam2M 0, y -0.125 to 0.125; 1e18 / 3e18 to damXmax in radFinal3, 1.5e17-4e17 in radFinal4-6, 5e17 to x 0.014 (AlGaN only) from radFinal7 on | radFinal3-radFinal12, the Nov 11 model (radEB1/2, fpFixEB1, fpFixScaleEB1) and the strike-era base line (radExp*, radStrike*, rad28*, radStep*, meshChkLoad*, fpFixLoad, fpFixScale28/28b, every fx* load study including fxFieldStrike1 and fxFsMeshLoad) | Hand-placed site under the gate; field-independent, so the fixed-contact remakes keep 5e17 |
 | 2, uniform drain-side site | dam2M 0 (default), y 0.65-1.0 or 1.0-1.6, 1e18 / 3e18 | radFit2 | The first use of dam2, a second strike site toward the drain (the source of the 0.65-1.0 defaults) |
 | 3, uniform | dam3Peak 2e18-6e18 | radFinal6, radFinal8-radFinal11; the SiN final-set tasks of radEB1, radEB2, fpFixEB1 and the Nov 5 radFine (4.5e18) | The hand-placed second SiN site at y 1.0-1.6 (plus one HighK task in radFinal6); dropped from the final model on Nov 11 ([[rad-model]]) |
 | 4, insulator | damInsM 2 / 4 (radIns); damInsM 0 = uniform charge in the 50 nm SiN layer (radFam, radRon, radVth, radVth2); insTrapSign -1 | radIns, radFam, radRon, radVth, radVth2 | [[insulator-traps]], [[ron-increase]] |
 | 5, `damSites` | uniform boxes, with `stressSkip 1` | radChk, radEmit/2/3, radFam, radMap1/2, radMesh, radMulti, radRon, radVth/2/3, and the Nov 5 radFine (job 49735196) | [[damage-region-map]] |
-| 6, plain strikes | Mostly σ 40 nm at the AlGaN top (radStepB, E and J also vary σ or depth), with the E⁴ stress damage | radStrike2, radStrikeN, rad28strike, rad28strikeL, radExp1, radExp2, radStressIO, radStepA-G, radStepDiag/5, radStepM/M2/M3, meshChkLoad_m10/m5fix, fpFixLoad; rad3dRod (2D reference) | [[step-search-28v]], [[step-mechanism]] |
-| 6, field-scaled | gaussFieldM 2 / 4 | radStepH (2, 4), radStepI, radStepJ, fpFixLoad (band b) | One SiN drop per curve, HighK flat ([[step-search-28v]]) |
-| 7, `damGaussF` | gaussFieldMF 4 near the gate, plain far strikes | radStepK | The hybrid: no extra steps from the far strikes |
+| 6, plain strikes | Mostly σ 40 nm at the AlGaN top (radStepB, E and J also vary σ or depth), with the E⁴ stress damage | radStrike2, radStrikeN, rad28strike, rad28strikeL, radExp1, radExp2, radStressIO, radStepA-G, radStepDiag/5, radStepM/M2/M3, meshChkLoad_m10/m5fix; rad3dRod (2D reference). Fixed contact: fxRadStrike2, fxRadStrikeN, fxRad28strikeL, fxRadStepA-G, fxRadStepDiag/Diag5, fxRadStepM/M2/M3, fxMeshChkLoad_m10/m5fix (densities unchanged by the refit). fpFixLoad has such lines but was never run | [[step-search-28v]], [[step-mechanism]] |
+| 6, field-scaled | gaussFieldM 2 / 4 | radStepH (2, 4), radStepI, radStepJ; fixed contact fxRadStepH-J (densities ×0.4). fpFixLoad (band b) was never run | One SiN drop per curve, HighK flat or nearly ([[step-search-28v]]) |
+| 7, `damGaussF` | gaussFieldMF 4 near the gate, plain far strikes (radStepK, fxRadStepK); gaussFieldMF 4 for every strike, σ 30 nm, base density 2e17 / 4e17 / 8e17 at 5e5 V/cm on a weak stress band (fxFieldStrike1; fxFsMeshLoad 8e17 only) | radStepK, fxRadStepK, fxFieldStrike1, fxFsMeshLoad | The hybrid: no extra steps from the far strikes. fxFieldStrike1 with band 2e17 and 8e17 strikes is the data-pack model: HighK flat, SiN one drop, two only with one dense strike ([[rad-model]]) |
 | 8, `damTube` | TRIM-built tracks from `analysis/genRad3d.py` | rad3dTrack1 | [[3d-plan]], [[trim]] |
 | 9, `damRod` | y 0.8, σ 40 nm, 3e18, z 0 to 0.125 / 0.25 / 0.5 | rad3dRod | [[3d-plan]] |
 | `trackFieldM` | | no committed params file | |

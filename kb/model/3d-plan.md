@@ -86,7 +86,10 @@ Related: [[critical-strike]], [[damage-region-map]], [[mesh]], [[flooxs-overview
 
 **TRIM, model-deck stacks** (Au 2256 MeV, full cascades, 200 ions, local, 22 s each; `analysis/trimTrack.py`, `data/trim/*_track.json`):
 - Totals agree with TRIM's own vacancy counts within 3%.
-- Top 50 nm of GaN: 0.21–0.27 vacancies per nm per ion, median radius 1.5–2 nm, on-axis density about 1e17–2e18 cm⁻³.
+- Top 50 nm of GaN: 0.21 (SiN deck) to 0.27 (HighK deck) vacancies per nm per ion, median radius 1.5–2.1 nm.
+  - The on-axis density of the Gaussian fit (sigma from ⟨r²⟩; `peak_cm3` in `data/trim/*_track.json`) is 2.0e17 cm⁻³ on SiN (sigma 13 nm) and 1.1e16 cm⁻³ on HighK (sigma 62 nm).
+  - A few far recoils make that sigma much wider than the median radius, so the core is denser than the fit. Half the vacancies inside a cylinder of radius r50 gives 1.6e19 cm⁻³ (SiN) and 9.7e18 cm⁻³ (HighK).
+  - Corrected 2026-12-03: this line used to say "about 1e17–2e18 cm⁻³". The 2e18 is the SiN deck's AlGaN value (1.9e18), not GaN.
 - Most ions leave no vacancy in the 15 nm AlGaN.
 - Nuclear displacements alone are below the collapse threshold, so the electronic track core (Se about 41 keV/nm in GaN) carries the damage.
 

@@ -1,8 +1,8 @@
 ---
 title: Damage-region map
 tags: [results, radiation, model]
-date: 2026-11-04
-source: progress.md 2026-11-04 to 2026-11-07; radGauss / radGauss2 later-drop comparison read from the synced results on 2026-11-20
+date: 2026-12-04
+source: progress.md 2026-11-04 to 2026-11-07 (fixed-contact comparison 2026-11-21/22); radGauss / radGauss2 later-drop comparison read from the synced results on 2026-11-20
 ---
 # Damage-region map
 
@@ -10,7 +10,7 @@ Empirical map of what a damaged section does, by position, on both decks. Two me
 - **Uniform sites give no real step.** The steps and the position dependence at high Vd in radMap1 were mesh artifacts (radMesh, job 49606872, corrected 2026-11-05). Vth, Ron and gm stand. On a fine mesh, a dense site acts as a current limit set by its density, independent of Vg and mostly of position (radFine Nov 5, job 49735196), and each extra site adds a fixed series resistance (radMulti, job 49735488). These sites used hotEb 0.5.
 - **Gaussian traps at hotEb 1.0 do collapse, converged.** A σ 40 nm Gaussian drops abruptly on 5 nm and 2.5 nm alike (radGauss 50128863, radGauss2 50148046, 2026-11-07). Its later drops (7-9 V) still move with the mesh.
 
-All runs here used the old FP contact box ([[fp-contact-fix]]). Most had no stress solve, so the effect is smaller: the drain half of the T-gate head sat near the FP's 0 V instead of at the gate bias (+1 V for most curves). Two results here rest on a stress solve and are pre-fix: the biased deck check (radChk2, marked below) and the final SiN curve at 10 nm (radFine `sin_final_m10`).
+All runs here used the old FP contact box ([[fp-contact-fix]]), and none of the damaged runs was rerun with the fixed box (only radMap1's undamaged references, as fpFixPre). Most had no stress solve, so the effect is smaller: the drain half of the T-gate head sat near the FP's 0 V instead of at the gate bias (+1 V for most curves); with the fixed box, pre-irradiation and non-biased curves at Vg +1 moved by under 1%. Two results here rest on a stress solve and are pre-fix: the biased deck check (radChk2, marked below) and the final SiN curve at 10 nm (radFine `sin_final_m10`).
 
 ## Mesh check (radMesh, job 49606872, 11 tasks, no crashes)
 
@@ -191,7 +191,7 @@ All three finished with no crashes. Id in mA/mm, Vg +1 unless stated.
 - **The later drops are not converged.** HighK, 0.30 eV, 5e18 at y 1.0: on 5 nm (radGauss) two drops at 7.2–7.8 V (166 → 145) and 8.2–9.1 V (147 → 120); on 2.5 nm (radGauss2) one drop at 7.8–9.1 V (168 → 130). Id at 10 V is the same (123 and 124).
 - **The capture barrier decides it.** The same Gaussian at hotEb 0.5 (the final model's value) loses only 25 mA/mm at 1.8 V, with no collapse. A wider Gaussian (σ 0.1 µm, more charge) at hotEb 1.0 collapses at 1.4 V to about 0 and stays below 4 by 10 V.
 - **Onset barely moves with Vg** (SiN, 0.30 eV): 1.4 V at Vg −1.5, 1.3 V at −0.5 and 0, 1.2–1.3 V at +1. The level after recovery is the same at every Vg, 178–180 at 10 V. That shared, gate-independent level resembles R33. R33's onset moves later at higher Vg; this one doesn't.
-- **The deck contrast survives a fine mesh** (biased, 10 nm over y 0.3–2.0): HighK 952 at 10 V, no collapse (standard mesh 953); SiN one site 503 (standard 500). The difference comes from where the stress field puts damage, not from the mesh (pre-fix; being rerun, [[fp-contact-fix]]).
+- **The deck contrast survives a fine mesh** (biased, 10 nm over y 0.3–2.0): HighK 952 at 10 V, no collapse (standard mesh 953); SiN one site 503 (standard 500). The difference comes from where the stress field puts damage, not from the mesh (pre-fix, not rerun). On the fixed contact the refit Nov 11 model gives the same contrast: SiN 376 → 223 mA/mm at 1.5-2.0 V, HighK flat at 955 mA/mm at 10 V (fpFixScaleEB1 52223190, [[fp-contact-fix]]).
 - **Site B's drops (8e18, hotEb 0.5) persist at 2.5 nm:** 38–102 mA/mm at 5–9.75 V depending on Vg, and they recover within a volt or two. Real, or at least not removed by refinement, but they're dips rather than drops onto a lower line.
 - **Partial release at rest (5 nm):** site A at 10–30% released starts low and rises smoothly to the limit, with no drop. Site B at 10–20% is blocked to 3–4 V, then rises. Site B at 30% and Vg +0.5 drops from 251 to 79 at 7.5 V and then rises (92, 103): the closest thing to R33's shape so far, but one curve, and at a density where dips are common.
 

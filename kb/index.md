@@ -1,7 +1,7 @@
 ---
 title: HEMTRAD knowledge base
 tags: [moc]
-date: 2026-11-20
+date: 2026-12-04
 ---
 # HEMTRAD knowledge base
 
@@ -11,24 +11,24 @@ Second brain for the FLOOXS model of radiation effects in an AlGaN/GaN HEMT (HfO
 
 ## Start here
 - [[project-goal]] — what we are trying to reproduce, in both phases
-- [[current-status]] — where the work stands, open questions, next steps
+- [[current-status]] — where the work stands: what runs on HPG, decisions open for Ian, the current answer on each topic
 - [[glossary]] — terms, symbols and run names (Run F, deep/medium/shallow, strike, pocket, stress library, m5fix …)
 
 ## Device
-- [[device-structure]] — geometry, layers, contacts, coordinates; the FP contact box (fixed 2026-11-20)
-- [[mesh]] — deck spacing, `meshY` refinement and its pitfalls, the library / m10 / m5fix / m2p5 meshes, convergence status
+- [[device-structure]] — geometry, layers, contacts, coordinates; the FP contact box (fixed 2026-11-20, `fpBoxOld`)
+- [[mesh]] — deck spacing, `meshY` refinement and its pitfalls, the library / m10 / m5fix / m2p5 / fs5 / fs2p5 meshes, convergence status on the fixed contact
 - [[mobility-models]] — `field` vs `static`, and the mob* calibration levers
-- [[calibration]] — the Oct 1 fit to the measured HfO2 transfer curve and the 2026-10-23 rad-device baseline
+- [[calibration]] — the Oct 1 fit to the measured HfO2 transfer curve (rechecked with the fixed FP contact on Nov 24: rms 1.8 → 2.6%, no refit) and the 2026-10-23 rad-device baseline
 
 ## Physics model
 - [[trap-model]] — `IonizedAcceptor`, trap memory, freeze/capture
 - [[hot-electron-capture]] — Te from the local field, capture barrier `hotEb`
 - [[insulator-traps]] — static charge in Nitride/HighK; the radIns passivation damage
-- [[damage-model]] — rad-era damage laws (E⁴ stress damage, strikes, field-scaled strikes), which field each uses, which runs used them
+- [[damage-model]] — rad-era damage laws (E⁴ stress damage, plain and field-scaled strikes), which field each uses, the fixed-contact rescaling, which runs used them
 - [[energy-balance]] — ETemp PDE, optional (`eTemp 1`); the local-field model (`eTemp 0`) is standard since 2026-10-16; thermo term parked
 - [[levers]] — every model/driver knob and its default
-- [[model-caveats]] — what the model leaves out or gets wrong
-- [[3d-plan]] — 3D slice of the gate width: FLOOXS support, phases, the brick-gradient fix, results (Nov 12-18)
+- [[model-caveats]] — what the model leaves out or gets wrong, including what was and was not rerun on the fixed FP contact
+- [[3d-plan]] — 3D slice of the gate width: FLOOXS support, phases, the brick-gradient fix, results (Nov 12-18; parked, old FP box)
 
 ## FLOOXS (the simulator, `~/flooxs`)
 - [[flooxs-overview]] — what FLOOXS is, source layout
@@ -45,34 +45,35 @@ Second brain for the FLOOXS model of radiation effects in an AlGaN/GaN HEMT (HfO
 - [[te-ramp]] — the stall fix at the runaway
 
 ## Workflow and tools
-- [[hpg-workflow]] — HiPerGator connection, environment, SLURM rules
+- [[hpg-workflow]] — HiPerGator connection, environment, SLURM rules, storage (the ee1 `/blue` at its 1 TB quota since 2026-11-30)
 - [[sweep-pattern]] — params.txt / task dirs / checks / rsync (index of every params file: `sweeps/README.md`)
-- [[stress-library]] — saved off-state stress states: save, load, resume, the `fpBox` stamp, mesh caveat
+- [[stress-library]] — saved off-state stress states: the fixed-box library and mesh states, the fsmesh states in the HPG home, the old-box library (`fpBoxOld=1` only); save, load, resume, the `fpBox` stamp
 - [[local-runs]] — running FLOOXS on the workstation
 - [[git-conventions]] — what to commit, CRLF files, archiving
 - [[dashboard]] — the work-log artifact and the "wrap up for the day" procedure
-- [[cleanup-plan]] — code legibility clean-up plan and KB audit (2026-11-20): decisions for Ian, staged steps with acceptance tests, the list of KB conflicts
+- [[cleanup-plan]] — code legibility clean-up plan and KB audit (2026-11-20): decisions for Ian, staged steps with acceptance tests, the list of KB conflicts (stages 1-4 done Nov 21; the rest on branch `cleanup-dec03`, verification running on HPG)
 - [[drivers]] — `drivers/radIV.tcl` (the rad model, all work since Oct 23), `drivers/seeIV.tcl` (transients); `drivers/pulsedIV.tcl` (the Sep–Oct curve tracer), `drivers/calibIdVg.tcl` …
-- [[analysis-scripts]] — Python analysis and plotting
+- [[analysis-scripts]] — Python analysis and plotting: the CLI convention, `analysis/common.py`, the params generators, the fixed-contact figure scripts
 - [[notebook]] — `archive/static_mobility/figures.ipynb`, the static-era paper plots
 - [[trim]] — SRIM-2013 TRIM under Wine on the workstation, batch wrapper, HEMT template
 - [[repo-locations]] — the three repo copies, Obsidian vault, flooxs checkouts
 
 ## Results: radiation model (since 2026-10-23, current work)
-Every result here that uses a stress state saved before 2026-11-20 predates the FP contact fix and is being rerun ([[fp-contact-fix]]).
-- [[fp-contact-fix]] — the FP contact covered the drain half of the T-gate head (head drain edge ~0 V instead of Vg during the stress); fixed 2026-11-20, tests of the effect
-- [[fpfix-rerun-list]] — every figure and published page that predates the FP fix: what to remake, what to mark pre-fix, what to spot-check (Nov 22)
-- [[step-search-28v]] — stepped SiN collapse at the 28 V stress with strikes, HighK contrast, field-scaled strikes, mesh checks and the mesh-robust series (rounds S, A-K, M, Nov 17-20)
-- [[step-mechanism]] — why the strike curves step: each damaged pocket switches at ~0.5 V across it (barrier traps fill with hot electrons); pockets in series share the drain voltage (Nov 19)
-- [[rad-model]] — pre/post-irradiation model, HPD vs SiN (qualitative); the Nov 11 model and its history
-- [[damage-region-map]] — what damage in each device region does, one to five sites (Nov 2026)
-- [[ron-increase]] — Ron rise after biased irradiation: candidates and simulations (Nov 2026)
-- [[see-plan]] — single-event transient (ion strike): method as run and results (Oct 29 – Nov 19)
+Rad-era runs submitted after the fix (2026-11-20 afternoon, commit 591715e) use the fixed FP contact ([[fp-contact-fix]]); every current result after the Nov 11 model (the A1 list of [[fpfix-rerun-list]]) was rerun on it. Results that were not rerun keep their old-box numbers: placed damage, the Ron and Vth candidates, 3D, the superseded explorations and radEth1, the pulsed-IV era.
+- [[fp-contact-fix]] — the FP contact covered the drain half of the T-gate head (head drain edge ~0 V instead of Vg during the stress); fixed 2026-11-20; the damage-scale refit (1.5e18 at 17.66 V, 6e17 at 28 V) and the rerun results
+- [[fpfix-rerun-list]] — every figure and published page that predates the FP fix, with its status: current results remade (all done), superseded models marked pre-fix, check families (calibration done, the rest not run)
+- [[step-search-28v]] — stepped SiN collapse at the 28 V stress with strikes, on the fixed contact: the plain-strike staircase that survives 5 / 2.5 nm but also drops HighK, field-scaled strikes (fxFieldStrike1, the data pack), the fs5 / fs2p5 mesh check; the old-box rounds S, A-K, M (Nov 17-20) as history
+- [[step-mechanism]] — why the strike curves step: each damaged pocket switches at ~0.5 V across it (barrier traps fill with hot electrons); pockets in series share the drain voltage (Nov 19; re-checked on the fixed contact Dec 3: 0.46-0.60 V)
+- [[rad-model]] — pre/post-irradiation model, HPD vs SiN (qualitative): the current model on the fixed contact (28 V stress, damPeak 6e17), the data-pack model, superseded versions and the dated history
+- [[damage-region-map]] — what damage in each device region does, one to five sites (Nov 2026; placed damage, old FP box, not rerun)
+- [[ron-increase]] — Ron rise after biased irradiation: candidates and simulations (Nov 2026; old FP box, not rerun)
+- [[see-plan]] — single-event transient (ion strike): method as run and results (Oct 29 – Nov 25), with the fixed-contact strike maps, the field during a strike and the gate-only control
 - [[rad-literature]] — literature on Vth, Ron and steps in irradiated HEMTs; nothing at our fluence (Nov 4)
 - [[rad-literature-paper]] — full-text review for a candidate paper claim (Nov 24): novelty part by part, rivals (device/circuit instability first), width, passivation, bias, corrections to the two older notes
 - [[rad-literature-steps]] — stepped collapse after heavy ions: what is reported, proposed mechanisms, what the model can test (Nov 17)
 
 ## Results: pulsed-IV collapse (Sep 23 – Oct 23)
+All of these ran with the old FP contact box (mostly at Vg −2 V; gate-bias, vg-dependence and highk-vs-sin at other Vg) and were not rerun (check families in [[fpfix-rerun-list]]).
 - [[collapse-classification]] — deep / medium / shallow / stalled / off at rest
 - [[run-F]] — the reference trap set
 - [[field-mobility-trap-map]] — Run F map with the calibrated mobility
@@ -82,7 +83,7 @@ Every result here that uses a stress state saved before 2026-11-20 predates the 
 - [[field-driven-trapping]] — candidate mechanisms, proposed tests
 - [[vg-dependence]] — measured onset later at higher Vg; EB vs field-driven / virtual-gate worktrees (Oct 15)
 - [[trap-sensitivity]] — one-at-a-time sweep of every trap lever (Oct 17)
-- [[highk-vs-sin]] — with the same hand-placed traps both decks collapse at the same onset (passivation changes only the recovery); the rad model's deck difference comes from where the stress field places damage ([[rad-model]]; pre-fix; being rerun, [[fp-contact-fix]])
+- [[highk-vs-sin]] — with the same hand-placed traps both decks collapse at the same onset (passivation changes only the recovery); the rad model's deck difference comes from where the stress field places damage, which holds on the fixed FP contact ([[rad-model]], [[fp-contact-fix]])
 
 ## Results: earlier and side work
 - [[static-era-lessons]] — what the constant-mobility era (Sep 23 – Oct 1) taught

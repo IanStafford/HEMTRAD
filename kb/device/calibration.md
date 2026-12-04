@@ -1,8 +1,8 @@
 ---
 title: Calibration
 tags: [device, results]
-date: 2026-11-20
-source: drivers/calibIdVg.tcl, drivers/radIV.tcl, sweeps/params_radCal1.txt, sweeps/params_radMap1.txt, progress.md 2026-10-01 and 2026-10-23
+date: 2026-12-04
+source: drivers/calibIdVg.tcl, drivers/radIV.tcl, sweeps/params_radCal1.txt, sweeps/params_radMap1.txt, sweeps/params_fpFixPre.txt, progress.md 2026-10-01, 2026-10-23, 2026-11-21 and 2026-11-24; commits 559567c, 964c267, 7e28150
 ---
 # Calibration
 
@@ -20,7 +20,7 @@ The deck has two calibrations, one per measured device set. Both use `mobModel f
 
 **Driver:** `drivers/calibIdVg.tcl` (trap-free, Vd ramp then Vg +1 → −4 V; levers `Vd_cal`, `Rs_contact`/`Rd_contact` lumped series resistance via SolveRc, `deviceDeck`). Scored by `analysis/calib_score.py` (aligns by a rigid Vg shift = ΔphiB), plotted by `analysis/plot_calib.py` → `figures/calib_IdVg.png`.
 
-**Result: the existing deck with `mobModel field` is the calibration; no parameters changed.** Id within ±2.4% from Vg −2.6 to +1 V (rms 1.9% to 0 V); −2 V: −1.5%; 0 V: 649 vs 634; +1 V: 802 vs 810. Threshold region ±15% (model turns on slightly steeper). Static mobility: 10% rms, wrong shape.
+**Result: the existing deck with `mobModel field` is the calibration; no parameters changed.** Id within ±2.4% from Vg −2.6 to +1 V (rms 1.9% to 0 V); −2 V: −1.5%; 0 V: 649 vs 634; +1 V: 802 vs 810. Threshold region ±15% (model turns on slightly steeper). Static mobility: 10% rms, wrong shape. These numbers are with the old FP contact box; with the fixed box (2026-11-24, last section) the rms is 2.6-2.7% and the parameters stay.
 
 **Known miss — gm above +0.5 V** (88 vs 160 mS/mm at +1 V) while Id still matches: the source access region (2DEG ~5e12) and the strip under the T-gate head quasi-saturate (access-resistance gm roll-off, Palacios et al. TED 2006). Every physically motivated fix traded the turn-on / −2 V region for forward gm:
 
@@ -52,13 +52,18 @@ The rad devices are a different device set, measured at low Vd. At Vd 0.1 V the 
 - Round 2 (job 47324103, `params_radCal2.txt`): `polCharge` 9 / 9.5 / 10e12 × `mobVsat` 1.5 / 2.0 / 2.5e7. Best: 1e13 with 2e7.
 - Round 3 (job 47327599, `params_radCal3.txt`): `polCharge` 1e13 with `mobVsat` 1.75e7 (with and without `mobMumax` 2100) and 2.0e7 with `mobMumax` 2100, plus a SiN-deck pre run. Adopted: task `p10_vs1.75_mu2100`.
 
-**Fit (qualitative):** Vth and the Id–Vd shape at Vg +1 V fit; the peak gm is still too high (the model turns on too steeply, as in the Oct 1 fit). Fit details are in [[rad-model]]. Model values: Vth −3.00 V, with the HighK and SiN pre curves within 1% of each other (radFinal, job 47693156).
+**Fit (qualitative):** Vth and the Id–Vd shape at Vg +1 V fit; the peak gm is still too high (the model turns on too steeply, as in the Oct 1 fit). Fit details are in [[rad-model]]. Model values: Vth −3.00 V, with the HighK and SiN pre curves within 1% of each other (radFinal, job 47693156, old FP contact box).
 
-**FP contact fix:** all of these pre curves were run with the old FP contact box, which held the top of the T-gate head's drain half near the FP potential (0 V) instead of Vg. At Vg +1 V that is a smaller effect than during the stress. The pre curves are being rerun with the fixed box (fpFixPre, job 52134553; compare with radMap1 `hk_ref` / `sin_ref`), so the model values above are pre-fix ([[fp-contact-fix]]). The Oct 1 fit also predates the fix; it was rechecked on Nov 24 (next section).
+**FP contact fix: the baseline holds, no refit.** These rounds ran with the old FP contact box, which held the top of the T-gate head's drain half near the FP potential (0 V) instead of Vg. The pre curves were rerun with the fixed box (fpFixPre, job 52134553, done 2026-11-21) and compared with radMap1 `hk_ref` / `sin_ref` (2026-11-24, figure `figures/rad/fpfix/pre_contact.png`, `analysis/plot_fpFixPre.py`; [[fp-contact-fix]]):
+- Id-Vd at Vg +1 V: +0.3 to +0.8% (at Vd 4 V, SiN 884 → 890 and HighK 875 → 882 mA/mm).
+- Id-Vd at Vg 0 V: identical to the printed digits (gate and FP both at 0 V, so also a control that nothing else changed).
+- Id-Vg at Vd 0.1 V: −1.2 to +0.7%, following the sign of Vg (largest for HighK near Vg −2.2 V); Vth −2.997 → −2.998 V.
+
+No lever of the baseline block was changed. The part of the device the fix does change is the off-state field in the damage region during the stress (about 1.5× on SiN and 1.6× on HighK), which led to the damage-scale refits, not to a new calibration ([[rad-model]]). The Oct 1 fit also predates the fix; it was rechecked on Nov 24 (next section).
 
 ## Oct 1 fit rechecked with the fixed FP contact (2026-11-24)
 
-Local runs of `drivers/calibIdVg.tcl` with the default levers (fixed contact, and `fpBoxOld 1` as a control). The control reproduces `figures/calib_IdVg_field.csv` exactly, so the contact is the only difference. Figure `figures/calib_IdVg_fpfix.png`, curve `figures/calib_IdVg_fpfix.csv`.
+Ian asked for this check. Two local runs of `drivers/calibIdVg.tcl` with the default levers (fixed contact, and `fpBoxOld 1` as a control). The control reproduces `figures/calib_IdVg_field.csv` exactly, so the contact is the only difference. Figure `figures/calib_IdVg_fpfix.png`, curve `figures/calib_IdVg_fpfix.csv` (commit 559567c).
 
 | | Old contact | Fixed contact |
 |---|---|---|
@@ -73,6 +78,7 @@ Local runs of `drivers/calibIdVg.tcl` with the default levers (fixed contact, an
 | gm at +1 V (experiment 159 mS/mm) | 88 | 109 |
 
 - The calibration holds (a rigid Vg shift gives no improvement: best phiB 1.65), but Id is 2-5% lower between Vg −2.5 and −1.75 V, where the Oct curve-tracer studies ran (Vg −2: −2.4% against the old contact).
-- Turn-on at −2.8 V and gm above +0.5 V are better; −2.4 to −2 V is worse. No parameter was refit: Ian (2026-11-24) judged the fit close enough, so the Oct 1 parameters stay.
+- Turn-on at −2.8 V and gm above +0.5 V are better; −2.4 to −2 V is worse.
+- **Decision (Ian, 2026-11-24): no refit of the HfO2 calibration.** The fixed-contact fit is close enough, so the Oct 1 parameters stay (commit 964c267).
 
 Related: [[mobility-models]], [[rad-model]], [[device-structure]], [[current-status]].

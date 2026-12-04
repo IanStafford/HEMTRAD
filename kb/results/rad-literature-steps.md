@@ -1,7 +1,7 @@
 ---
 title: Literature on stepped current collapse after heavy ions
 tags: [results, literature, rad-model]
-date: 2026-11-17
+date: 2026-12-04
 source: multi-agent literature workflow (28 sources fetched and checked; 26 unverified leads listed)
 ---
 # Heavy-ion current collapse in AlGaN/GaN HEMTs: literature synthesis for the model
@@ -168,7 +168,7 @@ Key: Y = explains it, P = partly or only under conditions, N = does not, (inf) =
 
 Lever names are from `drivers/radIV.tcl` and `kb/model/levers.md`. "Physics change" marks items that, under CLAUDE.md §5, must be proposed to Ian before they are implemented.
 
-The Outcome column and the outcome lines under "Runs that distinguish them" record what had been run by 2026-11-20. Every strike run loaded a stress state saved with the old FP contact box, so those outcomes are pre-fix; being rerun, [[fp-contact-fix]].
+The Outcome column and the outcome lines under "Runs that distinguish them" record what had been run by 2026-11-20, on stress states saved with the old FP contact box ([[fp-contact-fix]]). The 28 V strike rounds were remade on the fixed contact (2026-11-24/25) with the same readings: plain strikes step SiN but also drop HighK, field-scaled strikes keep HighK flat but give SiN one drop. The fixed-contact mesh check added the 2.5 nm mesh: trap 0.40 / 7e18 gives 1 / 2 / 3 drops for 1 / 2 / 3 strikes at both 5 and 2.5 nm (the old box had this on m5fix only), and trap 0.30 / 8e18 gives 2 / 3 / 3 at 5 nm and 1 / 2 / 3 at 2.5 nm. A weaker stress band with field-scaled strikes (fxFieldStrike1) still gives SiN one drop, two only with a single dense strike ([[step-search-28v]]). The pocket threshold holds on the fixed contact (0.46-0.60 V at 13 first switches, [[step-mechanism]]).
 
 | Mechanism | Model change | Signature that identifies it | Steps without hand-placed sites? | Outcome (2026-11-20) |
 |---|---|---|---|---|
@@ -208,7 +208,7 @@ Uniform 2DEG depletion, mobility loss, fixed charge and single buffer back-gatin
 - **Occupancy and Te maps at each step.** Identify which region crosses the capture threshold.
   - **Outcome (radStepDiag 51998840, radStepDiag5b 52018703, `vdCuts`):** each drop is one damaged pocket switching once ~0.5 V sits across it, as the AlGaN barrier traps over its drain flank fill with hot electrons ([[step-mechanism]]).
 - **Convergence.** A step counts only if it survives a 5 nm mesh around the site and a halved Vd step. Earlier model steps turned out to be mesh and step artifacts.
-  - **Outcome:** halving the Vd step keeps the step counts (positions move by up to ~0.7-1 V; steps under ~15 mA/mm are not robust). With 5 nm at y 0.8, row A (6e18) keeps only 2 / 1 / 0 drops for 1 / 2 / 3 strikes, while trap 0.30 / 8e18 keeps 2 / 3 / 3 drops on all three meshes. The 2.5 nm check is being redone with the fixed FP box ([[step-search-28v]]).
+  - **Outcome:** halving the Vd step keeps the step counts (positions move by up to ~0.7-1 V; steps under ~15 mA/mm are not robust). With 5 nm at y 0.8, row A (6e18) keeps only 2 / 1 / 0 drops for 1 / 2 / 3 strikes, while trap 0.30 / 8e18 keeps 2 / 3 / 3 drops on all three meshes (old box). The 2.5 nm check ran on the fixed contact only: trap 0.40 / 7e18 gives 1 / 2 / 3 drops at 5 and 2.5 nm, trap 0.30 / 8e18 2 / 3 / 3 at 5 nm and 1 / 2 / 3 at 2.5 nm ([[step-search-28v]]).
 
 ## 4. Gaps
 1. **No direct precedent.** No verified report of an abrupt or stepped Id–Vd collapse after heavy ions, and none of a roughly 1000× drop at sub-volt Vd. The closest is Lin 2022, where the collapse is stated qualitatively and the fluence, bias and pulse conditions are not in the abstract.

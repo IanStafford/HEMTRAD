@@ -1,7 +1,7 @@
 ---
 title: HighK vs SiN passivation
 tags: [results]
-date: 2026-10-01
+date: 2026-12-04
 ---
 # HighK vs SiN passivation
 
@@ -19,9 +19,9 @@ date: 2026-10-01
   - **Trap at y 2.4:** −100% at 1.7 V on both, floor ~1e-6. At 10 V: 8e-4 (HighK) vs 1.4e-5 mA/mm (SiN).
   - So the passivation changes only the post-collapse recovery above ~4 V (SiN stays 20–60× lower). It does not change whether or where the collapse happens.
   - **With hand-placed traps (the same trap set on both decks), the trap model cannot make SiN collapse while HighK does not.**
-  - The rad model gets its deck difference elsewhere: the off-state stress field puts more damage in SiN under the T-gate head's drain edge, so only SiN collapses ([[rad-model]]; strikes in [[step-search-28v]]). That result is pre-fix; being rerun, [[fp-contact-fix]].
+  - The rad model gets its deck difference elsewhere: the off-state stress field puts more damage in SiN under the T-gate head's drain edge, so only SiN collapses ([[rad-model]]; strikes in [[step-search-28v]]). This holds on the fixed FP contact at the refit damage scales ([[fp-contact-fix]]): the Nov 11 model at 1.5e18 gives SiN 376 → 223 mA/mm at 1.5-2.0 V and HighK flat (955 at 10 V; fpFixScaleEB1 52223190), and at 28 V HighK has no drop at any scale from 1e17 to 1.5e18 (fpFixScale28).
   - At Vg +1 the onset (1.3–1.7 V) comes earlier than at Vg −2 (2.3 V for y 1.0, [[trap-sensitivity]]): the current-driven ordering of [[gate-bias]].
   - All 8 tasks completed with no `GAVE UP`, in 28–66 min each.
-- **FP contact box:** every run here used the old box, which put the top of the T-gate head's drain half on the FP contact (fixed 2026-11-20, [[fp-contact-fix]]). The head/field-plate field numbers above predate that fix.
+- **FP contact box:** every run here used the old box, which put the top of the T-gate head's drain half on the FP contact (fixed 2026-11-20, [[fp-contact-fix]]). The head/field-plate field numbers above predate that fix and were not rerun (the field-plate cuts are on the check list in [[fpfix-rerun-list]]). With the fixed contact the 28 V head-edge DC field is 8.8e5 V/cm on SiN and 5.1e5 on HighK, against 7.0e5 and 3.5e5 with the old box ([[see-plan]]).
 
 Related: [[rad-model]], [[step-search-28v]], [[fp-contact-fix]], [[trap-sensitivity]], [[gate-bias]].

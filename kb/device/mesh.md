@@ -1,8 +1,8 @@
 ---
 title: Mesh
 tags: [device, numerics, caveat]
-date: 2026-11-20
-source: model/rfdevice.tcl; ~/flooxs/src/field/PermStore/Tensor.cc (LineExpand), ~/flooxs/src/field/Utils/dvpram.cc; progress.md 2026-11-19/20; sweeps/params_meshChk*.txt, params_fpFix*.txt
+date: 2026-12-04
+source: model/rfdevice.tcl; ~/flooxs/src/field/PermStore/Tensor.cc (LineExpand), ~/flooxs/src/field/Utils/dvpram.cc; analysis/radparams.py (MESHCHK, M2P5, FSMESH); progress.md 2026-11-19 to 2026-12-04; sweeps/params_meshChk*.txt, params_fpFix*.txt, params_fx*.txt
 ---
 # Mesh
 
@@ -24,7 +24,7 @@ Each `line` sets the wanted spacing at that line. Between two neighbouring lines
 - **A deck line inside a patch keeps its own spacing.** `rightFP` (0.725, 20 nm) and `DrainT` (0.485, 10 nm) break any patch around them. Cancel them with helper lines just beside them, for example 0.72 and 0.73 at 5 nm (as m5fix does).
 - **A `meshY` line exactly on a deck line** makes zero-area faces and FLOOXS aborts.
 - Two patch lines with the same spacing make everything between them uniform. The library's 0.96 and 1.44 lines at 5 nm make y 0.96-1.44 a uniform 5 nm.
-- Check a new mesh from its true nodes (`struct vtk=`, read with vtkXMLUnstructuredGridReader). **Don't read spacings from `print1d` cuts:** FLOOXS resamples a cut to at most 500 points per direction by merging the closest pairs (`src/plplot/PlotMesh.cc`). The library (520), m5fix (554) and m2p5 (947, computed; see the table below) meshes have more than 500 y lines, so a cut shows their fine patches coarser than they are ([[flooxs-gotchas]]).
+- Check a new mesh from its true nodes (`struct vtk=`, read with vtkXMLUnstructuredGridReader). **Don't read spacings from `print1d` cuts:** FLOOXS resamples a cut to at most 500 points per direction by merging the closest pairs (`src/plplot/PlotMesh.cc`). The library (520), m5fix (554), fs5 (576), fs2p5 (641) and m2p5 (947, computed; see the table below) meshes have more than 500 y lines, so a cut shows their fine patches coarser than they are ([[flooxs-gotchas]]).
 
 ## Meshes in use
 
@@ -34,22 +34,32 @@ Lines marked * are computed with a Python port of the FLOOXS line rule. The port
 |---|---|---|---|---|
 | deck | none | 211* | ~21 nm at y 0.8, 30 at 1.6, 40 at 2.4* | pulsedIV era, Oct runs without meshY |
 | Nov 11 model | {0.3 0.01 2.0 0.01} | 273* | 10 nm over y 0.3-0.485 and near 2.0; 10-16 nm over y 0.5-0.65 and ~20 nm at y 0.8, because `rightFP` (0.725, 20 nm) sits inside the patch (`DrainT` has the patch's 10 nm)* | radFinal12, radEB1 50411481, fpFixEB1 52134554 |
-| library | {0.3 0.01 2.6 0.01 0.64 0.005 0.96 0.005 1.44 0.005 1.76 0.005 2.24 0.005 2.56 0.005} | 520 (VTK) | 9.5-17.2 nm at y 0.76-0.90 (15 nm at 0.8); 5 nm over 0.96-2.56; 5.5-10 nm over the SiN damage core (y 0.48-0.63)*, which no check has refined | the 28 V stress library and every strike round loaded from it ([[stress-library]]) |
-| m10 | {0.3 0.01 0.715 0.01 0.735 0.01 2.6 0.01} | 356 (the job log's 63,724 points = 179 x lines × 356) | 10 nm uniform over y 0.3-2.6 | meshChkStress 51883722, meshChkLoad_m10 51939191, radStepM 52044406 (3 tasks), radStepM2 52072550 |
-| m5fix | the library plus 0.72 and 0.73 at 5 nm | 554 (VTK) | a true 5 nm over y 0.64-2.56; identical to the library elsewhere | meshChkStress 51883722, meshChkLoad_m5fix 51939192, radStepM 52044406 (14 tasks) |
-| m2p5 | m5fix with 2.5 nm patches | 947* | 2.5 nm over y 0.64-2.56 | old-box stress meshChkStress2p5 52044407 cancelled at Vd 20; fixed-box stress fpFixMesh 52135538 queued |
+| library | {0.3 0.01 2.6 0.01 0.64 0.005 0.96 0.005 1.44 0.005 1.76 0.005 2.24 0.005 2.56 0.005} | 520 (VTK) | 9.5-17.2 nm at y 0.76-0.90 (15 nm at 0.8); 5 nm over 0.96-2.56; 5.5-10 nm over the SiN damage core (y 0.48-0.63)*, which only fs5 and fs2p5 refine | the 28 V stress library (old box: stressLib 51459840; fixed box: fpFixStress 52134552) and every strike round loaded from it, including fxFieldStrike1 52761027 and the field-scaled data pack ([[stress-library]]) |
+| m10 | {0.3 0.01 0.715 0.01 0.735 0.01 2.6 0.01} | 356 (the job log's 63,724 points = 179 x lines × 356) | 10 nm uniform over y 0.3-2.6 | old box: meshChkStress 51883722, meshChkLoad_m10 51939191, radStepM 52044406 (3 tasks), radStepM2 52072550; fixed box: fxMeshStressM10 52357005, fxMeshChkLoad_m10 52610359, fxRadStepM 52610363 (3 tasks), fxRadStepM2 52610364 |
+| m5fix | the library plus 0.72 and 0.73 at 5 nm | 554 (VTK) | a true 5 nm over y 0.64-2.56; identical to the library elsewhere | old box: meshChkStress 51883722, meshChkLoad_m5fix 51939192, radStepM 52044406 (14 tasks); fixed box: fpFixMesh 52135538, fxMeshChkLoad_m5fix 52610360, fxRadStepM 52610363 (14 tasks), fxRadStepDiag5 52610362 (4 tasks), the data-pack check 52800059 (its own stress) |
+| m2p5 | m5fix with 2.5 nm patches | 947* | 2.5 nm over y 0.64-2.56 | old-box stress meshChkStress2p5 52044407 cancelled at Vd 20; fixed box: fpFixMesh 52135538 (reached 28 V, 2026-11-22), fxRadStepM3 52610365 (11 tasks) |
+| fs5 (2026-12-03) | m5fix plus 0.40, 0.48 and 0.49 at 5 nm | 576 (VTK) | a true 5 nm over y 0.40-2.56; 0.48 and 0.49 cancel DrainT's 10 nm at 0.485 (as 0.72 / 0.73 cancel rightFP) | fxFsMeshStress 54018785 (SiN, HighK), fxFsMeshLoad 54018786 (tasks 0-5 SiN, 12-13 HighK) |
+| fs2p5 (2026-12-03) | {0.3 0.01 2.6 0.01 0.40 0.0025 0.4825 0.0025 0.4875 0.0025 0.64 0.0025 0.70 0.0025 0.72 0.005 0.73 0.005 0.96 0.005 1.44 0.005 1.76 0.005 2.24 0.005 2.56 0.005} | 641 (VTK) | 2.5 nm over y 0.40-0.70 (helpers 0.4825 / 0.4875 around DrainT), then 5 nm on to 2.56 | fxFsMeshStress 54018785 (SiN; stopped at Vd 8.0), fxFsMeshResume 54243913, fxFsMeshLoad 54018786 (tasks 6-11, held) |
 
-The radEB2 "5 nm check" of the Nov 11 model (job 50470082, meshY {0.3 0.005 2.0 0.005}) has the same problem: DrainT and rightFP sit inside the patch, so y 0.5-0.65 stays at 10-16 nm and y 0.8 at ~19 nm*. That check refined only the two ends of the patch, not the SiN damage region.
+The radEB2 "5 nm check" of the Nov 11 model (job 50470082, meshY {0.3 0.005 2.0 0.005}) has the same problem as the Nov 11 and library rows: DrainT and rightFP sit inside the patch, so y 0.5-0.65 stays at 10-16 nm and y 0.8 at ~19 nm*. That check refined only the two ends of the patch, not the SiN damage region.
 
-All library, m10 and m5fix stress states were saved with the old FP contact box. The library and the m5fix / m2p5 stresses are being redone with the fixed box ([[fp-contact-fix]]).
+**fs5 and fs2p5** (`analysis/radparams.FSMESH`, commit 992ea67) are the meshes of the mesh check of the field-scaled strikes (research option 1, started 2026-12-03). The fxFieldStrike1 strikes sit at y 0.47-0.65, on the 10 nm part of every earlier mesh (m5fix and m2p5 refine y 0.64-2.56, for the old plain strikes at 0.8 / 1.6 / 2.4), so the check needs new 28 V stresses. Both meshes were built locally and checked from their true nodes (`struct vtk=` export, read with vtkXMLUnstructuredGridReader): 576 and 641 y lines, 95,774 and 106,931 points in the VTK export. Those point counts are VTK points, not the 179 x lines × y lines grid counts that the job logs give (library 93,080, m5fix 99,166, m10 63,724), so they are not comparable with them; the fxFsMeshStress 54018785 logs would give the grid counts. Their stress states are in the HPG home ([[stress-library]]).
 
-## Convergence status (pre-fix; being rerun, [[fp-contact-fix]])
+The library, m10 and m5fix states of the stressLib and meshChkStress jobs have the old FP contact box. Fixed-box states exist for the library, m10, m5fix and m2p5 (and, being solved, fs5 and fs2p5); every mesh result below that is not marked old box comes from them ([[fp-contact-fix]], [[stress-library]]).
 
-- **28 V stress damage alone** (scale 1.5e18): the drop at 1.6-2.0 V, 395 → 273-281 mA/mm, agrees within 8 mA/mm on the library, m10 and m5fix meshes ([[step-search-28v]]).
-- **Strike steps are mesh-sensitive.** Row A (6e18 strikes, trap 0.30 eV) gives 3 / 2 / 1 drops for 1 / 2 / 3 strikes on the library mesh and 2 / 1 / 0 on m5fix. Only trap 0.30 eV with 8e18 strikes keeps 2 / 3 / 3 drops on all three meshes. Its first drop starts within 0.1 V across meshes; the later drops move with the mesh. The mechanism is in [[step-mechanism]]; 2.5 nm is the next check.
+## Convergence status (fixed FP contact, 2026-11-25)
+
+- **Plain-strike steps survive 5 nm and 2.5 nm** (28 V stress damage at scale 6e17; table rule, at least 8 mA/mm). Trap 0.40 eV with 7e18 strikes: 1 / 2 / 3 drops for 1 / 2 / 3 strikes on both m5fix and m2p5. Trap 0.30 eV with 8e18: 1 / 2 / 3 at 2.5 nm and 2 / 3 / 3 at 5 nm. Without strikes, one drop (the stress drop) on every mesh. Figures `figures/rad/fpfix/step_series_fixed.png`, `mesh_series_fixed.png` (every setting × mesh), `mesh_deliverable_fixed.png` and `meshchk_steps_fixed.png` (`analysis/plot_fxStepSeries.py`, `analysis/plot_fxMeshSeries.py`). Per-curve drops and the mechanism: [[step-search-28v]], [[step-mechanism]].
+- **Those plain strikes have no deck contrast:** HighK drops with them too ([[step-search-28v]]). The field-scaled strikes that keep HighK flat give SiN two drops only with a single strike at base 8e17 on the library mesh (fxFieldStrike1 52761027). Those cases are what fs5 and fs2p5 check (fxFsMeshLoad 54018786, waiting on the stresses).
+
+**Old-box checks (history, superseded by the remakes above).**
+- 28 V stress damage alone (scale 1.5e18): the drop at 1.6-2.0 V, 395 → 273-281 mA/mm, agreed within 8 mA/mm on the library, m10 and m5fix meshes.
+- Row A (6e18 strikes, trap 0.30 eV) gave 3 / 2 / 1 drops for 1 / 2 / 3 strikes on the library mesh and 2 / 1 / 0 on m5fix. Trap 0.30 eV with 8e18 strikes kept 2 / 3 / 3 drops on the library, m10 and m5fix; its first drop started within 0.1 V across meshes, the later drops moved with the mesh. The old-box 2.5 nm check never ran (meshChkStress2p5 cancelled).
+
+**Placed-damage checks (old box, not rerun).** These place the damage by hand, with no stress solve, which is the part the FP fix changed most ([[fp-contact-fix]]):
 - **Hand-placed Gaussian traps** (σ 40 nm, no stress damage): the first drop converges between 5 and 2.5 nm; later drops (7-9 V) move and change size ([[damage-region-map]]).
 - **Uniform sharp-edged sites** (radMesh, job 49606872, 2026-11-05): a 0.3 µm, 4e18 site gives steps of 84-157 mA/mm on the deck mesh and under 8 at 10 and 5 nm. The SiN two-step curve of the Nov 5 radFine run (job 49735196) lost its steps at 10 nm. So steps from sharp-edged sites were mesh artifacts ([[damage-region-map]]).
-- **Rule of thumb from these checks:** use `meshY` for any sharp-edged site before trusting a step, and 5 nm or finer above about 6e18. It is not sufficient for strikes: row A (6e18) still changes between 10 and 5 nm.
+- **Rule of thumb from these checks:** use `meshY` for any sharp-edged site before trusting a step, and 5 nm or finer above about 6e18. It is not sufficient for strikes: row A (6e18) still changed between 10 and 5 nm on the old box, and strikes must sit on the refined part of the mesh (the reason for fs5 / fs2p5).
 
 ## Static and field era (history)
 
