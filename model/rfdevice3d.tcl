@@ -12,6 +12,9 @@
 #   yCoarse   factor on the y spacing away from the gate, field plate and drain edge
 #   init3d    init options ("quad nogas": bricks, no gas region)
 #   meshY     as in rfdevice.tcl
+# Keep in sync with rfdevice.tcl: the geometry variables (meanings commented there), the coordinate table, mesh
+# lines, regions, contact boxes (here widened by buf along z too), HEMT_ContactBias and the doping. The 2D deck's
+# passMat lever is the same lever with the same values (since 2026-12-03; rfdevice_SiN.tcl sets it to Nitride).
 if {![info exists passMat]} { set passMat HighK }
 if {![info exists W3d]}     { set W3d 0.5 }
 if {![info exists zSpac0]}  { set zSpac0 0.02 }
@@ -46,9 +49,21 @@ set HPD_Thick 0.100
 set FP_Thick 0.420
 set Gate_Thick 0.200
 set Al_Thick 0.015
+set GateIns_Thick 0.005 ;# gate insulator under the stem (rfdevice.tcl)
+set SD_Ext 0.125        ;# device ends beyond the S/D doping edges (rfdevice.tcl)
+
+# The five contact biases, identical to rfdevice.tcl's proc (radIV.tcl calls it after a struct infile): keep in sync.
+proc HEMT_ContactBias {} {
+    contact name=G current=(Hole_Nitride-Elec_Nitride) voltage supply=0.0
+    contact name=B current=(Hole_GaN-Elec_GaN) voltage supply=0.0
+    contact name=D current=(Hole_GaN-Elec_GaN) voltage supply=0.0
+    contact name=S current=(Hole_GaN-Elec_GaN) voltage supply=0.0
+    contact name=FP voltage supply=0.0
+}
 
 proc HEMT_Struct3d { } {
     global Gate_Length Al_Thick SourceGate SourceT DrainGate DrainT FP2 FP_Offset FP_Thick Gate_Thick SiN_Thick HPD_Thick
+    global GateIns_Thick SD_Ext
     global passMat W3d zSpac0 zSpac1 bot3d yCoarse init3d
     set P $passMat
     set c $yCoarse
@@ -57,26 +72,41 @@ proc HEMT_Struct3d { } {
     set Gtr [expr {$Mid_Point + ($Gate_Length/2.0)}]
     set bot $bot3d
 
+    # Coordinate table (um), as in rfdevice.tcl. x, top down:
+    set xTopFP   [expr 0.0-$SiN_Thick-$HPD_Thick-$FP_Thick] ;# -0.57  FP metal top (tag topFP)
+    set xBotFP   [expr 0.0-$Gate_Thick-$HPD_Thick]          ;# -0.30  FP metal bottom, passivation top (bottomFP)
+    set xTopT    [expr 0.0-$Gate_Thick]                     ;# -0.20  T-gate head top (topT)
+    set xTopGate [expr 0.0-$SiN_Thick]                      ;# -0.05  head bottom, stem top, gate nitride top (topGate)
+    set xGateIns [expr 0.0-$GateIns_Thick]                  ;# -0.005 stem bottom, gate insulator top (topGateIns)
+    # y, source to drain:
+    set yLeft    [expr $Gtl-$SourceGate-$SD_Ext]  ;# -1.25  device left end, S contact (tag left)
+    set ySrcT    [expr $Gtl-$SourceT]             ;# -0.325 head left edge (SourceT)
+    set yLeftFP  [expr $Gtr+$FP_Offset]           ;#  0.285 FP left edge (leftFP)
+    set yDrainT  [expr $Gtr+$DrainT]              ;#  0.485 head right edge (DrainT)
+    set yRightFP [expr $Gtr+$FP2]                 ;#  0.725 FP right edge (rightFP)
+    set yDrain   [expr $Gtr+$DrainGate]           ;#  3.285 drain doping edge
+    set yRight   [expr $Gtr+$DrainGate+$SD_Ext]   ;#  3.41  device right end, D contact (right)
+
     line x loc=-1.0 spac=0.05 tag=toptop
-    line x loc=[expr 0.0-$SiN_Thick-$HPD_Thick-$FP_Thick] spac=0.05 tag=topFP
-    line x loc=[expr 0.0-$Gate_Thick-$HPD_Thick] spac=0.05 tag=bottomFP
-    line x loc=[expr 0.0-$Gate_Thick] spac=0.025 tag=topT
-    line x loc=[expr 0.0-$SiN_Thick] spac=0.01 tag=topGate
-    line x loc=-0.005 spac=0.001 tag=topGateIns
+    line x loc=$xTopFP spac=0.05 tag=topFP
+    line x loc=$xBotFP spac=0.05 tag=bottomFP
+    line x loc=$xTopT spac=0.025 tag=topT
+    line x loc=$xTopGate spac=0.01 tag=topGate
+    line x loc=$xGateIns spac=0.001 tag=topGateIns
     line x loc=0.0 spac=0.001 tag=AlGaNTop
     line x loc=$Al_Thick spac=0.001 tag=AlGaNBottom
     line x loc=0.1 spac=0.01
     line x loc=$bot spac=0.25 tag=BBottom
 
-    line y loc=[expr $Gtl-$SourceGate-0.125] spac=[expr 0.05*$c] tag=left
-    line y loc=[expr $Gtl-$SourceT] spac=0.03 tag=SourceT
-    line y loc=[expr $Gtl] spac=0.01 tag=GateL
-    line y loc=[expr $Gtr] spac=0.005 tag=GateR
-    line y loc=[expr $Gtr+$FP_Offset] spac=0.01 tag=leftFP
-    line y loc=[expr $Gtr+$DrainT] spac=0.01 tag=DrainT
-    line y loc=[expr $Gtr+$FP2] spac=0.02 tag=rightFP
-    line y loc=[expr $Gtr+$DrainGate] spac=[expr 0.05*$c]
-    line y loc=[expr $Gtr+$DrainGate+0.125] spac=0.05 tag=right
+    line y loc=$yLeft spac=[expr 0.05*$c] tag=left
+    line y loc=$ySrcT spac=0.03 tag=SourceT
+    line y loc=$Gtl spac=0.01 tag=GateL
+    line y loc=$Gtr spac=0.005 tag=GateR
+    line y loc=$yLeftFP spac=0.01 tag=leftFP
+    line y loc=$yDrainT spac=0.01 tag=DrainT
+    line y loc=$yRightFP spac=0.02 tag=rightFP
+    line y loc=$yDrain spac=[expr 0.05*$c]
+    line y loc=$yRight spac=0.05 tag=right
     if {[info exists ::meshY]} { foreach {yl sl} $::meshY { line y loc=$yl spac=$sl } }
 
     line z loc=0.0 spac=$zSpac0 tag=zlo
@@ -111,29 +141,30 @@ proc HEMT_Struct3d { } {
         set fpXhi [expr 0.0-$SiN_Thick-$HPD_Thick]
         set fpYhi [expr $Gtr+$FP_Offset+$FP2+$buf]
     } else {
-        set fpXhi [expr 0.0-$Gate_Thick-$HPD_Thick+$buf]
-        set fpYhi [expr $Gtr+$FP2+$buf]
+        set fpXhi [expr $xBotFP+$buf]
+        set fpYhi [expr $yRightFP+$buf]
     }
-    eval contact name=FP Metal xlo=[expr 0.0-$SiN_Thick-$HPD_Thick-$FP_Thick-$buf] xhi=$fpXhi ylo=[expr $Gtr+$FP_Offset-$buf] yhi=$fpYhi $zb add
-    eval contact name=G Metal xlo=[expr 0.0-$SiN_Thick-$buf] xhi=[expr -0.005+$buf] ylo=[expr $Gtl] yhi=[expr $Gtr] $zb add
-    set l [expr $Gtl-$SourceGate-0.125]
-    eval contact name=S AlGaN ylo=[expr $l-$buf] yhi=[expr $l+$buf] xlo=[expr 0.0-$buf] xhi=[expr $Al_Thick-$buf] $zb add
-    set r [expr $Gtr+$DrainGate+0.125]
-    eval contact name=D AlGaN ylo=[expr $r-$buf] yhi=[expr $r+$buf] xlo=[expr 0.0-$buf] xhi=[expr $Al_Thick-$buf] $zb add
-    eval contact name=B GaN xlo=[expr $bot-$buf] xhi=[expr $bot+$buf] ylo=$l yhi=$r $zb add
+    eval contact name=FP Metal xlo=[expr $xTopFP-$buf] xhi=$fpXhi ylo=[expr $yLeftFP-$buf] yhi=$fpYhi $zb add
+    eval contact name=G Metal xlo=[expr $xTopGate-$buf] xhi=[expr $xGateIns+$buf] ylo=$Gtl yhi=$Gtr $zb add
+    eval contact name=S AlGaN ylo=[expr $yLeft-$buf] yhi=[expr $yLeft+$buf] xlo=[expr 0.0-$buf] xhi=[expr $Al_Thick-$buf] $zb add
+    eval contact name=D AlGaN ylo=[expr $yRight-$buf] yhi=[expr $yRight+$buf] xlo=[expr 0.0-$buf] xhi=[expr $Al_Thick-$buf] $zb add
+    eval contact name=B GaN xlo=[expr $bot-$buf] xhi=[expr $bot+$buf] ylo=$yLeft yhi=$yRight $zb add
 
-    contact name=G current=(Hole_Nitride-Elec_Nitride) voltage supply=0.0
-    contact name=B current=(Hole_GaN-Elec_GaN) voltage supply=0.0
-    contact name=D current=(Hole_GaN-Elec_GaN) voltage supply=0.0
-    contact name=S current=(Hole_GaN-Elec_GaN) voltage supply=0.0
-    contact name=FP voltage supply=0.0
+    HEMT_ContactBias
 
-    sel z=-8e16*Mater(GaN) name=GaN_Doping
-    sel z=1e12 name=AlGaN_Doping
+    # doping, as in rfdevice.tcl (meanings commented there)
+    set NA_GaN 8e16
+    set N_bg 1e12
+    set N_sdIn 1.0e19
+    set N_sdOut 1e18
+    set sdLat 0.02
+    set sdDep 0.03
+    sel z=-$NA_GaN*Mater(GaN) name=GaN_Doping
+    sel z=$N_bg name=AlGaN_Doping
     set le [expr $Gtl-$SourceGate]
-    set re [expr $Gtr+$DrainGate]
-    sel z=(1e18*(y>$re)+(y<=$re)*1.0e19*exp(-(y-$re)*(y-$re)/(1.5*0.02*0.02)))*(exp(-(x*x)/(2.0*0.03*0.03)))*(x>=0.0) name=Drain_Doping
-    sel z=(1e18*(y<$le)+(y>=$le)*1.0e19*exp(-(y-$le)*(y-$le)/(1.5*0.02*0.02)))*(exp(-(x*x)/(2.0*0.03*0.03)))*(x>=0.0) name=Source_Doping
+    set re $yDrain
+    sel z=($N_sdOut*(y>$re)+(y<=$re)*$N_sdIn*exp(-(y-$re)*(y-$re)/(1.5*$sdLat*$sdLat)))*(exp(-(x*x)/(2.0*$sdDep*$sdDep)))*(x>=0.0) name=Drain_Doping
+    sel z=($N_sdOut*(y<$le)+(y>=$le)*$N_sdIn*exp(-(y-$le)*(y-$le)/(1.5*$sdLat*$sdLat)))*(exp(-(x*x)/(2.0*$sdDep*$sdDep)))*(x>=0.0) name=Source_Doping
     sel z=GaN_Doping+AlGaN_Doping+Drain_Doping+Source_Doping name=Doping
     sel z=0.22 name=AlN_Ratio
 }
