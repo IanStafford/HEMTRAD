@@ -114,7 +114,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <span class="label">AlGaN/GaN HEMT · FLOOXS · heavy-ion irradiation</span>
     <h1>Why biased irradiation collapses the SiN device and not the HPD one</h1>
     <p class="lede">A pre/post-irradiation model for the Y2 high-LET set (HPD #11 with HfO₂ passivation vs SiN #35, both irradiated at Vg −10 V, Vd 28 V). The stress bias places damage where the field is strongest; the SiN passivation focuses that field into one spot just past the gate, and that spot is what collapses the drain current.</p>
-    <p class="meta"><span>main</span><span>driver drivers/radIV.tcl</span><span>final jobs 50411481 · 50470082</span><span>Oct 23 – Nov 11, 2026</span></p>
+    <p class="meta"><span>main</span><span>driver drivers/radIV.tcl</span><span>final jobs 50411481 · 50470082 · refit 52223190</span><span>Oct 23 – Nov 11, 2026; refit Nov 22</span></p>
+    <p class="lede" style="font-size:15px"><b>Updated Dec 3.</b> On Nov 20 a geometry bug was fixed: the field-plate contact also covered the drain half of the T-gate head, which held that edge near 0 V during the stress and shielded the field there. With the corrected contact the same damage law gives about 5× more traps, so the damage scale was refit from 7e18 to 1.5e18 (17.66 V stress); the curves and numbers below are the refit, which reproduces the old picture.</p>
   </header>
 
   <section aria-labelledby="pic">
@@ -166,8 +167,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <p>Every device is computed in the same order. Pre-irradiation devices stop after step 1; non-biased devices skip the stress-placed damage.</p>
     <div class="steps">
       <div class="step"><span class="n">1 · calibrate</span><h3>Pre-irradiation deck</h3><p>Polarization charge <b>1e13 cm⁻²</b>, Schottky barrier <b>2.94 eV</b>, mobility vsat <b>1.75e7 cm/s</b>, µmax <b>2100</b>. Vth within <b>0.03 V</b>, Id–Vd at Vg +1 within <b>~4%</b>.</p></div>
-      <div class="step"><span class="n">2 · stress</span><h3>Off-state bias</h3><p>Gate to <b>−10 V</b>, then the drain to <b>Vd 17 V</b>, and the lateral field there is stored. The full 28 V now solves too; it changes the damage scale, not the picture.</p></div>
-      <div class="step"><span class="n">3 · damage</span><h3>Traps from the stress field</h3><p>Acceptor traps at <b>0.30 eV</b> in the top 50 nm, density <b>7e18 · (E/5e5 V/cm)⁴</b> beyond y = 0.30 µm, on a <b>10 nm</b> mesh from y 0.3 to 2.0 µm. All devices: fixed charge <b>5e17 cm⁻³</b> in the AlGaN under the gate and <b>−4e11 cm⁻²</b> at the surface.</p></div>
+      <div class="step"><span class="n">2 · stress</span><h3>Off-state bias</h3><p>Gate to <b>−10 V</b>, then the drain to <b>Vd 17 V</b>, and the lateral field there is stored. The full 28 V now solves too; it changes the damage scale (6e17 at 28 V), not the picture.</p></div>
+      <div class="step"><span class="n">3 · damage</span><h3>Traps from the stress field</h3><p>Acceptor traps at <b>0.30 eV</b> in the top 50 nm, density <b>1.5e18 · (E/5e5 V/cm)⁴</b> beyond y = 0.30 µm (7e18 before the Nov 20 contact fix), on a <b>10 nm</b> mesh from y 0.3 to 2.0 µm. All devices: fixed charge <b>5e17 cm⁻³</b> in the AlGaN under the gate and <b>−4e11 cm⁻²</b> at the surface.</p></div>
       <div class="step"><span class="n">4 · measure</span><h3>Hot-electron capture</h3><p>Id–Vg at Vd 0.1 V and Id–Vd at Vg +1 V. Hot electrons fill the traps once they clear a <b>1.0 eV</b> barrier, so the current drops only above a threshold Vd. At 0.5 eV there is no collapse on a fine mesh.</p></div>
     </div>
   </section>
@@ -175,13 +176,13 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   <section aria-labelledby="why">
     <h2 id="why">Why the passivation matters</h2>
     <div class="pair">
-      <figure><a href="fig/radMech_damage.jpg" target="_blank" rel="noopener"><img src="fig/radMech_damage.jpg" alt="Left: lateral field along the channel at the stress bias for HighK and SiN; SiN has a second peak at y = 0.5 µm about twice the HighK value. Right: resulting damage trap density; SiN peaks near 6e18 at y = 0.5 µm, HighK near 7e17." loading="lazy"></a><figcaption><b>Stress field and the damage it places</b>Model, job 47887339, Vg −10 V / Vd 17 V. Gate shaded, field-plate edge dotted.</figcaption></figure>
+      <figure><a href="fig/radMech_damage.jpg" target="_blank" rel="noopener"><img src="fig/radMech_damage.jpg" alt="Left: lateral field along the channel at the stress bias for HighK and SiN; SiN has a second peak at y = 0.5 µm about twice the HighK value. Right: resulting damage trap density; SiN peaks near 6e18 at y = 0.5 µm, HighK near 7e17." loading="lazy"></a><figcaption><b>Stress field and the damage it places</b>Model, job 47887339, Vg −10 V / Vd 17 V, old field-plate contact (before Nov 20). With the corrected contact the fields are higher on both decks and the SiN/HighK damage ratio is about 7× instead of 9×. Gate shaded, field-plate edge dotted.</figcaption></figure>
       <div class="prose">
         <p>The two devices share the same gate, field plate and mesh; only the passivation's permittivity differs (εr 35 for HfO₂, 6.3 for SiN).</p>
         <ul>
           <li><span class="hk">HighK</span> couples the T-gate head and field plate strongly to the channel and spreads the drain voltage over several µm toward the drain.</li>
           <li><span class="sn">SiN</span> couples weakly, so the potential drops in a short stretch under the T-gate overhang: a second field peak at y ≈ 0.5 µm, about <span class="num">5.5e5 V/cm</span> against <span class="num">2.9e5</span>.</li>
-          <li>With a fourth-power damage law that factor of two becomes roughly <span class="num">10×</span> more traps, enough to trap the channel open only in SiN.</li>
+          <li>With a fourth-power damage law that factor of two becomes roughly <span class="num">7–10×</span> more traps (7× with the corrected contact), enough to collapse the channel only in SiN.</li>
         </ul>
         <p>Before irradiation the two decks give the same current to within 1%, as the measured pre-irradiation curves do.</p>
       </div>
@@ -191,10 +192,10 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   <section aria-labelledby="result">
     <h2 id="result">What the model reproduces</h2>
     <div class="pair">
-      <figure><a href="fig/radFinalEB_IdVd.jpg" target="_blank" rel="noopener"><img src="fig/radFinalEB_IdVd.jpg" alt="Id-Vd at Vg +1 V for HighK and SiN: pre-irradiation, non-biased and biased. HighK biased stays a few percent below pre with no collapse. SiN biased drops from about 374 to 255 mA/mm near 1.7 V, recovers to about 390 by 6 V, dips again near 7 to 8 V and ends near 370." loading="lazy"></a><figcaption><b>Id–Vd at Vg +1 V, before and after irradiation</b>Model only, jobs 50411481 and 50470082. A 5 nm mesh gives the same SiN curve within 2 mA/mm.</figcaption></figure>
+      <figure><a href="fig/nov11_IdVd.jpg" target="_blank" rel="noopener"><img src="fig/nov11_IdVd.jpg" alt="Id-Vd at Vg +1 V for HighK and SiN: pre-irradiation, non-biased, biased with the corrected contact at damage scale 1.5e18, and biased with the old contact at 7e18 dotted. HighK biased stays flat near 955 mA/mm. SiN biased drops from 376 to 223 mA/mm at 1.5-2.0 V and rises to about 400 at 10 V; the old curve has a second dip near 7-8 V." loading="lazy"></a><figcaption><b>Id–Vd at Vg +1 V, before and after irradiation</b>Model only: refit on the corrected contact (job 52223190, scale 1.5e18), old contact dotted (jobs 50411481, 50470082).</figcaption></figure>
       <div class="prose">
-        <p>In the <span class="sn">SiN</span> device the current follows the pre-irradiation curve with a low-Vd loss until hot electrons reach the damage, then drops by about a third near <span class="num">1.7 V</span>, from 374 to 255 mA/mm. It recovers partly with Vd and ends near <span class="num">370 mA/mm</span> at 10 V, about a third of pre-irradiation.</p>
-        <p>The <span class="hk">HighK</span> device keeps its shape, a few percent below pre-irradiation. Non-biased devices of both kinds lose 5–7%.</p>
+        <p>In the <span class="sn">SiN</span> device the current follows the pre-irradiation curve with a low-Vd loss until hot electrons reach the damage, then drops by about 40% at <span class="num">1.5–2.0 V</span>, from 376 to 223 mA/mm. It recovers partly with Vd and ends near <span class="num">400 mA/mm</span> at 10 V, under 40% of pre-irradiation. The old contact gave 374 → 255 and a second dip near 7–8 V; with the corrected contact that dip is gone.</p>
+        <p>The <span class="hk">HighK</span> device keeps its shape, flat at about 955 mA/mm at 10 V, about 8% below pre-irradiation. Non-biased devices of both kinds lose 5–7%.</p>
         <p>Earlier versions showed two SiN steps near 4.5 and 5.8 V, with a second strike site placed by hand. Those steps came from the 25–50 nm mesh and are gone on a fine one.</p>
       </div>
     </div>
@@ -204,9 +205,9 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         <tbody>
           <tr><td>Threshold shifts positive in every irradiated device</td><td class="mono">+0.21 V, all devices</td><td><span class="pill ok">yes</span></td></tr>
           <tr><td>HPD biased: no collapse, transconductance kept</td><td class="mono">0.93 flat, gm −2%</td><td><span class="pill ok">yes</span></td></tr>
-          <tr><td>SiN biased: collapse above the knee, in two steps, then creep</td><td class="mono">one drop near 1.7 V, partial recovery</td><td><span class="pill part">one step</span></td></tr>
+          <tr><td>SiN biased: collapse above the knee, in two steps, then creep</td><td class="mono">one drop at 1.5–2.0 V, partial recovery</td><td><span class="pill part">one step</span></td></tr>
           <tr><td>SiN biased loses the most transconductance</td><td class="mono">gm −6% (HighK −2%)</td><td><span class="pill ok">order</span></td></tr>
-          <tr><td>SiN final current level after collapse</td><td class="mono">370 mA/mm at 10 V</td><td><span class="pill part">a bit high</span></td></tr>
+          <tr><td>SiN final current level after collapse</td><td class="mono">~400 mA/mm at 10 V</td><td><span class="pill part">a bit high</span></td></tr>
           <tr><td>Non-biased devices change little</td><td class="mono">0.95, gm −1%</td><td><span class="pill ok">yes</span></td></tr>
           <tr><td>Gate–drain leakage after biased irradiation</td><td class="mono">lumped resistor</td><td><span class="pill fit">not physical</span></td></tr>
         </tbody>
@@ -247,7 +248,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <div class="box">
         <h3>Numerical</h3>
         <ul>
-          <li>The damage is placed at a stress of <b>Vd 17 V</b>, not 28 V. The old 17 V limit was an overflow in the trap occupancy, now fixed; at 28 V the same picture needs a smaller damage scale <span class="j">48182110 · 48206375</span>.</li>
+          <li>The damage is placed at a stress of <b>Vd 17 V</b>, not 28 V. The old 17 V limit was an overflow in the trap occupancy, now fixed; at 28 V the same picture needs a smaller damage scale, 6e17 on the corrected contact <span class="j">48182110 · 48206375 · 52585664</span>.</li>
           <li>Sharp-edged damage on 25–50 nm cells gives steps that vanish on a finer mesh. The final runs use 10 nm from y 0.3 to 2.0 µm, and 5 nm agrees within 2 mA/mm <span class="j">49606872 · 50470082</span>.</li>
         </ul>
       </div>
@@ -269,7 +270,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <table>
         <tbody>
           <tr><td>Driver and levers</td><td class="mono">drivers/radIV.tcl</td></tr>
-          <tr><td>Final parameter set</td><td class="mono">sweeps/params_radFinal12.txt</td></tr>
+          <tr><td>Final parameter set</td><td class="mono">sweeps/params_radFinal12.txt · refit params_fpFixScaleEB1.txt</td></tr>
           <tr><td>Write-up, run history, caveats</td><td class="mono">kb/results/rad-model.md</td></tr>
           <tr><td>Figures</td><td class="mono">analysis/plot_radMechanism.py · plot_radFinalEB.py</td></tr>
           <tr><td>Comparison with the measured curves</td><td class="mono">data/rad_y2/compare/ (workstation only)</td></tr>
@@ -278,5 +279,5 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     </div>
   </section>
 
-  <footer>On <code>main</code> since Nov 4; final set updated Nov 11 (capture barrier 1.0 eV, fine mesh). All curves on this page are model output; the measured data stay on the workstation.</footer>
+  <footer>On <code>main</code> since Nov 4; final set updated Nov 11 (capture barrier 1.0 eV, fine mesh); field-plate contact fixed Nov 20 and damage scale refit Nov 22 (1.5e18). All curves on this page are model output; the measured data stay on the workstation.</footer>
 </div>

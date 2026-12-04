@@ -58,6 +58,8 @@ nav.rail a[aria-current="page"] .t { color: var(--accent); }
 nav.rail .sep { height: 1px; background: var(--line); margin: 6px 4px; }
 .era { font-family: var(--f-mono); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding: 10px 10px 2px; }
 main { min-width: 0; }
+.prefix { margin: 0; padding: 8px 12px; border-radius: 6px; background: var(--warn-soft); color: var(--ink); font-size: 13.5px; max-width: 80ch; }
+.prefix b { color: var(--warn); font-weight: 600; }
 section.page { display: grid; gap: 22px; }
 .js section.page { display: none; }
 .js section.page.on { display: grid; }
@@ -120,7 +122,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
   <header class="top">
     <h1>Radiation-induced current collapse: work log</h1>
     <p class="lede">FLOOXS model of an AlGaN/GaN HEMT: what ran each day and what is still open. Id in <span style="white-space:nowrap">mA/mm</span> at Vg = −2 V unless noted; work before Oct 1 used constant mobility and is archived.</p>
-    <p class="meta">Snapshot Nov 20, morning</p>
+    <p class="meta">Snapshot Dec 4, afternoon</p>
   </header>
 
   <div class="layout">
@@ -128,6 +130,9 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
       <a href="#overview" data-page="overview"><span class="d">Overview</span><span class="t">status</span></a>
       <div class="sep"></div>
       <div class="era">Field mobility</div>
+      <a href="#dec04" data-page="dec04"><span class="d">Nov 30–Dec 4</span><span class="t">fine mesh</span></a>
+      <a href="#nov25" data-page="nov25"><span class="d">Nov 24–25</span><span class="t">remakes</span></a>
+      <a href="#nov22" data-page="nov22"><span class="d">Nov 20–22</span><span class="t">contact fix</span></a>
       <a href="#nov20" data-page="nov20"><span class="d">Nov 20</span><span class="t">mesh-robust steps</span></a>
       <a href="#nov19" data-page="nov19"><span class="d">Nov 19</span><span class="t">why it steps · mesh</span></a>
       <a href="#nov18" data-page="nov18"><span class="d">Nov 17–18</span><span class="t">steps · 3D fix</span></a>
@@ -164,26 +169,28 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
       <section class="page" id="overview" data-title="Overview">
         <div class="pagehead">
           <h2>Where things stand</h2>
-          <p>With 8e18 strikes at trap level 0.30 eV, every 1-, 2- and 3-strike SiN curve steps two or three times on all three meshes (2 / 3 / 3 drops on each; first drop starting at 1.1–1.7 V everywhere, later steps move with the mesh); each first drop is one damaged spot switching at about 0.5 V across it, but HighK collapses with the same strikes. Next: the four-mesh check once the 2.5 nm stress (running) finishes.</p>
+          <p>With the field-plate contact fixed (Nov 20) and the damage refit (28 V scale 6e17), the picture holds: after the biased stress SiN collapses and HighK stays flat. Dense plain strikes give SiN a mesh-robust staircase but also drop HighK; field-scaled strikes keep HighK flat but give SiN one drop. Next: the 5 nm / 2.5 nm check of the single-strike cases with a second SiN drop (running on HPG).</p>
         </div>
         <div class="tiles">
-          <div class="tile"><span class="k">Why the curves step</span><span class="v">One spot per drop</span><span class="s">Every first switch came at 0.46–0.59 V across the spot (14 of 14, both meshes); spots in series share Vd.</span></div>
-          <div class="tile"><span class="k">Mesh-robust series</span><span class="v">Steps on every mesh</span><span class="s">Trap 0.30 eV, 8e18 strikes: 2 / 3 / 3 drops for 1, 2 and 3 strikes on the 15, 10 and 5 nm meshes alike; first drop starts at 1.1–1.7 V on all three.</span></div>
-          <div class="tile"><span class="k">3D slice</span><span class="v">Matches 2D</span><span class="s">After the brick-gradient fix: 0.999 of 2D at 3 V (0.65 before; FANGS port, patched FLOOXS agrees), for tracks without stress damage.</span></div>
+          <div class="tile"><span class="k">Passivation contrast</span><span class="v">Holds after the fix</span><span class="s">28 V stress at 6e17: SiN drops 398 → 266 mA/mm at 1.6–2.0 V; HighK has no drop at any scale tried.</span></div>
+          <div class="tile"><span class="k">Strike staircase</span><span class="v">SiN steps, HighK too</span><span class="s">Plain 7e18 strikes at 0.40 eV: 1 / 2 / 3 drops for 1 / 2 / 3 strikes on 5 and 2.5 nm; HighK drops from about 5e18 on.</span></div>
+          <div class="tile"><span class="k">Field-scaled strikes</span><span class="v">Contrast, one drop</span><span class="s">HighK flat in all 36 runs; SiN drops once at any strike count, twice only with one 8e17 strike (mesh check running).</span></div>
         </div>
 
         <div class="panel">
           <h3>Open items</h3>
           <ul class="todo">
-            <li><span class="pill progress">in progress</span><span>Four-mesh check: 2.5 nm stress at the strike sites running (Ian: keep it), then the trap 0.30 eV / 8e18 and trap 0.40 eV / 6e18 and 7e18 series on it. <a class="daylink" href="#nov20">Nov 20</a></span></li>
-            <li><span class="pill open">open</span><span>HighK collapses with the same 8e18 strikes (one strike, 15 nm mesh: 262 → 7 mA/mm at 1.0–1.4 V; HighK not run on the finer meshes), so the mesh-robust series steps SiN without the SiN vs HighK contrast. <a class="daylink" href="#nov20">Nov 20</a></span></li>
-            <li><span class="pill open">open</span><span>3D stress damage: the stress field in 3D still has an unexplained 5.5e7 V/cm peak, and the gradient fix is only in a local FLOOXS copy. <a class="daylink" href="#nov18">Nov 18</a></span></li>
-            <li><span class="pill open">open</span><span>SiN current recovers after each drop, and the onset doesn't move later with Vg as measured. <a class="daylink" href="#nov11">Nov 11</a></span></li>
+            <li><span class="pill progress">in progress</span><span>Fine-mesh check of the field-scaled single-strike cases (true 5 nm and 2.5 nm at the strikes, HighK at 5 nm); the 2.5 nm stress is being resumed. <a class="daylink" href="#dec04">Dec 4</a></span></li>
+            <li><span class="pill open">open</span><span>No strike law yet steps SiN with strike count and keeps HighK flat; strikes that switch only part of the gate width (3D) are the candidate. <a class="daylink" href="#nov25">Nov 25</a></span></li>
+            <li><span class="pill open">open</span><span>Irradiation bias of the unbiased device: Vg −10 / Vd 0 is a recollection, not on record; the gate-only stress gives almost no damage in the model. <a class="daylink" href="#nov25">Nov 25</a></span></li>
+            <li><span class="pill open">open</span><span>3D stress damage: an unexplained 5.5e7 V/cm field peak in 3D, and the gradient fix is only in a local FLOOXS copy. <a class="daylink" href="#nov18">Nov 18</a></span></li>
             <li><span class="pill noted">noted</span><span>Waiting on a comprehensive measured set: same-device pre and post, width, Vth, Vg order. <a class="daylink" href="#nov05">Nov 5</a></span></li>
           </ul>
           <details class="older">
-            <summary>Older questions (14)</summary>
+            <summary>Older questions (16)</summary>
             <ul class="todo">
+              <li><span class="pill resolved">fixed Nov 25</span><span>Four-mesh check of the plain-strike series, redone on the corrected contact (2.5 nm stress included). <a class="daylink" href="#nov25">Nov 25</a></span></li>
+              <li><span class="pill open">open</span><span>SiN current recovers after each drop, and the onset doesn't move later with Vg as measured. <a class="daylink" href="#nov11">Nov 11</a></span></li>
               <li><span class="pill noted">accepted</span><span>No single strike model steps SiN and keeps HighK flat (rounds H–K); goal closed on two partial results (Ian). <a class="daylink" href="#nov19">Nov 19</a></span></li>
               <li><span class="pill noted">noted</span><span>Second SiN step from a smooth second strike: its position barely moves the curve, so a second strike doesn't make the second step. <a class="daylink" href="#nov13">Nov 13</a></span></li>
               <li><span class="pill open">open</span><span>Cause of the biased Ron rise: dielectric charge, access acceptors and mobility loss all fit so far. <a class="daylink" href="#nov05">Nov 5</a></span></li>
@@ -204,12 +211,119 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
       </section>
       <div class="no-js-sep"></div>
 
+      <!-- NOV 30 - DEC 4 -->
+      <section class="page" id="dec04" data-title="Nov 30–Dec 4">
+        <div class="pagehead">
+          <h2>Nov 30–Dec 4 · Figures remade, threshold holds, fine-mesh check started</h2>
+          <p>Every figure of the rerun list now has a corrected-contact version; each damaged pocket still switches at about 0.5 V across it; a data pack went out on the field-scaled model; and a 5 nm / 2.5 nm check of the field-scaled strikes runs on HPG.</p>
+          <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 52800059 · 53609574 · 54018785 · 54018786 · 54243913</span></div>
+        </div>
+        <div class="cols">
+          <div class="panel"><h3>Done</h3>
+            <ul class="done">
+              <li>Data pack for collaborators on the field-scaled model (sent Nov 30, curves added Dec 1): its 8 Id–Vd curves equal the study's at every point; SiN <span class="num">0 / 2 / 1 / 1</span> drops for 0–3 strikes, HighK flat at about 960 mA/mm.</li>
+              <li>Step mechanism on the corrected contact: every first switch with a drop came at <span class="num">0.46–0.60 V</span> across the pocket (13 of 13; old contact 0.46–0.59 V), the drain-side pocket first; the second stages repeat (6.12 V across the y 0.8 pocket at 10.2–11.0 V, was 6.00).</li>
+              <li>28 V scale fit redrawn: 6e17 matches the old curve at rms 12 mA/mm (5.5e17: 51, 6.5e17: 79); HighK has no drop at any scale.</li>
+              <li>Rounds A–K redrawn: plain strikes step SiN and also drop HighK; the field-scaled rounds H–J give SiN exactly one drop and HighK none in every curve.</li>
+              <li>Fine-mesh check of the field-scaled strikes, which sit at y 0.47–0.65 µm on the 10 nm part of every earlier mesh: new meshes with a true <span class="num">5 nm</span> and <span class="num">2.5 nm</span> there. HighK 5 nm stress reached 28 V in 19 h; SiN 5 nm is at 23 V; SiN 2.5 nm stopped converging at 8 V and is being resumed with two solver settings.</li>
+            </ul>
+          </div>
+          <div class="panel"><h3>Needed work</h3>
+            <ul class="todo">
+              <li><span class="pill progress">in progress</span><span>Fine-mesh check: 8 strike runs on 5 nm start when the SiN stress finishes; 6 runs on 2.5 nm wait for the resume (54243913).</span></li>
+              <li><span class="pill progress">in progress</span><span>Code clean-up (one deck file for both passivations, a shared retry helper, two small fixes): written, being checked for identical outputs.</span></li>
+              <li><span class="pill open">open</span><span>What next if the second SiN drop survives the finer mesh, or if it doesn't: partial-width strikes (3D) remain the candidate for steps with strike count.</span></li>
+              <li><span class="pill noted">noted</span><span>The group's /blue space is at its 1 TB limit; new saved states go to the HPG home.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="figs">
+          <figure><a class="img" href="fig/pocket_threshold_fixed.jpg" target="_blank" rel="noopener"><img src="fig/pocket_threshold_fixed.jpg" alt="Voltage across each damaged pocket when it first switches, old contact open circles and corrected contact filled circles, all between about 0.46 and 0.60 V, with the drain voltage and drop size of each switch." loading="lazy"></a><figcaption><b>0.5 V threshold holds</b>0.46–0.60 V at all 13 first switches with a drop on the corrected contact.</figcaption></figure>
+          <figure><a class="img" href="fig/scale28_fit.jpg" target="_blank" rel="noopener"><img src="fig/scale28_fit.jpg" alt="SiN and HighK stress-only Id-Vd at Vg +1 V after the 28 V stress on the corrected contact at damage scales from 1e17 to 1.5e18, with the old-contact reference. SiN at 6e17 follows the old curve; HighK stays flat at every scale." loading="lazy"></a><figcaption><b>28 V scale fit</b>SiN 6e17: 398 → 266 mA/mm at 1.6–2.0 V, rms 12 against the old curve.</figcaption></figure>
+          <figure><a class="img" href="fig/mesh_series_fixed.jpg" target="_blank" rel="noopener"><img src="fig/mesh_series_fixed.jpg" alt="SiN strike series on four meshes (library, 10 nm, 5 nm, 2.5 nm) for six plain-strike settings on the corrected contact, drops marked." loading="lazy"></a><figcaption><b>Plain strikes on four meshes</b>Trap 0.40 eV, 7e18: 1 / 1 / 2 / 3 drops for 0–3 strikes on 5 nm and 2.5 nm.</figcaption></figure>
+          <figure><a class="img" href="fig/series_overview.jpg" target="_blank" rel="noopener"><img src="fig/series_overview.jpg" alt="Table of drops per curve for rounds A to K on the corrected contact, SiN on the left and HighK on the right, by strike count. Plain-strike rows give SiN 1 to 3 drops and HighK 1 to 4; field-scaled rows give SiN 1 and HighK 0." loading="lazy"></a><figcaption><b>Rounds A–K at a glance</b>Plain strikes drop both decks; field-scaled strikes drop SiN once and HighK never.</figcaption></figure>
+        </div>
+        <div class="pager"><a href="#overview">← Overview</a><a href="#nov25">Nov 24–25 →</a></div>
+      </section>
+      <div class="no-js-sep"></div>
+
+      <!-- NOV 24-25 -->
+      <section class="page" id="nov25" data-title="Nov 24–25">
+        <div class="pagehead">
+          <h2>Nov 24–25 · Remakes: the steps survive, the contrast doesn't</h2>
+          <p>All post-Nov-11 work rerun on the corrected contact (about 290 runs): plain strikes still give a mesh-robust SiN staircase but also drop HighK, and field-scaled strikes keep HighK flat but give SiN one drop.</p>
+          <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 52585664 · 52357001–52357005 · 52610347–52610365 · 52605290 · 52605291 · 52761027</span></div>
+        </div>
+        <div class="cols">
+          <div class="panel"><h3>Done</h3>
+            <ul class="done">
+              <li>28 V damage scale on the corrected contact: <span class="num">6e17</span> (was 1.5e18). SiN stress-only 398 → 266 mA/mm at 1.6–2.0 V, rms 11.8 against the old curve; HighK flat (961 at 11 V). The Nov 22 guess of 3e17 was wrong.</li>
+              <li>262 runs of the 28 V rounds remade (260 completed, 2 stuck runs cancelled). Plain strikes at trap 0.40 eV / 7e18 give <span class="num">1 / 2 / 3</span> drops for 1 / 2 / 3 strikes on both the 5 nm and 2.5 nm meshes; trap 0.30 eV / 8e18 gives 1 / 2 / 3 at 2.5 nm and 2 / 3 / 3 at 5 nm.</li>
+              <li>No plain-strike density steps SiN and keeps HighK flat: SiN's extra steps start near 5e18, where HighK already drops 9–23% (0–3% at 4e18).</li>
+              <li>Field-scaled strikes on a weak stress band (72 runs): HighK flat in all 36 (946–961 mA/mm). SiN drops once whatever the strike count; two drops only with a single 8e17 strike (282 → 152 at 1.0–1.3 V, then 328 → 231 at 6.8–8.0 V).</li>
+              <li>Strike field: a gate-only stress (Vg −10, Vd 0) leaves the head-edge field at 7.8e3 V/cm against 8.8e5 biased, so it makes essentially no damage. Moving the y ≥ 0.30 damage cut-off to 0 changes nothing (0.1–0.7 mA/mm rms).</li>
+              <li>Literature review for the paper claim (84 sources, 48 claims fact-checked): no published multi-step drop after irradiation; the closest rival is an abrupt drop in unirradiated T-gate HEMTs (El Fatimy 2010).</li>
+            </ul>
+          </div>
+          <div class="panel"><h3>Needed work</h3>
+            <ul class="todo">
+              <li><span class="pill progress">in progress</span><span>Mesh check of the two single-strike cases with two SiN drops, on new 5 nm and 2.5 nm meshes around the strikes (submitted Dec 3). <a class="daylink" href="#dec03">Dec 3</a></span></li>
+              <li><span class="pill open">open</span><span>A strike law that steps SiN with strike count and keeps HighK flat; strikes that switch only part of the gate width (3D) are the candidate.</span></li>
+              <li><span class="pill open">open</span><span>Irradiation bias of the unbiased device: Vg −10 / Vd 0 is Ian's recollection; no data file records it.</span></li>
+              <li><span class="pill noted">accepted</span><span>HfO₂ transfer fit with the corrected contact: rms 2.6% (was 1.8%); Ian: no refit.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="figs wide">
+          <figure><a class="img" href="fig/step_series_fixed.jpg" target="_blank" rel="noopener"><img src="fig/step_series_fixed.jpg" alt="Six SiN Id-Vd panels at Vg +1 on the corrected contact, 0 to 3 strikes each. Top row trap 0.40 eV with 7e18 strikes on the library, 5 nm and 2.5 nm meshes: 1, 2 and 3 strikes give 1, 2 and 3 drops on both fine meshes. Bottom row trap 0.30 eV with 8e18 strikes." loading="lazy"></a><figcaption><b>The staircase survives refinement</b>Trap 0.40 eV, 7e18: one drop per strike on 5 nm and 2.5 nm. Without strikes one drop.</figcaption></figure>
+          <figure><a class="img" href="fig/contrast_density.jpg" target="_blank" rel="noopener"><img src="fig/contrast_density.jpg" alt="Largest drop in percent against strike density for SiN and HighK, 1 to 3 strikes, trap 0.30 and 0.40 eV. HighK's drop rises from near 0 at 4e18 to over 50% at 6e18, the same range where SiN gains extra steps." loading="lazy"></a><figcaption><b>No density window</b>HighK starts to drop (9–23% at 5e18) where SiN gains its extra steps.</figcaption></figure>
+          <figure><a class="img" href="fig/fieldstrike1.jpg" target="_blank" rel="noopener"><img src="fig/fieldstrike1.jpg" alt="Grid of Id-Vd panels for field-scaled strikes on a weak stress band, SiN solid and HighK dashed. HighK stays near 950 mA/mm in every panel; SiN drops once in most panels." loading="lazy"></a><figcaption><b>Field-scaled strikes</b>HighK flat in all 36 runs; SiN one drop, two only with a single 8e17 strike.</figcaption></figure>
+        </div>
+        <div class="pager"><a href="#overview">← Overview</a><a href="#nov22">Nov 20–22 →</a></div>
+      </section>
+      <div class="no-js-sep"></div>
+
+      <!-- NOV 20-22 -->
+      <section class="page" id="nov22" data-title="Nov 20–22">
+        <div class="pagehead">
+          <h2>Nov 20–22 · Field-plate contact fixed; damage refit</h2>
+          <p>The field-plate contact also covered the drain half of the T-gate head, so during the stress that edge sat near 0 V instead of −10 V. With the contact fixed, the same damage scale gives about 5× more damage; 1.5e18 (was 7e18) brings back the Nov 11 curves.</p>
+          <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 52134552 · 52134553 · 52134554 · 52140899 · 52223190 · 52135538</span></div>
+        </div>
+        <div class="cols">
+          <div class="panel"><h3>Done</h3>
+            <ul class="done">
+              <li>Found in the code survey (Nov 20 afternoon): the contact box reached into the head metal, so at Vg −10 / Vd 28 V the head's drain corner sat at −0.5 to −0.6 V against the field plate. Fixed in all three decks (lever <code>fpBoxOld</code>, default fixed); saved states carry their box and mismatched loads are refused.</li>
+              <li>Pre-irradiation and non-biased curves barely move: within <span class="num">1.2%</span> (Vg +1, Vd 4 V: SiN 884 → 890, HighK 875 → 882 mA/mm).</li>
+              <li>Biased damage about 5× larger: peak acceptors at the 2DEG SiN 5.9e18 → 2.7e19, HighK 6.6e17 → 4.2e18. At the old scale SiN biased collapses completely at 0.1–0.4 V.</li>
+              <li>Refit (Nov 11 model, 10 runs): scale <span class="num">1.5e18</span> gives SiN 376 → 223 mA/mm at 1.5–2.0 V (old 375 → 248) and HighK flat at 955 (old 951). The old second SiN dip at 6.4–7.7 V does not come back.</li>
+              <li>The 28 V stress library and the 5 nm / 2.5 nm mesh stresses redone on the fixed contact; code and KB clean-up stages 1–4 done with byte-identical outputs.</li>
+            </ul>
+          </div>
+          <div class="panel"><h3>Needed work</h3>
+            <ul class="todo">
+              <li><span class="pill resolved">fixed Nov 24</span><span>Refit the 28 V damage scale on the fixed library (6e17).</span></li>
+              <li><span class="pill resolved">fixed Nov 25</span><span>Remake everything after the Nov 11 model (Ian), including the 28 V rounds and mesh checks.</span></li>
+              <li><span class="pill resolved">fixed Dec 3</span><span>Remake the figures of the rerun list and finish the clean-up.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="figs">
+          <figure><a class="img" href="fig/fpfix_scale_eb1.jpg" target="_blank" rel="noopener"><img src="fig/fpfix_scale_eb1.jpg" alt="SiN and HighK biased Id-Vd at Vg +1 after the 17.66 V stress with the fixed contact at damage scales 7e17 to 3e18, with the old-contact Nov 11 curve dotted. SiN at 1.5e18 follows the old curve; HighK stays flat up to 2e18." loading="lazy"></a><figcaption><b>Scale refit</b>1.5e18 on the fixed contact reproduces the old 7e18 curves; SiN collapses to ~0 at 2e18 and above.</figcaption></figure>
+          <figure><a class="img" href="fig/nov11_IdVd.jpg" target="_blank" rel="noopener"><img src="fig/nov11_IdVd.jpg" alt="HighK and SiN Id-Vd at Vg +1: pre-irradiation, non-biased, biased with the fixed contact at 1.5e18 and biased with the old contact at 7e18. The two biased curves nearly overlap on both devices." loading="lazy"></a><figcaption><b>Nov 11 model, old vs fixed</b>SiN drops 376 → 223 at 1.5–2.0 V; HighK flat at 955 mA/mm.</figcaption></figure>
+          <figure><a class="img" href="fig/pre_contact.jpg" target="_blank" rel="noopener"><img src="fig/pre_contact.jpg" alt="Percent change in pre-irradiation Id between fixed and old contact: Id-Vg within -1.25 to +0.7 percent, Id-Vd at Vg +1 within +0.3 to +0.8 percent, identical at Vg 0." loading="lazy"></a><figcaption><b>Pre-irradiation barely moves</b>Id-Vg −1.2 to +0.7%, Id-Vd +0.3 to +0.8%, identical at Vg 0.</figcaption></figure>
+        </div>
+        <div class="pager"><a href="#overview">← Overview</a><a href="#nov20">Nov 20 →</a></div>
+      </section>
+      <div class="no-js-sep"></div>
+
       <!-- NOV 20 -->
       <section class="page" id="nov20" data-title="Nov 20">
         <div class="pagehead">
           <h2>Nov 20 · Stepped SiN curves that survive the mesh</h2>
           <p>Full 0–3 strike series on three meshes: with 8e18 strikes at trap level 0.30 eV, every strike count steps two or three times on every mesh (2 / 3 / 3 drops on each), and only the later steps move.</p>
           <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 52044406 · 52072550 · 52044407 · 51998839</span></div>
+          <p class="prefix"><b>Before the Nov 20 contact fix.</b> These runs used the old field-plate contact, which gave about 5× less stress damage at the same scale. The rad-model results were remade on the corrected contact: <a class="daylink" href="#nov22">Nov 20–22</a> · <a class="daylink" href="#nov25">Nov 24–25</a>.</p>
         </div>
         <div class="cols">
           <div class="panel"><h3>Done</h3>
@@ -223,7 +337,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
           <div class="panel"><h3>Needed work</h3>
             <ul class="todo">
               <li><span class="pill resolved">fixed Nov 20</span><span>10 nm runs of the trap 0.40 eV / 7e18 series and the trap 0.30 eV / 8e18 1- and 3-strike curves (52072550), all to 12 V.</span></li>
-              <li><span class="pill progress">in progress</span><span>2.5 nm stress (52044407, Ian: keep it running), then the trap 0.30 eV / 8e18 and trap 0.40 eV / 6e18 and 7e18 series on it for a four-mesh check.</span></li>
+              <li><span class="pill resolved">fixed Nov 25</span><span>2.5 nm stress (52044407, Ian: keep it running), then the trap 0.30 eV / 8e18 and trap 0.40 eV / 6e18 and 7e18 series on it for a four-mesh check.</span></li>
               <li><span class="pill open">open</span><span>HighK collapses with the same 8e18 strikes (one strike: 262 → 7 mA/mm at 1.0–1.4 V, 15 nm mesh), so this series has no SiN vs HighK contrast.</span></li>
               <li><span class="pill open">open</span><span>Why the later steps move with the mesh (2- and 3-strike second drop at 3.3–4.1 V on 15 and 5 nm, 5.8–6.8 V on 10 nm; 1-strike second drop at 4.5–9.1 V).</span></li>
             </ul>
@@ -243,6 +357,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
           <h2>Nov 19 · Why the strike curves step, and a mesh check that weakens them</h2>
           <p>Per-Vd cuts show each first drop is one damaged spot switching at about 0.5 V across it (two late drops are a switched spot switching again); with 5 nm at y 0.8 the threshold holds but the steps shrink. Also covers the evening of Nov 18 (rounds I–K, goal closed).</p>
           <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 51878761 · 51922589 · 51939558 · 51939191–2 · 51945449 · 51998839 · 51998840 · 52018703</span></div>
+          <p class="prefix"><b>Before the Nov 20 contact fix.</b> These runs used the old field-plate contact, which gave about 5× less stress damage at the same scale. The rad-model results were remade on the corrected contact: <a class="daylink" href="#nov22">Nov 20–22</a> · <a class="daylink" href="#nov25">Nov 24–25</a>.</p>
         </div>
         <div class="cols">
           <div class="panel"><h3>Done</h3>
@@ -278,6 +393,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
           <h2>Nov 17–18 · Stepped SiN collapse at 28 V, and a 3D slice that works</h2>
           <p>Strikes on the 28 V stress damage give stepped SiN curves, but dense strikes drop HighK too; field-scaled strikes separate the decks. A gradient bug in FLOOXS's 3D elements was found and patched.</p>
           <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 51763582 · 51784676 · 51799601 · 51799741–2 · 51801163 · 51801897–8 · 51811467–8 · 51823696 · 51871249 · 51878761 · 51883722</span></div>
+          <p class="prefix"><b>Before the Nov 20 contact fix.</b> These runs used the old field-plate contact, which gave about 5× less stress damage at the same scale. The rad-model results were remade on the corrected contact: <a class="daylink" href="#nov22">Nov 20–22</a> · <a class="daylink" href="#nov25">Nov 24–25</a>.</p>
         </div>
         <div class="cols">
           <div class="panel"><h3>Done</h3>
@@ -317,6 +433,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
           <h2>Nov 14–16 · Strike-count slides, saved stresses, and an 84 V library</h2>
           <p>The 0–3 strike slides are done at a true 17 V stress. The stress solve can now be saved once and reused, about seven times faster per variant, and both decks are being stressed to 84 V with a state saved every volt.</p>
           <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 51174895 · 51196550 · 51249769 · 51380388–9 · 51454301–3 · 51459840</span></div>
+          <p class="prefix"><b>Before the Nov 20 contact fix.</b> These runs used the old field-plate contact, which gave about 5× less stress damage at the same scale. The rad-model results were remade on the corrected contact: <a class="daylink" href="#nov22">Nov 20–22</a> · <a class="daylink" href="#nov25">Nov 24–25</a>.</p>
         </div>
         <div class="cols">
           <div class="panel"><h3>Done</h3>
@@ -348,6 +465,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
           <h2>Nov 12–13 · 28 V, strike position, and a 3D device</h2>
           <p>The final model holds to Vd 28 V, a second strike barely changes SiN, the stress moves to 28 V, and a 3D slice of the device now matches 2D.</p>
           <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 51020993 · 51021670 · 51027334 · 51027921 · 51040272 · 51045898 · 51052220 · 51061333–4 · 51174895</span></div>
+          <p class="prefix"><b>Before the Nov 20 contact fix.</b> These runs used the old field-plate contact, which gave about 5× less stress damage at the same scale. The rad-model results were remade on the corrected contact: <a class="daylink" href="#nov22">Nov 20–22</a> · <a class="daylink" href="#nov25">Nov 24–25</a>.</p>
         </div>
         <div class="cols">
           <div class="panel"><h3>Done</h3>
@@ -383,6 +501,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
           <h2>Nov 7–11 · A real collapse, and a new final model</h2>
           <p>A smooth trap with a 1.0 eV capture barrier collapses on any mesh; at 0.5 eV, the old final value, nothing collapses. The final model moved to 1.0 eV and a fine mesh, and the explainer and the Oct 29 deck were revised.</p>
           <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 50128200 · 50128862–50128864 · 50148046 · 50411481 · 50470082</span></div>
+          <p class="prefix"><b>Before the Nov 20 contact fix.</b> These runs used the old field-plate contact, which gave about 5× less stress damage at the same scale. The rad-model results were remade on the corrected contact: <a class="daylink" href="#nov22">Nov 20–22</a> · <a class="daylink" href="#nov25">Nov 24–25</a>.</p>
         </div>
         <div class="cols">
           <div class="panel"><h3>Done</h3>
@@ -418,6 +537,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
           <h2>Nov 5 · The steps were the mesh, including the final model's</h2>
           <p>Fine meshes overturned yesterday's headline and the final SiN curve's two steps. What holds up: Vth under the gate, series resistance that adds per strike, and a current limit set by density that doesn't depend on Vg.</p>
           <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 49606872 · 49606874–49606877 · 49614033 · 49511531 · 49735196 · 49735488</span></div>
+          <p class="prefix"><b>Before the Nov 20 contact fix.</b> These runs used the old field-plate contact, which gave about 5× less stress damage at the same scale. The rad-model results were remade on the corrected contact: <a class="daylink" href="#nov22">Nov 20–22</a> · <a class="daylink" href="#nov25">Nov 24–25</a>.</p>
         </div>
         <div class="cols">
           <div class="panel"><h3>Done</h3>
@@ -520,6 +640,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
           <h2>Oct 24–27 · A pre/post-irradiation model, HPD vs SiN</h2>
           <p>Goal from Ian (Oct 23): one model that reproduces the measured high-LET irradiation set (HPD #11 vs SiN #35, biased at Vg −10 / Vd 28 V, plus non-biased). Built on branch <code>explore/rad-model</code> with a new driver; qualitative fit accepted by Ian and the goal closed Oct 27. <a href="https://claude.ai/artifact/FArVrMfXX8JNvoFRqYWHLu" target="_blank" rel="noopener">Open the rad-model explainer</a></p>
           <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">branch explore/rad-model</span><span class="chip">final jobs 47887339 · 47959281</span></div>
+          <p class="prefix"><b>Before the Nov 20 contact fix.</b> These runs used the old field-plate contact, which gave about 5× less stress damage at the same scale. The rad-model results were remade on the corrected contact: <a class="daylink" href="#nov22">Nov 20–22</a> · <a class="daylink" href="#nov25">Nov 24–25</a>.</p>
         </div>
         <div class="cols">
           <div class="panel"><h3>Done</h3>
