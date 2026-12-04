@@ -14,7 +14,9 @@ import sys
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import GRID_WARM, INK_WARM, MUTED_WARM, REF, run_f_curve
+from common import GRID_WARM, INK_WARM, MUTED_WARM, REF, SEQ_COLORS, cli, run_f_curve
+
+cli(__doc__)
 
 RUN = sys.argv[1] if len(sys.argv) > 1 else "results/20261013_eTempStd1"
 OLDE = "results/20261008_eTemp1"
@@ -28,7 +30,7 @@ if runf:
 TITLE = {"runF": "Run F (4e18, 0.55 eV, y 0.2 µm)",
          "late10": "Late set at y = 1.0 µm (5e18, 0.30 eV)",
          "late24": "Late set at y = 2.4 µm (5e18, 0.30 eV)"}
-TAUS = [("1e-12", "τ 1 ps", "#0d366b"), ("3e-13", "τ 0.3 ps", "#3987e5"), ("1e-13", "τ 0.1 ps", "#86b6ef")]
+TAUS = [("1e-12", "τ 1 ps", SEQ_COLORS[4]), ("3e-13", "τ 0.3 ps", SEQ_COLORS[2]), ("1e-13", "τ 0.1 ps", SEQ_COLORS[1])]
 
 
 def load(f):

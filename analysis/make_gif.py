@@ -1,6 +1,6 @@
 """Assemble plot_posVd.py frames into a GIF.
 
-usage: python3 analysis/make_gif.py frames_dir out.gif [ms_per_frame [hold_last_ms]]
+usage: python3 analysis/make_gif.py <frames_dir> <out.gif> [ms_per_frame [hold_last_ms]]
 Frames are named Vd_<v>.png and sorted by Vd. Uses one shared palette for all
 frames (the surfaces share a colour scale, so this avoids frame-to-frame
 dithering flicker). The last frame is held longer before the loop restarts.
@@ -10,6 +10,10 @@ import os
 import sys
 
 from PIL import Image
+
+from common import cli
+
+cli(__doc__, 2)
 
 src, out = sys.argv[1], sys.argv[2]
 ms = int(sys.argv[3]) if len(sys.argv) > 3 else 350

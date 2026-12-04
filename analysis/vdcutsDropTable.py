@@ -11,7 +11,7 @@ import sys
 import numpy as np
 
 import vdcuts
-from common import DROP_MIN_TABLE, drop_episodes
+from common import DROP_MIN_TABLE, cli, drop_episodes
 
 
 def at(c, vd, lab, y0):
@@ -51,6 +51,7 @@ def table(task):
 
 
 if __name__ == "__main__":
+    cli(__doc__)
     for t in sys.argv[1:]:
         lab, vend, rows = table(t)
         print(f"== {lab} (to {vend:g} V)")

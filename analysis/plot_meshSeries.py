@@ -11,7 +11,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from common import DROP_MIN_TABLE, drop_values, label_index, read_csv
+from common import DROP_MIN_TABLE, GREY_REF, cli, drop_values, label_index, read_csv
 
 # setting key -> (title, {strikes: library label})
 SETS = {
@@ -24,7 +24,7 @@ SETS = {
 }
 MESHES = [("library (15 nm at y 0.8)", ("",)), ("10 nm uniform", ("M_m10_", "m10_", "D5_m10_")),
           ("5 nm at y 0.8", ("M_m5fix_", "m5fix_", "D5_m5fix_")), ("2.5 nm at the strikes", ("M_m2p5_",))]
-COL = ["#9aa0a8", "#e0a060", "#c8641e", "#7a2e05"]
+COL = [GREY_REF, "#e0a060", "#c8641e", "#7a2e05"]
 
 
 PATS = ["results/2026111*_radStep[A-F]/task_*", "results/20261118_meshChkLoad_*/task_*", "results/20261119_radStepM/task_*",
@@ -84,4 +84,5 @@ def main(out="figures/rad/step28/mesh_series.png", *keys):
 
 
 if __name__ == "__main__":
+    cli(__doc__)
     main(*sys.argv[1:])

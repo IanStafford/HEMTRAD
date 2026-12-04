@@ -20,7 +20,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Rectangle
 
-from common import FP, GATE, GRID_COOL, INK_COOL, MUTED_COOL, classify_collapse, use_slide_fonts
+from common import (BLUE, FP, GATE, GRID_COOL, INK_COOL, MUTED_COOL, SLIDE_BAND, SLIDE_BARRIER, SLIDE_METAL,
+                    SLIDE_SPAN, axes_rc, classify_collapse, cli, use_slide_fonts)
+
+cli(__doc__)
 
 INK, MUTED, GRID = INK_COOL, MUTED_COOL, GRID_COOL
 FLOOR = 8.0                     # log10 suppression cap (~1e-8 mA/mm noise floor)
@@ -37,9 +40,7 @@ RAMP6 = ["#B9CBE6", "#8FB0DD", "#5E8BCB", "#1B4F9C", "#123D7C", "#0B2447"]
 RAMP5 = ["#9DB9E2", "#6E9BD8", "#3F73BD", "#1B4F9C", "#0B2E5E"]
 
 use_slide_fonts(recursive=False)   # HEADLINE_FONT_DIR, the .ttf files directly in that folder
-plt.rcParams.update({"font.size": 16, "xtick.labelsize": 15, "ytick.labelsize": 15,
-                     "axes.labelsize": 16, "axes.edgecolor": MUTED, "xtick.color": MUTED,
-                     "ytick.color": MUTED, "axes.labelcolor": INK})
+plt.rcParams.update(axes_rc(16, INK, MUTED, extra={"xtick.labelsize": 15, "ytick.labelsize": 15, "axes.labelsize": 16}))
 
 
 def load(run):
@@ -76,7 +77,7 @@ def load(run):
 
 
 def onset_axis(ax, label=True):
-    ax.axhspan(3.15, 3.75, color="#F4F5F7", lw=0, zorder=0)
+    ax.axhspan(3.15, 3.75, color=SLIDE_BAND, lw=0, zorder=0)
     ax.set_ylim(-0.55, 3.75)
     ax.set_yticks([OFF_ROW, 0, 1, 2, 3, NONE_ROW])
     ax.set_yticklabels(["off at rest", "0", "1", "2", "3", "none by 3 V"])
@@ -86,7 +87,7 @@ def onset_axis(ax, label=True):
 
 def zones(ax, lab=False, top=None):
     for (lo, hi), name in ((GATE, "gate"), (FP, "field plate")):
-        ax.axvspan(lo, hi, color="#EEF1F6", lw=0, zorder=0)
+        ax.axvspan(lo, hi, color=SLIDE_SPAN, lw=0, zorder=0)
         if lab:
             ax.text((lo + hi) / 2, top, name, ha="center", va="bottom", color=MUTED, fontsize=14)
 
@@ -141,12 +142,12 @@ a0, a1, a2 = (fig.add_subplot(gs[i]) for i in range(3))
 # device strip: AlGaN barrier with the trap grid, gate and field plate above, 2DEG below
 a0.set_xlim(-0.6, 2.65)
 a0.set_ylim(24, -25)
-a0.add_patch(Rectangle((-0.6, 0), 3.25, 15, color="#F3EEE4", lw=0))
-a0.axhline(15, color="#1B4F9C", lw=2.5)
-a0.text(2.63, 18.5, "2DEG", ha="right", va="top", color="#1B4F9C", fontsize=14)
+a0.add_patch(Rectangle((-0.6, 0), 3.25, 15, color=SLIDE_BARRIER, lw=0))
+a0.axhline(15, color=BLUE, lw=2.5)
+a0.text(2.63, 18.5, "2DEG", ha="right", va="top", color=BLUE, fontsize=14)
 a0.text(-0.63, 7.5, "AlGaN\n15 nm", ha="right", va="center", color=MUTED, fontsize=13)
 a0.add_patch(Rectangle((GATE[0], -14), GATE[1] - GATE[0], 14, color=INK, lw=0))
-a0.add_patch(Rectangle((FP[0], -14), FP[1] - FP[0], 6, color="#8A909C", lw=0))
+a0.add_patch(Rectangle((FP[0], -14), FP[1] - FP[0], 6, color=SLIDE_METAL, lw=0))
 a0.text(0, -15, "gate", ha="center", va="bottom", color=INK, fontsize=14)
 a0.text(sum(FP) / 2, -15, "field plate", ha="center", va="bottom", color=MUTED, fontsize=14)
 a0.text(-0.58, -15, "← source (−1.13)", ha="left", va="bottom", color=MUTED, fontsize=14)

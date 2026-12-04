@@ -14,12 +14,15 @@ import re
 import matplotlib.pyplot as plt
 import numpy as np
 
-INK, MUTED, GRID = "#14171F", "#646B78", "#E2E4E9"
-COL = {"highk": "#1B4F9C", "sin": "#C2410C"}
+from common import DECK_COL, GRID_COOL, INK_COOL, MUTED_COOL, axes_rc, cli
+
+cli(__doc__)
+
+INK, MUTED, GRID = INK_COOL, MUTED_COOL, GRID_COOL
+COL = DECK_COL
 NAME = {"highk": "HighK (HPD)", "sin": "SiN"}
 R8, R11, R0 = "results/20261026_radFinal8", "results/20261027_radFinal11", "results/20261025_radFinal"
-plt.rcParams.update({"font.family": "sans-serif", "font.size": 10, "axes.edgecolor": MUTED,
-                     "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED})
+plt.rcParams.update(axes_rc(10, INK, MUTED, extra={"font.family": "sans-serif"}))
 
 
 def cut(f, name, xc):

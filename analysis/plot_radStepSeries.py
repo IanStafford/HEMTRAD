@@ -14,13 +14,14 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from common import DROP_MIN_FIG, REF, drop_values, read_glob
+from common import (DROP_MIN_FIG, GREY_DARK, GREY_PRE, GREY_REF, GRID_LIGHT, RAD_EDGE, RAD_LABEL, RAD_TICK, REF,
+                    axes_rc, cli, drop_values, read_glob)
 
 R = "results/20261117_"
 PRE = {"sin": REF["pre_sin"], "hk": REF["pre_hk"]}
 NOV11 = REF["nov11_sin"]
-SIN_RAMP = ["#9aa0a8", "#f0a060", "#d0611d", "#7a2a06"]
-HK_RAMP = ["#9aa0a8", "#8db8e6", "#3f7fc4", "#123f7a"]
+SIN_RAMP = [GREY_REF, "#f0a060", "#d0611d", "#7a2a06"]
+HK_RAMP = [GREY_REF, "#8db8e6", "#3f7fc4", "#123f7a"]
 
 # series: title, {N: glob} for SiN, {N: glob} for HighK
 SERIES = {
@@ -56,8 +57,7 @@ SERIES = {
 }
 ROWTITLE = {"p15_n6": ("Plain strikes: SiN steps", "HighK, same strikes: drops too"),
             "fs_bandb": ("Field-scaled strikes: SiN collapses deeper per strike", "HighK, same strikes: flat")}
-plt.rcParams.update({"font.size": 11, "axes.edgecolor": "#8a8f98", "axes.labelcolor": "#2b2f36",
-                     "xtick.color": "#4a4f58", "ytick.color": "#4a4f58"})
+plt.rcParams.update(axes_rc(11, RAD_LABEL, RAD_EDGE, RAD_TICK))
 
 
 def load(p):
@@ -66,9 +66,9 @@ def load(p):
 
 
 def panel(a, curves, ramp, pre, ref=None, title=""):
-    a.plot(pre[:, 0], pre[:, 1], color="#c5c9ce", lw=1.4, ls="--", label="pre-irradiation")
+    a.plot(pre[:, 0], pre[:, 1], color=GREY_PRE, lw=1.4, ls="--", label="pre-irradiation")
     if ref is not None:
-        a.plot(ref[:, 0], ref[:, 1], color="#5b616b", lw=1.2, ls=":", label="Nov 11 model (17.66 V stress)")
+        a.plot(ref[:, 0], ref[:, 1], color=GREY_DARK, lw=1.2, ls=":", label="Nov 11 model (17.66 V stress)")
     for k in sorted(curves):
         d = curves[k]
         if d is None:
@@ -82,7 +82,7 @@ def panel(a, curves, ramp, pre, ref=None, title=""):
     a.set_xlim(0, 12.2)
     a.set_ylim(0, None)
     a.set_xlabel("Vd (V)")
-    a.grid(color="#e3e5e8", lw=0.8)
+    a.grid(color=GRID_LIGHT, lw=0.8)
     a.spines[["top", "right"]].set_visible(False)
     a.legend(frameon=False, fontsize=8.5, loc="center right", bbox_to_anchor=(1.0, 0.62))
 
@@ -135,4 +135,5 @@ def main(prefix, *keys):
 
 
 if __name__ == "__main__":
+    cli(__doc__, 1)
     main(*sys.argv[1:])

@@ -12,7 +12,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from common import REF, read_glob
+from common import REF, cli, read_glob
 from plot_meshSeries import MESHES, SETS, find, index, load
 from plot_radStepSeries import SIN_RAMP, panel
 
@@ -50,4 +50,5 @@ def main(out, *keys):
 
 
 if __name__ == "__main__":
+    cli(__doc__, 1)
     main(*sys.argv[1:])

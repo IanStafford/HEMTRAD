@@ -13,9 +13,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, "analysis")
-from common import DROP_MIN_TABLE, STRIKE_SIN_28, drop_episodes, read_csv  # noqa: E402
+from common import DROP_MIN_TABLE, GREY_REF, GRID_LIGHT, STRIKE_SIN_28, cli, drop_episodes, read_csv  # noqa: E402
 
-RAMP = ["#9aa0a8"] + STRIKE_SIN_28[1:]      # 0, 1, 2, 3 strikes
+RAMP = [GREY_REF] + STRIKE_SIN_28[1:]      # 0, 1, 2, 3 strikes
 LAB = {"0.40": ("trap 0.40 eV, 7e18 cm$^{-3}$ strikes", [("fx_F_lev0.4_N0", "fx_M_m5fix_F_lev0.4_N0", "fx_M_m2p5_F_lev0.4_N0")] +
                 [(f"fx_F_lev0.4_n7e+18_N{k}", f"fx_M_m5fix_F_lev0.4_n7e+18_N{k}", f"fx_M_m2p5_F_lev0.4_n7e+18_N{k}") for k in (1, 2, 3)]),
        "0.30": ("trap 0.30 eV, 8e18 cm$^{-3}$ strikes", [("fx_C_p1.5_N0", "fx_m5fix_C_p1.5_N0", "fx_M_m2p5_C_p1.5_N0"),
@@ -51,7 +51,7 @@ def main(out="figures/rad/fpfix/step_series_fixed.png"):
             ax.set_title(f"{title}, {MESH[c]}", fontsize=10.5, loc="left")
             ax.set_xlabel("Vd (V)")
             ax.set_xlim(0, 12)
-            ax.grid(color="#e3e5e8", lw=0.8)
+            ax.grid(color=GRID_LIGHT, lw=0.8)
             ax.spines[["top", "right"]].set_visible(False)
             ax.legend(frameon=False, fontsize=9, loc="lower right")
         axs[r][0].set_ylabel("Id (mA/mm)")
@@ -62,4 +62,5 @@ def main(out="figures/rad/fpfix/step_series_fixed.png"):
 
 
 if __name__ == "__main__":
+    cli(__doc__)
     main(*sys.argv[1:])

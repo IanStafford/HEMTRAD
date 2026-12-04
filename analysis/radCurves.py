@@ -9,8 +9,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from common import read_csv
+from common import cli, read_csv
 
+cli(__doc__, 2)
 run, out = sys.argv[1], sys.argv[2]
 YS = ["-0.90", "-0.30", "0.00", "0.30", "0.90", "1.80", "3.00"]
 

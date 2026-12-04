@@ -14,13 +14,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import STRIKE_HK_28, STRIKE_SIN_28, pre_ref, read_glob, vth_gm
+from common import (FONT_PLAIN, GREY_DARK, GREY_REF, GRID_LIGHT, RAD_EDGE, RAD_LABEL, RAD_TICK, STRIKE_HK_28,
+                    STRIKE_SIN_28, axes_rc, cli, pre_ref, read_glob, vth_gm)
 
 DECKS = {"sin": ("SiN", STRIKE_SIN_28),            # colour ramps by number of strikes
          "hk": ("HighK (HPD)", STRIKE_HK_28)}
 YS = (0.8, 1.6, 2.4)
-plt.rcParams.update({"font.size": 13, "axes.edgecolor": "#8a8f98", "axes.labelcolor": "#2b2f36",
-                     "xtick.color": "#4a4f58", "ytick.color": "#4a4f58", "font.family": "DejaVu Sans"})
+plt.rcParams.update(axes_rc(13, RAD_LABEL, RAD_EDGE, RAD_TICK, {"font.family": FONT_PLAIN}))
 
 
 def load(p):
@@ -40,9 +40,9 @@ def main(run, out):
         vth0, gm0 = vth_gm(preg[:, 0], preg[:, 1])
         met[d] = {"pre": {"Id1": at(pre, 1.0), "Id5": at(pre, 5.0), "Id10": at(pre, 10.0), "Vth": vth0, "gm": gm0}}
         fig, ax = plt.subplots(figsize=(7.4, 5.0))
-        ax.plot(pre[:, 0], pre[:, 1], color="#9aa0a8", lw=2.0, ls=(0, (5, 3)), label="pre-irradiation")
+        ax.plot(pre[:, 0], pre[:, 1], color=GREY_REF, lw=2.0, ls=(0, (5, 3)), label="pre-irradiation")
         ax.annotate("pre", (pre[-1, 0], pre[-1, 1]), xytext=(6, 0), textcoords="offset points",
-                    va="center", color="#5b616b", fontsize=12)
+                    va="center", color=GREY_DARK, fontsize=12)
         for n in range(4):
             c = load(f"{run}/task_*/{d}_N{n}_IdVd.csv")
             if c is None:
@@ -61,7 +61,7 @@ def main(run, out):
         ax.set_ylim(0, None)
         ax.set_xlabel("Vd (V)")
         ax.set_ylabel("Id (mA/mm)")
-        ax.grid(color="#e3e5e8", lw=0.8)
+        ax.grid(color=GRID_LIGHT, lw=0.8)
         ax.spines[["top", "right"]].set_visible(False)
         ax.legend(frameon=False, fontsize=12, loc="lower right")
         fig.tight_layout()
@@ -76,12 +76,12 @@ def main(run, out):
             if ns:
                 a.plot(ns, r, color=ramp[2], lw=2.0, marker="o", ms=9, mec="#fbfbf8", mew=2)
                 a.annotate(name.split(" ")[0], (ns[-1], r[-1]), xytext=(10, 0), textcoords="offset points",
-                           va="center", color="#2b2f36", fontsize=12)
+                           va="center", color=RAD_LABEL, fontsize=12)
         a.set_title(f"Id / pre-irradiation at {lab}, Vg +1 V", fontsize=13, loc="left")
         a.set_xticks(range(4))
         a.set_xlim(-0.2, 3.6)
         a.set_xlabel("number of strikes")
-        a.grid(color="#e3e5e8", lw=0.8)
+        a.grid(color=GRID_LIGHT, lw=0.8)
         a.spines[["top", "right"]].set_visible(False)
     axs[0].set_ylim(0, 1.05)
     fig.tight_layout()
@@ -93,4 +93,5 @@ def main(run, out):
 
 
 if __name__ == "__main__":
+    cli(__doc__, 2)
     main(sys.argv[1], sys.argv[2])

@@ -9,14 +9,14 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from common import BLUE, ORANGE, label_index, read_csv
+from common import BLUE, GREY_REF, ORANGE, STRIKE_SIN_STEP, cli, label_index, read_csv
 
 RUNS = ("results/20261117_radStepC", "results/20261118_radStepH")
 DECKS = (("SiN", ORANGE, {"none": "C_p1.5_N0", "nofm": "H_sin_nofm_n3e18_N1",
                           "fm3": "H_sin_fm4_n3e18_N1", "fm2": "H_sin_fm4_n2e18_N1"}),
          ("HighK", BLUE, {"none": "C_hk_p1.5_n6e18_N0", "nofm": "H_hk_nofm_n3e18_N1",
                           "fm3": "H_hk_fm4_n3e18_N1", "fm2": "H_hk_fm4_n2e18_N1"}))
-STY = {"none": ("no strike", "#9aa0a8", "--", 2.0), "nofm": ("3e18 strike, unscaled", None, ":", 2.4),
+STY = {"none": ("no strike", GREY_REF, "--", 2.0), "nofm": ("3e18 strike, unscaled", None, ":", 2.4),
        "fm3": ("3e18 strike, × (E/E_ref)^4", None, "-", 2.6), "fm2": ("2e18 strike, × (E/E_ref)^4", None, "-", 1.6)}
 
 
@@ -42,7 +42,7 @@ def main(out="figures/rad/step28/fieldstrike_H.png"):
         ax.set_ylim(0, 1100)
         ax.grid(alpha=0.25)
     axs[0].annotate("field-scaled: falls to 5e-6 to 4e-3 mA/mm", xy=(1.0, 4), xytext=(2.6, 130), fontsize=10,
-                    color="#5a1d04", arrowprops=dict(arrowstyle="->", color="#5a1d04", lw=1))
+                    color=STRIKE_SIN_STEP[3], arrowprops=dict(arrowstyle="->", color=STRIKE_SIN_STEP[3], lw=1))
     axs[0].set_ylabel("Id (mA/mm), Vg +1 V")
     axs[1].legend(loc="lower right", fontsize=9.5, frameon=False)
     fig.tight_layout()
@@ -51,4 +51,5 @@ def main(out="figures/rad/step28/fieldstrike_H.png"):
 
 
 if __name__ == "__main__":
+    cli(__doc__)
     main(*sys.argv[1:])

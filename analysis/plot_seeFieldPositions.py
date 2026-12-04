@@ -12,11 +12,12 @@ import numpy as np
 
 sys.path.insert(0, "analysis")
 import plot_seeField as p  # noqa: E402
+from common import BLUE, GRID_LIGHT, ORANGE, cli  # noqa: E402
 
 B = "results/20261124_fxStrikeField28/task_{}/{}"
 RUNS = {"SiN": {"0.2": p.PRE["SiN"], "0.53": B.format(1, "fx_sin_y0.53_map"), "0.8": B.format(2, "fx_sin_y0.8_map"), "unb": B.format(0, "fx_sin_unb_y0.2_map")},
         "HighK": {"0.2": p.PRE["HighK"], "0.53": B.format(5, "fx_hk_y0.53_map"), "0.8": B.format(6, "fx_hk_y0.8_map"), "unb": B.format(4, "fx_hk_unb_y0.2_map")}}
-COL = {"SiN": "#C2410C", "HighK": "#1B4F9C"}
+COL = {"SiN": ORANGE, "HighK": BLUE}
 LS = {"0.2": "-", "0.53": "--", "0.8": ":", "unb": "-."}
 
 
@@ -43,9 +44,10 @@ def main(out="figures/see/strike_field_bias.png"):
         ax.set_title(title, fontsize=11, loc="left"); ax.set_xlabel("time after the strike starts (ps; 0.5 = DC)"); ax.set_ylim(1e3, 2e6)
     axs[1].set_ylabel("V/cm"); axs[1].legend(frameon=False, fontsize=7.5, ncol=2, loc="lower left")
     for ax in axs:
-        ax.grid(color="#e3e5e8", lw=0.8); ax.spines[["top", "right"]].set_visible(False)
+        ax.grid(color=GRID_LIGHT, lw=0.8); ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout(); fig.savefig(out, dpi=140); print("wrote", out)
 
 
 if __name__ == "__main__":
+    cli(__doc__)
     main(*sys.argv[1:])

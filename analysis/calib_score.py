@@ -6,16 +6,18 @@ equation only as G - phiB, the shifted curve is what a run at
 phiB = phiB_run - dv gives (apart from the field plate, which also uses phiB;
 confirm the final value with a real run).
 
-usage: python3 analysis/calib_score.py [--phiB 1.65] label=sim.csv [label=sim.csv ...]
+usage: python3 analysis/calib_score.py [--phiB 1.65] <label>=<sim.csv> [<label>=<sim.csv> ...]
 """
 import sys
 
 import numpy as np
 
+from common import cli
+
 EXP = "data/rfDeviceHFO2_Experimental.csv"
 W_MM = 0.2
 
-args = sys.argv[1:]
+args = cli(__doc__)
 phib = 1.65
 if args and args[0] == "--phiB":
     phib = float(args[1])

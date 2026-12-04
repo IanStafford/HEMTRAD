@@ -9,7 +9,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from common import BLUE, ORANGE, pre_ref, read_csv
+from common import BLUE, ORANGE, cli, pre_ref, read_csv
+
+cli(__doc__, 1)
 
 
 def load(p):

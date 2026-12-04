@@ -1,6 +1,7 @@
 """Read the per-Vd cuts written by drivers/radIV.tcl with vdCuts=1 (<label>_vdcuts.txt): for each Vd a print1d cut
 along the channel (y, um) at depth x = 0.016 um (the 2DEG row in GaN) of IonAcceptor (filled traps), Elec, Ey
-(lateral field, V/cm) and TeTrap. load(path) -> {Vd: {label: (y, value)}}."""
+(lateral field, V/cm) and TeTrap. load(path) -> {Vd: {label: (y, value)}}.
+usage: imported (`import vdcuts`, by vdcutsDropTable, plot_vdcutsDrops, plot_pocketVolts, pocketSwitches); no command line."""
 import re
 import numpy as np
 

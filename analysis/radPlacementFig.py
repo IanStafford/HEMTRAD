@@ -8,8 +8,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import GATE, pre_ref, read_glob
+from common import BLUE_BRIGHT, CAT, GATE, cli, pre_ref, read_glob
 
+cli(__doc__, 4)
 out, title, run, pat = sys.argv[1:5]
 Y = sys.argv[5:]
 
@@ -39,7 +40,7 @@ for a, (d, name) in zip(ax[:2], (("hk", "HighK"), ("sin", "SiN"))):
         stats[(d, y)] = (s[:, 1].mean() if len(s) else np.nan, x[1, 0] / x[1, 1] * 1e3)
     a.set_title(f"{name}, Vg +1 V", fontsize=11); a.set_xlabel("Vd (V)"); a.set_ylabel("Id (mA/mm)"); a.set_ylim(0, 1080); a.legend(fontsize=7)
 for j, (a, t, u) in enumerate(((ax[2], "Current level, 3–10 V mean", "Id (mA/mm)"), (ax[3], "Vd/Id at 0.25 V", "Ω·mm"))):
-    for d, c, name, m in (("hk", "#2a78d6", "HighK", "o"), ("sin", "#eb6834", "SiN", "s")):
+    for d, c, name, m in (("hk", BLUE_BRIGHT, "HighK", "o"), ("sin", CAT[1], "SiN", "s")):
         v = [stats.get((d, y), (np.nan, np.nan))[j] for y in Y]
         a.plot(ys, v, color=c, marker=m, ms=5, lw=1.5, label=name)
     a.axvspan(*GATE, color="0.88", zorder=0); a.set_title(t, fontsize=11); a.set_xlabel("Site centre y (µm), grey = gate"); a.set_ylabel(u); a.legend(fontsize=8); a.set_ylim(bottom=0)

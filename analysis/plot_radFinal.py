@@ -17,10 +17,11 @@ import os
 import sys
 
 from radMetrics import guard_private_output  # noqa: E402  (measured overlays never go to tracked folders)
+from common import DECK_COL, GRID_COOL, INK_COOL, MUTED_COOL, axes_rc, cli
 import matplotlib.pyplot as plt
 import numpy as np
 
-args = sys.argv[1:]
+args = cli(__doc__)
 run = "results/20261025_radFinal"
 tgt = None
 out = "figures/radFinal_model.png"
@@ -37,8 +38,8 @@ if args:
     run = args[0]
 guard_private_output(out, bool(tgt))
 
-INK, MUTED, GRID = "#14171F", "#646B78", "#E2E4E9"
-COL = {"highk": "#1B4F9C", "sin": "#C2410C"}
+INK, MUTED, GRID = INK_COOL, MUTED_COOL, GRID_COOL
+COL = DECK_COL
 NAME = {"highk": "HPD (HighK deck)", "sin": "SiN"}
 
 M = {}
@@ -58,8 +59,7 @@ if tgt:
             T.setdefault(r[0], []).append((float(r[1]), float(r[2])))
     T = {k: np.array(sorted(v)) for k, v in T.items()}
 
-plt.rcParams.update({"font.family": "sans-serif", "font.size": 10, "axes.edgecolor": MUTED,
-                     "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED})
+plt.rcParams.update(axes_rc(10, INK, MUTED, extra={"font.family": "sans-serif"}))
 fig, axs = plt.subplots(1, 3, figsize=(15, 4.4))
 vd = np.linspace(0.25, 10, 80)
 

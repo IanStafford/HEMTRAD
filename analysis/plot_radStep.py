@@ -18,7 +18,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import DROP_MIN_FIG, REF, STRIKE_SIN_STEP, drop_values, label_index, read_csv
+from common import DROP_MIN_FIG, GREY_PRE, REF, STRIKE_SIN_STEP, cli, drop_values, label_index, read_csv
 
 PRE = REF["pre_sin"]
 RAMP = dict(enumerate(STRIKE_SIN_STEP))   # colour by number of strikes
@@ -46,7 +46,7 @@ def main(run, out, min_drop=DROP_MIN_FIG, rx=".*"):
     fig, axs = plt.subplots(nr, nc, figsize=(4.2 * nc, 3.3 * nr), sharex=True, sharey=True, squeeze=False)
     rep = {}
     for a, (g, items) in zip(axs.flat, sorted(groups.items())):
-        a.plot(pre[:, 0], pre[:, 1], color="#c5c9ce", lw=1.2, ls="--")
+        a.plot(pre[:, 0], pre[:, 1], color=GREY_PRE, lw=1.2, ls="--")
         for n, lab in sorted(items):
             d = curves[lab]
             a.plot(d[:, 0], d[:, 1], color=RAMP.get(n, "k"), lw=1.6, label=f"N={n}")
@@ -74,4 +74,5 @@ def main(run, out, min_drop=DROP_MIN_FIG, rx=".*"):
 
 
 if __name__ == "__main__":
+    cli(__doc__, 2)
     main(*sys.argv[1:])

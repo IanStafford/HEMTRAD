@@ -20,7 +20,9 @@ import sys
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import BLUE, GRID_COOL, INK_COOL, MUTED_COOL, ORANGE, classify_collapse
+from common import BLUE, GRID_COOL, INK_COOL, MUTED_COOL, ORANGE, axes_rc, classify_collapse, cli
+
+cli(__doc__)
 
 RUN = sys.argv[1] if len(sys.argv) > 1 else "results/20261017_sensitivity"
 LEVERS = ["trapLevel", "trapWidth", "hotEb", "hotTau", "hotMu", "hotVsat",
@@ -89,8 +91,7 @@ for r in rows:
     print(f"{r['lever']:>10} {str(r['value']):>8}  {r['cls']:<11} onset {r['onset']:<5.2g} "
           f"maxdrop {r['maxdrop']:.3g}  drop@4V {r['drop4V']:.3g}  pre {r['pre_ratio']:.2f}  last {r['last_vd']}")
 
-plt.rcParams.update({"font.family": "sans-serif", "font.size": 10, "axes.edgecolor": MUTED,
-                     "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED})
+plt.rcParams.update(axes_rc(10, INK, MUTED, extra={"font.family": "sans-serif"}))
 
 # --- metrics per lever: onset / drop / pre-collapse ratio --------------------
 fig, axs = plt.subplots(3, len(LEVERS), figsize=(2.3 * len(LEVERS), 7), sharey="row")

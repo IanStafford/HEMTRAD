@@ -16,17 +16,18 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Rectangle
 
-from common import (BLUE, FP, GATE, GRID_COOL, INK_COOL, MUTED_COOL, ORANGE, PALE, classify_collapse,
-                    use_slide_fonts)
+from common import (BLUE, FP, GATE, GRID_COOL, INK_COOL, MUTED_COOL, ORANGE, PALE, SLIDE_BAND, SLIDE_BARRIER,
+                    SLIDE_METAL, SLIDE_SPAN, axes_rc, classify_collapse, cli, use_slide_fonts)
+
+cli(__doc__)
 
 INK, MUTED, GRID = INK_COOL, MUTED_COOL, GRID_COOL
 RUN, DEPTH = "results/20261002_posMapLate", 0.0075   # mid AlGaN barrier (15 nm)
 OFF_ROW, NONE_ROW = -0.35, 3.45
 
 use_slide_fonts(recursive=True)   # HEADLINE_FONT_DIR, its .ttf files including subfolders
-plt.rcParams.update({"font.size": 17, "xtick.labelsize": 16, "ytick.labelsize": 16,
-                     "axes.labelsize": 17, "axes.edgecolor": MUTED, "xtick.color": MUTED,
-                     "ytick.color": MUTED, "axes.labelcolor": INK, "mathtext.fontset": "cm"})
+plt.rcParams.update(axes_rc(17, INK, MUTED, extra={"xtick.labelsize": 16, "ytick.labelsize": 16, "axes.labelsize": 17,
+                                                   "mathtext.fontset": "cm"}))
 
 
 def style(ax, xlim=(-0.6, 2.65)):
@@ -39,7 +40,7 @@ def style(ax, xlim=(-0.6, 2.65)):
 
 def zones(ax):
     for (lo, hi) in (GATE, FP):
-        ax.axvspan(lo, hi, color="#EEF1F6", lw=0, zorder=0)
+        ax.axvspan(lo, hi, color=SLIDE_SPAN, lw=0, zorder=0)
 
 
 def load_run():
@@ -112,12 +113,12 @@ a0, a1, a2 = (fig.add_subplot(gs[i]) for i in range(3))
 
 a0.set_xlim(-0.6, 2.65)
 a0.set_ylim(22, -24)
-a0.add_patch(Rectangle((-0.6, 0), 3.25, 15, color="#F3EEE4", lw=0))
+a0.add_patch(Rectangle((-0.6, 0), 3.25, 15, color=SLIDE_BARRIER, lw=0))
 a0.axhline(15, color=BLUE, lw=2.5)
 a0.text(2.63, 17.5, "2DEG", ha="right", va="top", color=BLUE, fontsize=15)
 a0.text(-0.63, 7.5, "AlGaN\n15 nm", ha="right", va="center", color=MUTED, fontsize=14)
 a0.add_patch(Rectangle((GATE[0], -14), GATE[1] - GATE[0], 14, color=INK, lw=0))
-a0.add_patch(Rectangle((FP[0], -14), FP[1] - FP[0], 6, color="#8A909C", lw=0))
+a0.add_patch(Rectangle((FP[0], -14), FP[1] - FP[0], 6, color=SLIDE_METAL, lw=0))
 a0.text(0, -15, "gate", ha="center", va="bottom", color=INK, fontsize=15)
 a0.text(sum(FP) / 2, -15, "field plate", ha="center", va="bottom", color=MUTED, fontsize=15)
 a0.text(-0.58, -15, "← source", ha="left", va="bottom", color=MUTED, fontsize=15)
@@ -139,7 +140,7 @@ a1.annotate("0.2 V", (0.125, pts[0.125][1]), xytext=(0.32, 0.3), color=INK, font
             va="center", arrowprops=dict(arrowstyle="-", color=MUTED, lw=1))
 style(a1)
 zones(a1)
-a1.axhspan(3.15, 3.75, color="#F4F5F7", lw=0, zorder=0)
+a1.axhspan(3.15, 3.75, color=SLIDE_BAND, lw=0, zorder=0)
 a1.set_ylim(-0.6, 3.75)
 a1.set_yticks([OFF_ROW, 0, 1, 2, 3, NONE_ROW])
 a1.set_yticklabels(["off at rest", "0", "1", "2", "3", "none"])

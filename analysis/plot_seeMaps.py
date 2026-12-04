@@ -23,6 +23,8 @@ import numpy as np
 import pyvista as pv
 import vtk
 
+from common import cli
+
 
 def read(path):
     r = vtk.vtkXMLUnstructuredGridReader()
@@ -145,4 +147,5 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    cli(__doc__, 1)
     main(sys.argv[1:])

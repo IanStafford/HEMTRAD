@@ -9,7 +9,7 @@ stall Vd). Shallow and off-at-rest positions do not collapse in
 the sweep and sit flat on the floor. Height = Vd_max + 0.1 - onset, so the
 earliest collapse is the highest peak; the z ticks are labelled in onset Vd.
 
-usage: python3 analysis/plot_posOnset.py run_dir tag
+usage: python3 analysis/plot_posOnset.py <run_dir> <tag>
 Writes figures/<tag>_onset3d.png (final state) and figures/<tag>_onset3d_frames/Vd_<v>.png,
 one frame per 0.1 V in which positions rise as they collapse (GIF via make_gif.py).
 """
@@ -22,7 +22,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 
-from common import FP, GATE, INK_WARM, MUTED_WARM, STALL_COL, classify_collapse, seq_cmap
+from common import FP, GATE, INK_WARM, MUTED_WARM, STALL_COL, axes_rc, classify_collapse, cli, seq_cmap
+
+cli(__doc__, 2)
 
 RUN, TAG = sys.argv[1], sys.argv[2]
 INK, MUTED, FLOORC = INK_WARM, MUTED_WARM, "#e9e8e3"
@@ -62,8 +64,7 @@ for (x, y), (vd, idd) in dev.items():
 TOP = VMAX + 0.1                       # height of a collapse at Vd = 0
 n_col = int(np.isfinite(ONS).sum())
 n_tot = int(sum(c is not None for c in CLS.flat))
-plt.rcParams.update({"font.size": 9, "axes.edgecolor": MUTED,
-                     "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED})
+plt.rcParams.update(axes_rc(9, INK, MUTED))
 
 
 def panel(ax, upto):

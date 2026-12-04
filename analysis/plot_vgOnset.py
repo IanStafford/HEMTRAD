@@ -1,6 +1,6 @@
 """Collapse onset vs gate bias: Id-Vd (log) for one model at several Vg.
 
-usage: python3 analysis/plot_vgOnset.py out.png "title" label=csv [label=csv ...]
+usage: python3 analysis/plot_vgOnset.py <out.png> "<title>" <label>=<csv> [<label>=<csv> ...]
 Each csv is a pulsedIV output (Vd, Id mA/mm, peak Te). Onset = Vd of the first
 single 0.1 V step that loses >= 95% (deep) or, failing that, >= 50% (medium); otherwise
 "none". This is a simpler rule than classify_collapse in analysis/common.py: no "off at
@@ -12,10 +12,12 @@ import sys
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import GRID_COOL, INK_COOL
+from common import GRID_COOL, INK_COOL, SLIDE_BLUES, cli
+
+cli(__doc__, 2)
 
 INK, GRID = INK_COOL, GRID_COOL
-COLS = ["#0B2E5E", "#1B4F9C", "#6E9BD8", "#A9BEDF"]
+COLS = SLIDE_BLUES
 
 
 def onset(v, i):

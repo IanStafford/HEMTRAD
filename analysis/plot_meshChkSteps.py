@@ -10,12 +10,14 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from common import label_index, read_csv
+from common import GREY_REF, cli, label_index, read_csv
+
+cli(__doc__)
 
 CASES = [("C_p1.5_N0", "stress only"), ("A_p1.5e+18_n6e+18_N1", "1 strike (y 0.8)"),
          ("B_n6e18_N2", "2 strikes (0.8, 1.6)"), ("A_p1.5e+18_n6e+18_N3", "3 strikes (0.8, 1.6, 2.4)"),
          ("E_lev0.4_n6e18_N2", "2 strikes, trap 0.40 eV"), ("C_p1.5_n8e18_N2", "2 strikes, 8e18")]
-MESH = [("", "library (15 nm at 0.8)", "#9aa0a8"), ("m10_", "10 nm uniform", "#2f62a8"), ("m5fix_", "5 nm at 0.8", "#b8460f")]
+MESH = [("", "library (15 nm at 0.8)", GREY_REF), ("m10_", "10 nm uniform", "#2f62a8"), ("m5fix_", "5 nm at 0.8", "#b8460f")]
 
 idx = label_index(["results/2026111*_radStep*/task_*", "results/20261118_meshChkLoad_*/task_*"], min_rows=None)
 

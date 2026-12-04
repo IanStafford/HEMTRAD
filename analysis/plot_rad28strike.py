@@ -11,12 +11,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import STRIKE_HK_28, STRIKE_SIN_28, pre_ref, read_glob
+from common import (GREY_REF, GRID_LIGHT, RAD_EDGE, RAD_LABEL, RAD_TICK, STRIKE_HK_28, STRIKE_SIN_28, axes_rc, cli,
+                    pre_ref, read_glob)
 
 DECKS = (("sin", "SiN passivation", STRIKE_SIN_28),     # colour ramps by number of strikes
          ("hk", "HighK passivation", STRIKE_HK_28))
-plt.rcParams.update({"font.size": 12, "axes.edgecolor": "#8a8f98", "axes.labelcolor": "#2b2f36",
-                     "xtick.color": "#4a4f58", "ytick.color": "#4a4f58"})
+plt.rcParams.update(axes_rc(12, RAD_LABEL, RAD_EDGE, RAD_TICK))
 
 
 def load(p):
@@ -28,7 +28,7 @@ def main(run, p, out):
     fig, axs = plt.subplots(1, 2, figsize=(12.0, 4.8), sharey=True)
     for a, (d, name, ramp) in zip(axs, DECKS):
         pre = load(pre_ref(d))
-        a.plot(pre[:, 0], pre[:, 1], color="#9aa0a8", lw=1.8, ls=(0, (5, 3)), label="pre-irradiation")
+        a.plot(pre[:, 0], pre[:, 1], color=GREY_REF, lw=1.8, ls=(0, (5, 3)), label="pre-irradiation")
         for n in range(4):
             c = load(f"{run}/task_*/{d}28_p{p}_N{n}_IdVd.csv")
             if c is None:
@@ -39,7 +39,7 @@ def main(run, p, out):
         a.set_xlabel("Vd (V)")
         a.set_xlim(0, 10.2)
         a.set_ylim(0, None)
-        a.grid(color="#e3e5e8", lw=0.8)
+        a.grid(color=GRID_LIGHT, lw=0.8)
         a.spines[["top", "right"]].set_visible(False)
         # legend where the curves aren't: lower right, unless the 0-strike curve is below 300 mA/mm at 8 V
         # (a hard SiN collapse)
@@ -55,4 +55,5 @@ def main(run, p, out):
 
 
 if __name__ == "__main__":
+    cli(__doc__, 3)
     main(*sys.argv[1:4])

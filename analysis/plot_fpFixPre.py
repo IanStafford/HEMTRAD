@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, "analysis")
-from common import BLUE, ORANGE, read_glob  # noqa: E402
+from common import BLUE, GRID_LIGHT, ORANGE, cli, read_glob  # noqa: E402
 
 DECKS = (("sin", "SiN", ORANGE, "pre_sin_hv"), ("hk", "HighK (HPD)", BLUE, "pre_highk_hv"))
 
@@ -41,7 +41,7 @@ def main(out="figures/rad/fpfix/pre_contact.png"):
     axs[0].set_ylabel("change in Id, fixed box vs old (%)")
     for ax in axs:
         ax.axhline(0, color="0.4", lw=0.8)
-        ax.grid(color="#e3e5e8", lw=0.8)
+        ax.grid(color=GRID_LIGHT, lw=0.8)
         ax.spines[["top", "right"]].set_visible(False)
         ax.legend(frameon=False, fontsize=9)
     fig.tight_layout()
@@ -50,4 +50,5 @@ def main(out="figures/rad/fpfix/pre_contact.png"):
 
 
 if __name__ == "__main__":
+    cli(__doc__)
     main(*sys.argv[1:])

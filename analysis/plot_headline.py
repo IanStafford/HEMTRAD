@@ -14,12 +14,14 @@ import sys
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import GRID_COOL, INK_COOL, MUTED_COOL, ORANGE, REF, use_slide_fonts
+from common import GRID_COOL, INK_COOL, MUTED_COOL, ORANGE, REF, SLIDE_BLUES, axes_rc, cli, use_slide_fonts
+
+cli(__doc__)
 
 RUN = sys.argv[1] if len(sys.argv) > 1 else "results/20261013_eTempStd1"
 OLD = REF["late_y2.4"]          # local-field model (Oct 2), onsetField3RetryRamp task_7
 INK, MUTED, GRID, MEAS = INK_COOL, MUTED_COOL, GRID_COOL, ORANGE
-TAUS = [("1e-12", "τ 1 ps", "#0B2E5E"), ("3e-13", "τ 0.3 ps", "#1B4F9C"), ("1e-13", "τ 0.1 ps", "#6E9BD8")]
+TAUS = [("1e-12", "τ 1 ps", SLIDE_BLUES[0]), ("3e-13", "τ 0.3 ps", SLIDE_BLUES[1]), ("1e-13", "τ 0.1 ps", SLIDE_BLUES[2])]
 use_slide_fonts(recursive=False)   # HEADLINE_FONT_DIR, the .ttf files directly in that folder
 
 
@@ -31,8 +33,7 @@ def load(f):
     return d[m, 0], d[m, 1]
 
 
-plt.rcParams.update({"font.size": 16, "xtick.labelsize": 16, "ytick.labelsize": 16, "axes.labelsize": 17, "axes.edgecolor": MUTED, "xtick.color": MUTED,
-                     "ytick.color": MUTED, "axes.labelcolor": INK})
+plt.rcParams.update(axes_rc(16, INK, MUTED, extra={"xtick.labelsize": 16, "ytick.labelsize": 16, "axes.labelsize": 17}))
 fig, ax = plt.subplots(figsize=(10, 6.34), constrained_layout=True)
 ax.axvspan(0.4, 0.5, color=MEAS, alpha=0.16, lw=0)
 ax.text(0.55, 3e-5, "measured collapse\n0.4–0.5 V, ~1000×", color=MEAS, fontsize=19,

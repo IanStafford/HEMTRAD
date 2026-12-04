@@ -16,9 +16,11 @@ import numpy as np
 import pyvista as pv
 import vtk
 
+from common import RENDER_BG, RENDER_INK, RENDER_LABEL_BG, RENDER_REGION, RENDER_TRACK, cli
+
 pv.OFF_SCREEN = True
-COL = {0: "#b8a46a", 1: "#cfd8dc", 2: "#5b8fc9", 3: "#8d8476"}
-ROD = "#c0392b"
+COL = RENDER_REGION
+ROD = RENDER_TRACK
 
 
 def load(path, ymin, ymax):
@@ -37,8 +39,8 @@ def part(m, k):
 
 def labels(pl, items, size=24):
     for pos, text in items:
-        pl.add_point_labels(np.array([pos], dtype=float), [text], font_size=size, text_color="#18212b",
-                            point_size=1, shape_color="#fbfaf7", shape_opacity=0.9, margin=6,
+        pl.add_point_labels(np.array([pos], dtype=float), [text], font_size=size, text_color=RENDER_INK,
+                            point_size=1, shape_color=RENDER_LABEL_BG, shape_opacity=0.9, margin=6,
                             always_visible=True, show_points=False)
 
 
@@ -48,7 +50,7 @@ def main(path, out, ymin=0.15, ymax=1.45, label=""):
     zint = part(m, 2).bounds[4]              # AlGaN/GaN interface height (um, up positive)
     w0, w1 = m.bounds[2], m.bounds[3]
     pl = pv.Plotter(window_size=(2200, 1300), lighting="three lights")
-    pl.set_background("#f6f4ef")
+    pl.set_background(RENDER_BG)
     s = part(m, 0)
     pl.add_mesh(s.extract_surface(algorithm=None), color=COL[0], specular=0.15)
     gan = part(m, 3).clip_box([-1e3, 1e3, -1e3, 1e3, -1e3, zint - 0.03], invert=False)
@@ -63,13 +65,13 @@ def main(path, out, ymin=0.15, ymax=1.45, label=""):
     sl = part(m, 3).slice(normal="z", origin=(0.0, 0.0, zint - 0.002))
     pl.add_mesh(sl, scalars="LogElec", cmap="viridis", clim=[17.0, 19.3], show_edges=False,
                 scalar_bar_args=dict(title="electron density in the 2DEG, log10 cm^-3", n_labels=3,
-                                     title_font_size=28, label_font_size=24, color="#18212b",
+                                     title_font_size=28, label_font_size=24, color=RENDER_INK,
                                      position_x=0.31, position_y=0.05, width=0.38, height=0.055, fmt="%.0f"))
     labels(pl, [((0.62, w0, 0.40), "T-gate and field plate"), ((ymax - 0.12, w0, zint + 0.03), "AlGaN / 2DEG"),
                 ((ymax - 0.12, w0, -0.22), "GaN buffer"), ((0.8, w0, -0.13), "Ion-track damage, 8e18 cm^-3"),
                 ((0.8, w1, zint + 0.05), "2DEG intact")], size=26)
     if label:
-        pl.add_text(label, position="upper_left", font_size=16, color="#18212b")
+        pl.add_text(label, position="upper_left", font_size=16, color=RENDER_INK)
     pl.camera_position = [(1.55, -2.0, 1.25), (0.78, 0.2, 0.02), (0, 0, 1)]
     pl.camera.zoom(1.08)
     pl.screenshot(out)
@@ -78,4 +80,5 @@ def main(path, out, ymin=0.15, ymax=1.45, label=""):
 
 
 if __name__ == "__main__":
+    cli(__doc__, 2)
     main(*sys.argv[1:])

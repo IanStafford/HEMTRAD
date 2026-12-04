@@ -3,7 +3,9 @@ density 1 nm below the AlGaN/GaN interface, lateral field and hot-electron tempe
 traps mid-barrier), one column per drop. Drops are runs of falling Id of at least 8 mA/mm (mode 'hyst' of
 common.drop_episodes: a step that falls by more than 1 mA/mm starts one, and it goes on while each step falls by
 more than 0.5 mA/mm).
-usage: python3 analysis/plot_vdcutsDrops.py <task dir> <out.png> [title]"""
+usage: python3 analysis/plot_vdcutsDrops.py [--linfill] <task dir> <out.png> [title]
+--linfill (2026-12-03, optional): draw the mid-barrier filled-trap row on a linear scale (0 to its maximum), since
+on a log scale the empty undamaged barrier (~1e-30) flattens the damaged pockets. Without it the output is unchanged."""
 import glob
 import sys
 
@@ -16,7 +18,12 @@ import vdcuts
 from common import DROP_MIN_TABLE, drop_episodes
 
 
-def main(task, out, title=""):
+def main(*args):
+    args = list(args)
+    linfill = "--linfill" in args
+    if linfill:
+        args.remove("--linfill")
+    task, out, title = (args + [""])[:3]
     c = vdcuts.load(glob.glob(f"{task}/*_vdcuts.txt")[0])
     iv = np.loadtxt(glob.glob(f"{task}/*_IdVd.csv")[0], delimiter=",", usecols=(0, 1))
     v, i = iv[:, 0], iv[:, 1]
@@ -40,7 +47,7 @@ def main(task, out, title=""):
                 y, val = c[vd][lab]
                 m = (y > 0.2) & (y < 2.8)
                 ax.plot(y[m], np.abs(val[m]), color=col2, ls=ls, lw=1.6, label=f"Vd {vd:g} V")
-            if lg:
+            if lg and not (linfill and lab == "IonAcceptor_x0.008"):
                 ax.set_yscale("log")
             if col == 0:
                 ax.set_ylabel(name, fontsize=9)

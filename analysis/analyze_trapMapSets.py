@@ -18,6 +18,10 @@ collapse surface and marked on the floor.
 Writes figures/<tag>_metrics.csv, one figure per set
 (figures/<tag>_tp<peak>_tl<level>.png) and, when the run has more than one set, two
 overviews (figures/<tag>_overview_{depth,suppression}.png).
+
+usage: python3 analysis/analyze_trapMapSets.py [run_dir [tag]]   (default: the 10n field-mobility Run F map
+       results/20261001_trapMapF_field, tag trapMapF_field; the static 10f run is
+       results/archive_static_mobility/20260927_trapMapSets)
 """
 import glob
 import json
@@ -28,10 +32,9 @@ import sys
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import FP, GATE, INK_WARM, MUTED_WARM, STALL_COL, seq_cmap
+from common import FP, GATE, INK_WARM, MUTED_WARM, STALL_COL, cli, seq_cmap
 
-# usage: python3 analysis/analyze_trapMapSets.py [run_dir [tag]]  (default: the 10n field-mobility
-# Run F map; the static 10f run is results/archive_static_mobility/20260927_trapMapSets)
+cli(__doc__)
 RUN = sys.argv[1] if len(sys.argv) > 1 else "results/20261001_trapMapF_field"
 TAG = sys.argv[2] if len(sys.argv) > 2 else "trapMapF_field"
 VD_END = 3.0

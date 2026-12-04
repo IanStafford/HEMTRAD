@@ -11,7 +11,9 @@ import sys
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import BLUE, GRID_COOL, INK_COOL, MUTED_COOL, ORANGE, label_index
+from common import BLUE, GRID_COOL, INK_COOL, MUTED_COOL, ORANGE, axes_rc, cli, label_index
+
+cli(__doc__)
 
 RUN = sys.argv[1] if len(sys.argv) > 1 else "results/20261021_deckVg1"
 INK, MUTED, GRID = INK_COOL, MUTED_COOL, GRID_COOL
@@ -21,8 +23,7 @@ for lab, f in label_index(f"{RUN}/task_*", csv="pulsedIV_*.csv", min_rows=None, 
     d = np.loadtxt(f, delimiter=",", ndmin=2)
     D[lab] = d[d[:, 0] > 0.05]              # drop Vd = 0 (Id 0 on a log axis)
 
-plt.rcParams.update({"font.family": "sans-serif", "font.size": 10, "axes.edgecolor": MUTED,
-                     "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED})
+plt.rcParams.update(axes_rc(10, INK, MUTED, extra={"font.family": "sans-serif"}))
 fig, axs = plt.subplots(1, 3, figsize=(13, 4.2), sharey=True)
 for ax, y in zip(axs, ["0.3", "1.0", "2.4"]):
     for deck, col, ls in [("highk", BLUE, "-"), ("sin", ORANGE, "--")]:

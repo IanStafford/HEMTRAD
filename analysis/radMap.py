@@ -15,9 +15,9 @@ import sys
 
 import numpy as np
 
-from common import GATE, IDVD, IDVG, ron_step, vth_gm
+from common import BLUE_BRIGHT, GATE, IDVD, IDVG, ORANGE_BRIGHT, cli, ron_step, vth_gm
 
-args = sys.argv[1:]
+args = cli(__doc__)
 def opt(name):
     if name in args:
         i = args.index(name); v = args[i + 1]; del args[i:i + 2]
@@ -78,7 +78,7 @@ for r in rows:
 
 if plot:
     import matplotlib.pyplot as plt
-    C = {"HighK": "#2a78d6", "SiN": "#e0732b"}
+    C = {"HighK": BLUE_BRIGHT, "SiN": ORANGE_BRIGHT}
     STY = ["-", "--", ":"]
     fig, axs = plt.subplots(2, 3, figsize=(13, 6.5), sharex=True)
     panels = [("dVth", "Vth change (V)"), ("gm_ratio", "gm / reference"), ("Ron_ratio", "Ron / reference"),

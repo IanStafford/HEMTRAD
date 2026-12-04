@@ -17,7 +17,9 @@ import sys
 
 import numpy as np
 
-args = sys.argv[1:]
+from common import cli
+
+args = cli(__doc__, 1)
 TGT = os.path.expanduser("~/HEMTRAD/data/rad_y2/targets.csv")
 plot = None
 if "--targets" in args:

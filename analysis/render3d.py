@@ -15,9 +15,11 @@ import numpy as np
 import pyvista as pv
 from matplotlib.colors import LinearSegmentedColormap
 
+from common import RENDER_BG, RENDER_INK, RENDER_LABEL_BG, RENDER_REGION, RENDER_TRACK, cli
+
 pv.OFF_SCREEN = True
-COL = {0: "#b8a46a", 1: "#cfd8dc", 2: "#5b8fc9", 3: "#8d8476"}
-TRACK = "#c0392b"
+COL = RENDER_REGION
+TRACK = RENDER_TRACK
 
 
 def load(path, track):
@@ -35,8 +37,8 @@ def part(m, k):
 
 def labels(pl, items, size=24):
     for pos, text in items:
-        pl.add_point_labels(np.array([pos], dtype=float), [text], font_size=size, text_color="#18212b",
-                            point_size=1, shape_color="#fbfaf7", shape_opacity=0.9, margin=6,
+        pl.add_point_labels(np.array([pos], dtype=float), [text], font_size=size, text_color=RENDER_INK,
+                            point_size=1, shape_color=RENDER_LABEL_BG, shape_opacity=0.9, margin=6,
                             always_visible=True, show_points=False)
 
 
@@ -45,7 +47,7 @@ def overview(m, track, iso, out):
     mm.points = mm.points * np.array([1.0, -1.0, 1.0])
     full = m.merge(mm)
     pl = pv.Plotter(window_size=(2200, 1300), lighting="three lights")
-    pl.set_background("#f6f4ef")
+    pl.set_background(RENDER_BG)
     for k, op in ((3, 0.30), (2, 0.55), (1, 0.16), (0, 1.0)):
         s = part(full, k)
         if s.n_cells:
@@ -68,7 +70,7 @@ def overview(m, track, iso, out):
 
 def closeup(m, out):
     pl = pv.Plotter(window_size=(2200, 1300), lighting="three lights")
-    pl.set_background("#f6f4ef")
+    pl.set_background(RENDER_BG)
     for k in (3, 2):
         s = part(m, k)
         cm = LinearSegmentedColormap.from_list("t", [COL[k], TRACK])
@@ -93,4 +95,5 @@ def main(path, prefix, track="Track", iso=1.0e18):
 
 
 if __name__ == "__main__":
+    cli(__doc__, 2)
     main(*sys.argv[1:])

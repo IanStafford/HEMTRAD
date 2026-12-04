@@ -1,10 +1,13 @@
 """Partial-width estimate: Id_total = f*Id_damaged + (1-f)*Id_undamaged, parallel columns with no current
-spreading between them. No solver. usage: python3 analysis/radPartialWidth.py"""
+spreading between them. No solver.
+usage: python3 analysis/radPartialWidth.py"""
 import glob
 
 import numpy as np
 
-from common import REF, read_csv
+from common import REF, cli, read_csv
+
+cli(__doc__)
 
 
 def load(run, tag):

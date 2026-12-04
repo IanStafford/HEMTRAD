@@ -13,7 +13,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, "analysis")
-from common import BLUE, ORANGE, STRIKE_HK_28, STRIKE_SIN_28, read_glob  # noqa: E402
+from common import BLUE, FONT_PLAIN, GRID_LIGHT, ORANGE, STRIKE_HK_28, STRIKE_SIN_28, cli, read_glob  # noqa: E402
 
 NEW = "results/20261122_fxRadStrikeN/task_*/fx_{}_N{}_IdVd.csv"
 OLD = "results/20261113_radStrikeN/task_*/{}_N{}_IdVd.csv"
@@ -22,7 +22,7 @@ HV_OLD = "results/20261112_radHV/task_*/{}_IdVd.csv"
 S2_NEW = "results/20261122_fxRadStrike2/task_*/fx_sin_{}_IdVd.csv"
 DECKS = (("hk", "HighK (HPD)", BLUE), ("sin", "SiN", ORANGE))
 RAMP = {"hk": STRIKE_HK_28, "sin": STRIKE_SIN_28}
-plt.rcParams.update({"font.size": 11, "font.family": "DejaVu Sans"})
+plt.rcParams.update({"font.size": 11, "font.family": FONT_PLAIN})
 
 
 def finish(ax, title, xmax, ymax=None):
@@ -30,7 +30,7 @@ def finish(ax, title, xmax, ymax=None):
     ax.set_xlabel("Vd (V)")
     ax.set_xlim(0, xmax)
     ax.set_ylim(0, ymax)
-    ax.grid(color="#e3e5e8", lw=0.8)
+    ax.grid(color=GRID_LIGHT, lw=0.8)
     ax.spines[["top", "right"]].set_visible(False)
 
 
@@ -103,4 +103,5 @@ def main(out="figures/rad/fpfix"):
 
 
 if __name__ == "__main__":
+    cli(__doc__)
     main(*sys.argv[1:])

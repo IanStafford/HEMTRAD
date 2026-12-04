@@ -19,7 +19,18 @@ Contents:
   radIV metrics     vth_gm, ron_step, PRIVATE_DIRS, guard_private_output, load_pre_scalars (the same code as
                     radMetrics.py, which can then re-export them from here)
   style             grey palettes, BLUE / ORANGE / DECK_COL, SEQ_COLORS / seq_cmap, GATE / FP / LGD_DRAIN,
-                    strike colour ramps, use_slide_fonts
+                    strike colour ramps, the rad-era greys and axes colours, slide shades, the 3D-render colours,
+                    axes_rc (font size and axes colours for rcParams), use_slide_fonts
+  command line      usage, cli (the convention of AN-12, below)
+
+Command-line convention (AN-12, 2026-12-04). Every script runs from the repo root as
+`python3 analysis/<script>.py ...` (the pyvista scripts with ~/venvs/render/bin/python) and:
+  - states its arguments on a line of its module docstring that starts with "usage:": <name> is required,
+    [name] optional, --flag VALUE an option; defaults follow in parentheses or on the next lines;
+  - takes positional arguments in a fixed order, with the defaults it has always had;
+  - calls cli(__doc__, nmin) before it reads sys.argv (in the `if __name__ == "__main__":` block when other scripts
+    import it): -h or --help prints the docstring and exits 0, and fewer than nmin arguments print the usage lines to
+    stderr and exit 2 instead of an IndexError. cli changes nothing for an invocation that already worked.
 """
 import glob
 import json
@@ -382,11 +393,55 @@ def seq_cmap(name="blue_seq"):
 GATE, FP = (-0.125, 0.125), (0.285, 0.725)
 LGD_DRAIN = 3.285
 
-# 0-3 strike colour ramps (index = number of strikes). There are about six slightly different ramps; these three
-# are each used by two scripts. Unifying the ramps changes figures and needs Ian's OK (AN-14).
-STRIKE_SIN_28 = ["#f2a66b", "#e0782f", "#b8460f", "#6e2606"]     # plot_rad28strike, plot_radStrikeN: SiN
+# 0-3 strike colour ramps (index = number of strikes). There are about six slightly different ramps. The shared
+# ones live here with their values unchanged (AN-14, 2026-12-04); ramps that differ in even one colour stay separate,
+# because merging them would change figures.
+STRIKE_SIN_28 = ["#f2a66b", "#e0782f", "#b8460f", "#6e2606"]     # plot_rad28strike, plot_radStrikeN, plot_fpFixRemakes,
+                                                                 # plot_fxFieldStrike1, plot_fxStepSeries: SiN
 STRIKE_HK_28 = ["#93bde6", "#4f8ccc", "#245fa3", "#0d376b"]      # plot_rad28strike, plot_radStrikeN: HighK
 STRIKE_SIN_STEP = ["#9aa0a8", "#e0782f", "#b8460f", "#5a1d04"]   # plot_radStep RAMP (a dict), plot_radStepFS COL["sin"]
+STRIKE_HK_STEP = ["#9aa0a8", "#6f9fd8", "#2f62a8", "#12305e"]    # plot_radStepFS COL["hk"] (and plot_fxSeries28)
+
+# rad-era Id-Vd figures (Nov 2026 on): light grid, reference greys and axes colours
+GRID_LIGHT = "#e3e5e8"     # ax.grid colour of the plot_fpFix*, plot_fx*, plot_rad28strike, plot_radStrikeN,
+                           # plot_radStepSeries and plot_seeField* figures
+GREY_REF = "#9aa0a8"       # the 0-strike / unscaled reference curve (= STRIKE_SIN_STEP[0] = STRIKE_HK_STEP[0]);
+                           # the dashed pre-irradiation curve of plot_rad28strike and plot_radStrikeN
+GREY_PRE = "#c5c9ce"       # the dashed pre-irradiation curve of plot_radStep, plot_radStepSeries, plot_fpFixScale
+GREY_DARK = "#5b616b"      # Nov 11 reference curve (plot_radStepSeries), annotations (plot_radStrikeN)
+RAD_EDGE, RAD_LABEL, RAD_TICK = "#8a8f98", "#2b2f36", "#4a4f58"   # axes edge / label / tick colours of
+                                                                  # plot_rad28strike, plot_radStrikeN, plot_radStepSeries
+FONT_PLAIN = "DejaVu Sans"  # font.family of plot_fpFixRemakes and plot_radStrikeN
+
+# Nov 4-7 rad maps (radMap, radMeshFig, radPlacementFig): a brighter blue / orange pair
+BLUE_BRIGHT, ORANGE_BRIGHT = "#2a78d6", "#e0732b"   # BLUE_BRIGHT = CAT[0]; radPlacementFig's SiN is CAT[1]
+
+# October curve-tracer figures (plot_curveTracer, plot_lateIdVd): the trap-free curve
+GREY_NOTRAP = "#8a8984"
+
+# slide figures (plot_posSlides, plot_strikeSlides, and the darkest three for plot_headline and plot_vgOnset)
+SLIDE_BLUES = ["#0B2E5E", "#1B4F9C", "#6E9BD8", "#A9BEDF"]   # plot_vgOnset COLS; plot_headline TAUS use [:3]
+SLIDE_SPAN = "#EEF1F6"      # axvspan of the gate and field plate
+SLIDE_BAND = "#F4F5F7"      # axhspan 3.15-3.75 (the measured onset band)
+SLIDE_BARRIER = "#F3EEE4"   # the barrier / passivation rectangle of the cross-section sketch
+SLIDE_METAL = "#8A909C"     # the field-plate rectangle of the sketch
+
+# 3D renders (render3d, render3d_slice; pyvista)
+RENDER_REGION = {0: "#b8a46a", 1: "#cfd8dc", 2: "#5b8fc9", 3: "#8d8476"}   # by region id
+RENDER_TRACK = "#c0392b"    # the ion track (render3d TRACK) and the rod (render3d_slice ROD)
+RENDER_BG = "#f6f4ef"       # background
+RENDER_INK = "#18212b"      # text and scalar-bar colour
+RENDER_LABEL_BG = "#fbfaf7"  # label box colour
+
+
+def axes_rc(size, ink, muted, tick=None, extra=None):
+    """rcParams for the font size and the axes colours: edge = muted, labels = ink, ticks = tick (default muted),
+    then the keys of extra (font family, label sizes). Pass it to plt.rcParams.update. Each script keeps its own
+    size and colours, so its figures do not change."""
+    rc = {"font.size": size, "axes.edgecolor": muted, "axes.labelcolor": ink,
+          "xtick.color": muted if tick is None else tick, "ytick.color": muted if tick is None else tick}
+    rc.update(extra or {})
+    return rc
 
 
 def use_slide_fonts(recursive=True):
@@ -407,3 +462,33 @@ def use_slide_fonts(recursive=True):
         font_manager.fontManager.addfont(f)
     plt.rcParams["font.family"] = "Source Sans 3"
     return d
+
+
+# ============================================================================ command line (AN-12)
+def usage(doc):
+    """The usage lines of a module docstring: the first line that starts with "usage" and the indented lines right
+    after it (the empty string if there is none)."""
+    lines = (doc or "").splitlines()
+    for k, line in enumerate(lines):
+        if line.lstrip().lower().startswith("usage"):
+            out = [line.strip()]
+            for m in lines[k + 1:]:
+                if not m.strip() or not m[0].isspace():
+                    break
+                out.append(m.rstrip())
+            return "\n".join(out)
+    return ""
+
+
+def cli(doc, nmin=0, argv=None):
+    """The command-line convention (module docstring above). Returns the arguments (sys.argv[1:]) unchanged.
+    -h / --help anywhere: print the docstring, exit 0. Fewer than nmin arguments: print the usage lines to stderr,
+    exit 2."""
+    args = sys.argv[1:] if argv is None else list(argv)
+    if "-h" in args or "--help" in args:
+        print((doc or "").strip())
+        raise SystemExit(0)
+    if len(args) < nmin:
+        print(usage(doc) or "missing arguments (no usage line in the docstring)", file=sys.stderr)
+        raise SystemExit(2)
+    return args

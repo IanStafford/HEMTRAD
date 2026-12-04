@@ -10,7 +10,7 @@ their onset is the Vd they could not reach (the runaway; "stalled" in
 kb/results/collapse-classification.md). The rule is classify_collapse in
 analysis/common.py, which keeps this script's version of it.
 
-usage: python3 analysis/analyze_onset.py run_dir tag [rows cols xpar ypar]
+usage: python3 analysis/analyze_onset.py <run_dir> <tag> [<rows> <cols> <xpar> <ypar>]
   defaults (round 1): rows=trapLevel cols=hotEb x=hotTau y=trapPeak
 Writes figures/<tag>_metrics.csv and figures/<tag>.png (one panel per
 rows x cols value; cells coloured by onset Vd, labelled by class).
@@ -23,7 +23,9 @@ import sys
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import GRID_WARM, INK_WARM, MUTED_WARM, classify_collapse, seq_cmap
+from common import GRID_WARM, INK_WARM, MUTED_WARM, axes_rc, classify_collapse, cli, seq_cmap
+
+cli(__doc__, 2)
 
 RUN, TAG = sys.argv[1], sys.argv[2]
 ROWS, COLS, XP, YP = (sys.argv[3:7] if len(sys.argv) >= 7
@@ -100,8 +102,7 @@ cv = sorted({r[COLS] for r in rows})
 xv = sorted({r[XP] for r in rows})
 yv = sorted({r[YP] for r in rows})
 vmax = max([r["onset_Vd"] for r in rows if np.isfinite(r["onset_Vd"])] + [1.0])
-plt.rcParams.update({"font.size": 10, "axes.edgecolor": MUTED,
-                     "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED})
+plt.rcParams.update(axes_rc(10, INK, MUTED))
 fig, axs = plt.subplots(len(rv), len(cv), figsize=(4.6 * len(cv) + 1.5, 3.4 * len(rv) + 1),
                         squeeze=False, constrained_layout=True)
 for a, r_ in enumerate(rv):

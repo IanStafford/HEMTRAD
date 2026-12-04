@@ -9,7 +9,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, "analysis")
-from common import read_glob  # noqa: E402
+from common import GREY_PRE, GRID_LIGHT, cli, read_glob  # noqa: E402
 
 SCALES = ("7e17", "1e18", "1.5e18", "2e18", "3e18")
 RAMP = {"sin": ["#f2c7a5", "#e9995f", "#c8641e", "#8f3a0b", "#4d1a02"],
@@ -21,7 +21,7 @@ def main(out="figures/rad/fpfix_scale_eb1.png"):
     for ax, deck, name, old in ((axs[0], "sin", "SiN biased", "sin_b_eb1"), (axs[1], "hk", "HighK biased", "hk_b_eb1")):
         pre = read_glob(f"results/20261120_fpFixPre/task_*/fpfix_{deck}_ref_IdVd.csv")
         if pre is not None:
-            ax.plot(pre[:, 0], pre[:, 1], color="#c5c9ce", lw=1.4, ls="--", label="pre-irradiation (fixed box)")
+            ax.plot(pre[:, 0], pre[:, 1], color=GREY_PRE, lw=1.4, ls="--", label="pre-irradiation (fixed box)")
         o = read_glob(f"results/20261109_radEB1/task_*/{old}_IdVd.csv")
         ax.plot(o[:, 0], o[:, 1], color="#222", lw=1.6, ls=":", label="Nov 11 model, old FP box, scale 7e18")
         for k, dp in enumerate(SCALES):
@@ -34,7 +34,7 @@ def main(out="figures/rad/fpfix_scale_eb1.png"):
         ax.set_xlabel("Vd (V)")
         ax.set_xlim(0, 10.2)
         ax.set_ylim(0, 1100)
-        ax.grid(color="#e3e5e8", lw=0.8)
+        ax.grid(color=GRID_LIGHT, lw=0.8)
         ax.spines[["top", "right"]].set_visible(False)
         ax.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=2)
     axs[0].set_ylabel("Id (mA/mm)")
@@ -46,4 +46,5 @@ def main(out="figures/rad/fpfix_scale_eb1.png"):
 
 
 if __name__ == "__main__":
+    cli(__doc__)
     main(*sys.argv[1:])

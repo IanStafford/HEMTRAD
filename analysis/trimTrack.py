@@ -16,6 +16,8 @@ import re
 import sys
 from collections import defaultdict
 
+from common import cli
+
 STACKS = {"HighK": [("HfO2", 2500), ("Si3N4", 500), ("AlGaN", 150), ("GaN", 20000)],
           "SiN": [("Si3N4", 3000), ("AlGaN", 150), ("GaN", 20000)]}
 NUM = r"[-+]?\d+\.?\d*(?:[EeDd][-+]?\d+)?"   # TRIM writes e.g. 18053.E-02 (no digit after the point)
@@ -97,4 +99,5 @@ def zone_of(zones, x):
 
 
 if __name__ == "__main__":
+    cli(__doc__, 3)
     main(*sys.argv[1:4])

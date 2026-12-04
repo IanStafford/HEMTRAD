@@ -9,7 +9,7 @@ position's collapse class and onset Vd (classify_collapse in analysis/common.py,
 kb/results/collapse-classification.md; a shallow run that ends before the largest
 Vd_max of the map is "stalled").
 
-usage: python3 analysis/plot_posVd.py run_dir tag [Vd list, comma-separated]
+usage: python3 analysis/plot_posVd.py <run_dir> <tag> [Vd list, comma-separated]
   default Vd: 0.3,0.6,...,3.0
 Writes figures/<tag>_grid.png (all panels), figures/<tag>_frames/Vd_<v>.png
 (one per Vd, for a GIF) and figures/<tag>_onset.png (onset Vd vs position).
@@ -22,7 +22,9 @@ import sys
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import FP, GATE, INK_WARM, MUTED_WARM, STALL_COL, classify_collapse, seq_cmap
+from common import FP, GATE, INK_WARM, MUTED_WARM, STALL_COL, axes_rc, classify_collapse, cli, seq_cmap
+
+cli(__doc__, 2)
 
 RUN, TAG = sys.argv[1], sys.argv[2]
 VDS = ([float(v) for v in sys.argv[3].split(",")] if len(sys.argv) > 3
@@ -78,8 +80,7 @@ for (x, y), (vd, idd) in dev.items():
     if CLS[i, j] in ("deep", "medium", "stalled"):
         ONS[i, j] = o
 
-plt.rcParams.update({"font.size": 9, "axes.edgecolor": MUTED,
-                     "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED})
+plt.rcParams.update(axes_rc(9, INK, MUTED))
 
 
 def panel(ax, v):

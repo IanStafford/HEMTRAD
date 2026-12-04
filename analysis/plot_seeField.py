@@ -13,9 +13,11 @@ import numpy as np
 import vtk
 from vtk.util.numpy_support import vtk_to_numpy as v2n
 
+from common import BLUE, GRID_LIGHT, ORANGE, cli
+
 PRE = {"SiN": "results/20261122_fxSeeMap28/task_0/fx_sin_y0.2_map", "HighK": "results/20261122_fxSeeMap28/task_1/fx_hk_y0.2_map"}
 OLD = {"SiN": "results/20261118_seeMap28/task_0/sin_y0.2_map", "HighK": "results/20261118_seeMap28/task_1/hk_y0.2_map"}
-COL = {"SiN": "#C2410C", "HighK": "#1B4F9C"}
+COL = {"SiN": ORANGE, "HighK": BLUE}
 XROW = 0.016          # um, 1 nm below the AlGaN/GaN interface
 
 
@@ -99,7 +101,7 @@ def main(out="figures/see/strike_field_28V.png"):
         ax.set_xlim(-0.2, 3.35)
         ax.set_ylim(0, 10.5)
         ax.set_xlabel("y along the channel (um)")
-        ax.grid(color="#e3e5e8", lw=0.8)
+        ax.grid(color=GRID_LIGHT, lw=0.8)
         ax.spines[["top", "right"]].set_visible(False)
         ax.legend(frameon=False, fontsize=8.5)
     axs[0].set_ylabel("lateral field |Ey| at x 16 nm (1e5 V/cm)")
@@ -119,6 +121,7 @@ def check():
 
 
 if __name__ == "__main__":
+    cli(__doc__)
     if sys.argv[1:] == ["--check"]:
         check()
     else:

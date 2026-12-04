@@ -15,7 +15,9 @@ import sys
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import GRID_WARM, INK_WARM, MUTED_WARM, REF, run_f_curve
+from common import GREY_NOTRAP, GRID_WARM, INK_WARM, MUTED_WARM, REF, SEQ_COLORS, axes_rc, cli, run_f_curve
+
+cli(__doc__)
 
 RUN = sys.argv[1] if len(sys.argv) > 1 else "results/20261003_curveTracer"
 # Vg = -2 V counterparts (all 0-4 V): onsetField3 (job 44435511) and its Te-ramp rescue
@@ -25,13 +27,12 @@ M2 = {"notrap": REF["onset3_notrap"],
       "late_y1.0": REF["late_y1.0"],
       "late_y2.4": REF["late_y2.4"],
       "runF": run_f_curve()}
-DEV = [("notrap", "trap-free", "#8a8984"),
-       ("late_y1.0", "late-onset set, y = 1.0 µm", "#86b6ef"),
-       ("late_y2.4", "late-onset set, y = 2.4 µm", "#1c5cab"),
+DEV = [("notrap", "trap-free", GREY_NOTRAP),
+       ("late_y1.0", "late-onset set, y = 1.0 µm", SEQ_COLORS[1]),
+       ("late_y2.4", "late-onset set, y = 2.4 µm", SEQ_COLORS[3]),
        ("runF", "Run F (4e18 / 0.55 eV, y = 0.2 µm)", "#d0752a")]
 INK, MUTED = INK_WARM, MUTED_WARM
-plt.rcParams.update({"font.size": 10, "axes.edgecolor": MUTED, "xtick.color": MUTED,
-                     "ytick.color": MUTED, "axes.labelcolor": INK})
+plt.rcParams.update(axes_rc(10, INK, MUTED))
 
 
 def load(f):

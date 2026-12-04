@@ -5,17 +5,18 @@ usage: python3 analysis/plot_lateIdVd.py  ->  figures/lateOnset_IdVd.png
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import GRID_WARM, INK_WARM, MUTED_WARM, REF
+from common import GREY_NOTRAP, GRID_WARM, INK_WARM, MUTED_WARM, REF, SEQ_COLORS, axes_rc, cli
+
+cli(__doc__)
 
 # onsetField3 (job 44435511) and its Te-ramp rescue onsetField3RetryRamp (job 44452288)
 CURVES = [
-    (REF["onset3_notrap"], "trap-free", "#8a8984", "--"),
-    (REF["late_y1.0"], "traps at y = 1.0 µm (deep, 2.3 V)", "#86b6ef", "-"),
-    (REF["late_y2.4"], "traps at y = 2.4 µm (deep, 3.5 V; Te-ramp rescue)", "#1c5cab", "-"),
+    (REF["onset3_notrap"], "trap-free", GREY_NOTRAP, "--"),
+    (REF["late_y1.0"], "traps at y = 1.0 µm (deep, 2.3 V)", SEQ_COLORS[1], "-"),
+    (REF["late_y2.4"], "traps at y = 2.4 µm (deep, 3.5 V; Te-ramp rescue)", SEQ_COLORS[3], "-"),
 ]
 INK, MUTED = INK_WARM, MUTED_WARM
-plt.rcParams.update({"font.size": 10, "axes.edgecolor": MUTED, "xtick.color": MUTED,
-                     "ytick.color": MUTED, "axes.labelcolor": INK})
+plt.rcParams.update(axes_rc(10, INK, MUTED))
 fig, ax = plt.subplots(figsize=(7.5, 4.6), constrained_layout=True)
 for f, lab, c, ls in CURVES:
     d = np.loadtxt(f, delimiter=",", ndmin=2)

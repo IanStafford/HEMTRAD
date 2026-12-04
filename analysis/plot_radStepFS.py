@@ -17,10 +17,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import STRIKE_SIN_STEP, label_index, read_csv
+from common import STRIKE_HK_STEP, STRIKE_SIN_STEP, cli, label_index, read_csv
 
 RUNS = ("results/20261117_radStepC", "results/20261118_radStepI")
-COL = {"sin": STRIKE_SIN_STEP, "hk": ["#9aa0a8", "#6f9fd8", "#2f62a8", "#12305e"]}   # by number of strikes
+COL = {"sin": STRIKE_SIN_STEP, "hk": STRIKE_HK_STEP}   # by number of strikes
 N0 = {"sin": "C_p1.5_N0", "hk": "C_hk_p1.5_n6e18_N0"}
 
 
@@ -87,4 +87,5 @@ def main(prefix="figures/rad/step28/fieldscaled", f="0.25"):
 
 
 if __name__ == "__main__":
+    cli(__doc__)
     main(*sys.argv[1:])

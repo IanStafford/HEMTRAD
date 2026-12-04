@@ -13,7 +13,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, "analysis")
-from common import DROP_MIN_TABLE, drop_episodes, read_csv  # noqa: E402
+from common import BLUE, DROP_MIN_TABLE, GRID_LIGHT, ORANGE, cli, drop_episodes, read_csv  # noqa: E402
 
 SKIP = re.compile(r"p1\.[678]|p1\.15|p2\.|p2e|p1e|p1\.0|_N0$|tau|x0\.|vs2|vs3|dv05|ko\d|near|fp_|hyb|band|depth|fm\d|nofm|old|y0\.|lev0\.(35|45)|s0\.|_hk_n4e18|m2p5|m5fix|m10|^fx_[MD]_|D5|fam|dam")
 
@@ -61,14 +61,14 @@ def main(out="figures/rad/fpfix/contrast_density.png"):
     T = table()
     fig, axs = plt.subplots(1, 2, figsize=(11.5, 4.6), sharey=True)
     for ax, tl in zip(axs, (0.30, 0.40)):
-        for deck, col in (("sin", "#C2410C"), ("hk", "#1B4F9C")):
+        for deck, col in (("sin", ORANGE), ("hk", BLUE)):
             for N, ls, mk in ((1, "-", "o"), (2, "--", "s"), (3, ":", "^")):
                 p = sorted((n, v) for (t, n, d, k), v in T.items() if t == tl and d == deck and k == N)
                 if p:
                     ax.plot([x for x, _ in p], [v[1] for _, v in p], ls=ls, marker=mk, color=col, lw=1.4, label=f"{'SiN' if deck == 'sin' else 'HighK'}, {N} strike{'s' if N > 1 else ''}")
         ax.set_title(f"trap level {tl:.2f} eV", fontsize=11, loc="left")
         ax.set_xlabel("strike density (1e18 cm$^{-3}$)")
-        ax.grid(color="#e3e5e8", lw=0.8)
+        ax.grid(color=GRID_LIGHT, lw=0.8)
         ax.spines[["top", "right"]].set_visible(False)
         ax.legend(frameon=False, fontsize=8, ncol=2)
     axs[0].set_ylabel("largest drop (% of the current before it)")
@@ -81,4 +81,5 @@ def main(out="figures/rad/fpfix/contrast_density.png"):
 
 
 if __name__ == "__main__":
+    cli(__doc__)
     main(*sys.argv[1:])

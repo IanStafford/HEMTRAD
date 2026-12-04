@@ -13,7 +13,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, "analysis")
-from common import DROP_MIN_TABLE, STRIKE_SIN_28, drop_episodes, read_csv  # noqa: E402
+from common import DROP_MIN_TABLE, GREY_REF, GRID_LIGHT, STRIKE_SIN_28, cli, drop_episodes, read_csv  # noqa: E402
 
 ROWS = (("2e17", ""), ("3e17", ""), ("4.5e17", ""), ("3e17", "_lev0.4"))
 COLS = ("2e17", "4e17", "8e17")
@@ -45,7 +45,7 @@ def main(out="figures/rad/fpfix/fieldstrike1.png"):
             for deck, ls in (("sin", "-"), ("hk", "--")):
                 ref = C.get(f"fpscale28_{deck}_d{n0}") if not lev else None
                 if ref is not None:
-                    ax.plot(ref[:, 0], ref[:, 1], color="#9aa0a8", lw=1.2, ls=":" if deck == "sin" else (0, (1, 3)))
+                    ax.plot(ref[:, 0], ref[:, 1], color=GREY_REF, lw=1.2, ls=":" if deck == "sin" else (0, (1, 3)))
                 for k in (1, 2, 3):
                     d = C.get(f"fx_fs1_{deck}_d{n0}_b{b}{lev}_N{k}")
                     if d is None:
@@ -57,7 +57,7 @@ def main(out="figures/rad/fpfix/fieldstrike1.png"):
             ax.set_title(f"band {n0}, strikes {b} cm$^{{-3}}$ at 5e5 V/cm, trap {trap} eV", fontsize=10.5, loc="left")
             ax.set_xlim(0, 12)
             ax.set_ylim(0, 1000)
-            ax.grid(color="#e3e5e8", lw=0.8)
+            ax.grid(color=GRID_LIGHT, lw=0.8)
             ax.spines[["top", "right"]].set_visible(False)
             ax.legend(frameon=False, fontsize=8, loc="lower right", ncol=2)
         axs[r][0].set_ylabel("Id (mA/mm)")
@@ -71,4 +71,5 @@ def main(out="figures/rad/fpfix/fieldstrike1.png"):
 
 
 if __name__ == "__main__":
+    cli(__doc__)
     main(*sys.argv[1:])

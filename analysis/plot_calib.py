@@ -4,7 +4,7 @@ Experiment: data/rfDeviceHFO2_Experimental.csv, Id-Vg at Vds = 10 V, measured
 in A for a 200 um gate width -> mA/mm = A * 1e3 / 0.2. FLOOXS currents are per
 um of depth (A/um), written by calibIdVg.tcl as mA/mm already.
 
-usage: python3 analysis/plot_calib.py out.png label1=sim1.csv [label2=sim2.csv ...]
+usage: python3 analysis/plot_calib.py <out.png> <label1>=<sim1.csv> [<label2>=<sim2.csv> ...]
 Panels: Id-Vg (linear), Id-Vg (log), error vs experiment (%), gm (mS/mm).
 """
 import sys
@@ -12,7 +12,9 @@ import sys
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import CAT, GRID_WARM, INK_WARM, MUTED_WARM
+from common import CAT, GRID_WARM, INK_WARM, MUTED_WARM, axes_rc, cli
+
+cli(__doc__, 1)
 
 EXP = "data/rfDeviceHFO2_Experimental.csv"
 W_MM = 0.2                      # measured device gate width, 200 um
@@ -29,9 +31,7 @@ for lab, path in sims:
     s = s[np.argsort(s[:, 0])]
     curves.append((lab, s[:, 0], s[:, 1]))
 
-plt.rcParams.update({"font.size": 10, "axes.edgecolor": MUTED,
-                     "axes.labelcolor": INK, "xtick.color": MUTED,
-                     "ytick.color": MUTED})
+plt.rcParams.update(axes_rc(10, INK, MUTED))
 fig, axs = plt.subplots(2, 2, figsize=(13, 9), constrained_layout=True)
 ax_lin, ax_log, ax_err, ax_gm = axs.ravel()
 for ax in (ax_lin, ax_log):

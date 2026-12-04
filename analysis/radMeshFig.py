@@ -8,8 +8,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from common import read_csv
+from common import BLUE_BRIGHT, ORANGE_BRIGHT, cli, read_csv
 
+cli(__doc__, 3)
 mp, ms, out = sys.argv[1:4]
 
 
@@ -25,8 +26,8 @@ ref = load(mp, "hk_ref")
 fig, axes = plt.subplots(1, 3, figsize=(12, 3.9), sharey=True)
 for ax, (t, c, m10, m05) in zip(axes, P):
     ax.plot(ref[:, 0], ref[:, 1], color="0.65", lw=1.5, label="undamaged")
-    d = load(*c); ax.plot(d[:, 0], d[:, 1], color="#e0732b", lw=1.8, label="standard mesh")
-    d = load(ms, m10); ax.plot(d[:, 0], d[:, 1], color="#2a78d6", lw=1.8, label="10 nm in the site")
+    d = load(*c); ax.plot(d[:, 0], d[:, 1], color=ORANGE_BRIGHT, lw=1.8, label="standard mesh")
+    d = load(ms, m10); ax.plot(d[:, 0], d[:, 1], color=BLUE_BRIGHT, lw=1.8, label="10 nm in the site")
     d = load(ms, m05); ax.plot(d[:, 0], d[:, 1], color="#14325c", lw=1.8, ls="--", label="5 nm in the site")
     ax.set_title(t, fontsize=11); ax.set_xlabel("Vd (V)"); ax.grid(alpha=0.3)
 axes[0].set_ylabel("Id (mA/mm), HighK, Vg +1 V")

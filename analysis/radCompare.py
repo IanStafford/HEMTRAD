@@ -18,9 +18,9 @@ import sys
 
 import numpy as np
 
-from common import IDVD, IDVG, guard_private_output, load_pre_scalars, ron_step, vth_gm
+from common import IDVD, IDVG, cli, guard_private_output, load_pre_scalars, ron_step, vth_gm
 
-args = [a for a in sys.argv[1:]]
+args = cli(__doc__)
 plot = None
 ref = None
 if "--plot" in args:
