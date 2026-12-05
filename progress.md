@@ -2516,3 +2516,30 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - C4: an adaptive stress step.
   - C5 and C6 (they change the numbers): `fillIters` 3 and `updateLimit` 2e-3.
   - Scope: Vd_max 6 for screening runs.
+
+## 2026-12-05 evening — run-time tests C1-C6 submitted (Ian approved all six; Milan by default; 6 V screening / 12 V final)
+- **Ian's answers:**
+  - tests C1-C6 all approved;
+  - 2D jobs on Milan by default;
+  - screening runs to Vd 6 V, while final runs, mesh checks and the data pack keep 12 V.
+- **Code (d6633ff)**, all new levers default off:
+  - `loadIterLimit`: Newton limit for load runs; refused for a run that solves a stress.
+  - `newtonUpdateLimit`.
+  - `stressAdapt`: proc `AdaptiveDrainRamp`.
+  - `sweeps/radIV.slurm` now asks for `hpg-milan` and sets the BLAS threads to the task's CPUs.
+  - `radparams.C3D`: the lean 2D mesh, 22,080 nodes against fs5's 97,502.
+  - Six studies in `analysis/genRadStudy.py`, and `analysis/costCompare.py` to judge them.
+- **Checks before submitting:**
+  - Locally (`results/local/costchk`), with the new levers off, the old and new drivers are byte-identical: pre-irradiation Id-Vd, summary and normalised log, and the 1 V / 2 V stress states.
+  - The adaptive ramp's states are byte-identical to the fixed ramp's.
+  - The guard refuses `loadIterLimit` with a stress solve.
+  - Two reviewers checked the code. Their findings were fixed: the adaptive ramp now halves the step it actually tried, and saves the furthest converged state with stressOnly; costCompare compares over the shared Vd range, has a 1e-9 test for C2, and parsing and None fixes.
+- **Where the jobs run:** from the HPG worktree `HEMTRAD-wt/cost` (d6633ff, REPO override), because the main HPG checkout stays held for 54018786_6-11. Results go to `HEMTRAD-wt/cost/results/`; states to `stress/lean/`.
+- **Jobs:**
+  - **costIter 54341304** (C1: HighK fs5 N0/N1, loadIterLimit 50 + retryDepth 3). Must be IDENTICAL to 54018786_12/13.
+  - **costThreads 54341305** (C2: SiN fs5 N1 on 4 CPUs). Identical to 1e-9; compare the time with 54018786_1 (2:28:47).
+  - **costLeanStress 54341306** (C3/C4: SiN and HighK 28 V on the lean mesh, fixed and adaptive).
+  - **costLeanLoad 54341307** (C3: the 8 fs5 cases on the lean mesh; C4: SiN N1 on the adaptive state). It waits for 54341306.
+  - **costFill 54341308** (C5: fillIters 3).
+  - **costUpd 54341309** (C6: updateLimit 2e-3).
+- **Next:** read each with `python3 analysis/costCompare.py results/<RUN>` after the rsync; then update `kb/numerics/run-cost.md` and propose the new defaults to Ian.
