@@ -2489,3 +2489,30 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   9. sbatch batches A-E;
   10. HPG home space (the Dec 4 deletions).
 - **Waiting on:** Ian's decisions; an fs2p5 resume variant at 28 V (at 12:18, variant a at 14 V, b at 20 V).
+
+## 2026-12-05 afternoon — 2D run cost: where the time goes (Ian: "optimize the 2d code ... see how necessary it is")
+- **How it was found:** workflow wf_18f7084b-168. Four read-only investigations (3,882 HPG logs and sacct since Sep 1; a phase breakdown of the current logs; code history; Newton behaviour), then a synthesis and a red-team recount. Written up in `kb/numerics/run-cost.md`.
+- **What changed since the runs under an hour** (36k-point deck mesh, no stress inside the task; e.g. radMap1 49570571 at 0.56 h):
+  - Time per Newton iteration rose ×3.6 (88-103k points, meshY since Nov 5, the library mesh with stressLoad since Nov 15).
+  - Iterations per task rose ×1.6 (120 Vd points: 0.1 V steps since Oct 27, Vd_max 12 since Nov 17).
+  - Together they explain fxFieldStrike1 at 3.3 h (5.9×).
+- **Where the time goes now:**
+  - SiN: FillStep (4 solves per Vd point) is 61-69%.
+  - HighK: failed attempts that run to `iterLimit` 300 are 70-77%. They are two-cycles just above `updateLimit`; no converged load-run solve needs more than 22 iterations.
+  - fxFieldStrike1: 44% of its 311 h was failed attempts.
+  - Rome nodes take 1.8× as long as Milan (`hpg-milan`; 6,815 s against 3,822 s for the same clean-up task, identical numbers). `radIV.slurm` sets no partition.
+  - Stress jobs: 75-92% failed attempts. Every step restarts at the full `stressStep`.
+- **How necessary:**
+  - 5 nm at the strikes is required (library vs fs5 differ 17-34% after the drop).
+  - The rest of the mesh (7.5 µm buffer, the 5 nm patches over y 0.96-2.56 made for the old plain strikes) is reducible, but needs a test.
+  - The iteration limit and retry depth in load runs are solver-only.
+  - FillStep is needed in kind (4 vs 8 agree; 3 is untested).
+  - Vd_max 12 is a scope choice (all first drops are at 0.4-2.5 V).
+- **KB fix:** `kb/flooxs/flooxs-solver.md` said `noimpLimit` limits non-improving iterations. FLOOXS counts them but never acts on the count (`Newton.cc:232`).
+- **Proposed tests, waiting on Ian (each sbatch needs approval):**
+  - C1: `loadIterLimit` 50 with `retryDepth` 3 on hpg-milan, HighK fs5 N0 and N1; must be byte-identical.
+  - C2: 4 CPUs with threaded BLAS.
+  - C3: the lean c3d 2D mesh (2 stresses and the fs5 cases); the same work as the 3D plan's S0-4 and G1.
+  - C4: an adaptive stress step.
+  - C5 and C6 (they change the numbers): `fillIters` 3 and `updateLimit` 2e-3.
+  - Scope: Vd_max 6 for screening runs.

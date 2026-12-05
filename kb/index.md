@@ -43,6 +43,7 @@ Second brain for the FLOOXS model of radiation effects in an AlGaN/GaN HEMT (HfO
 - [[flooxs-gotchas]] — FLOOXS behaviours that bite
 - [[munmap-crash]] — root cause of the old crash
 - [[retry-bisection]] — catch + store/restore + Vd bisection
+- [[run-cost]] — where 2D run time goes (Dec 5): mesh size, Milan vs Rome nodes, FillStep, failed solves at iterLimit 300, Vd range; what each is needed for; proposed tests
 - [[te-ramp]] — the stall fix at the runaway
 
 ## Workflow and tools

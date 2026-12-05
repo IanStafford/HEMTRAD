@@ -46,6 +46,15 @@ The results are under Current answers below.
 
 ## Open decisions for Ian
 
+- **2D run cost ([[run-cost]], 2026-12-05).** Ian asked to speed up the 2D runs before the 3D work. Since the under-an-hour era (36k-point mesh), the time per Newton iteration rose 2.4-3.6× (88-103k points) and the iterations per task 1.6× (120 Vd points).
+  - **Where the time goes now:** FillStep is 61-69% of a SiN run. Failed attempts that run to `iterLimit` 300 are 70-77% of a HighK run, and 44% of fxFieldStrike1's 311 h. Rome nodes take 1.8× as long as Milan.
+  - **Tests waiting on Ian:**
+    - C1: `loadIterLimit` 50 with `retryDepth` 3; the curves should be identical.
+    - C2: threaded BLAS.
+    - C3: a lean 2D mesh (= c3d of the 3D plan), about 4-8× less time per iteration.
+    - C4: an adaptive stress step.
+    - C5 and C6: `fillIters` 3 and `updateLimit` 2e-3, which change the numbers slightly.
+    - Also a scope decision: Vd_max 6 for screening runs.
 - **The 3D strike sweep plan ([[3d-strike-sweep]], 2026-12-05).** Ian accepted the 2D results on Dec 5 (SiN one drop, HighK flat, no staircase in 2D) and asked for a 3D sweep of strike location, depth and partial width, including several half-width strikes. The plan is written and waiting on his decisions:
   - FANGS on HPG for the 3D runs, through the HEMTRAD-FANGS agent, with a port-up of the accepted model;
   - the new strike entry and state checks in HEMTRAD (C1-C3);
