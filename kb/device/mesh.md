@@ -1,7 +1,7 @@
 ---
 title: Mesh
 tags: [device, numerics, caveat]
-date: 2026-12-04
+date: 2026-12-05
 source: model/rfdevice.tcl; ~/flooxs/src/field/PermStore/Tensor.cc (LineExpand), ~/flooxs/src/field/Utils/dvpram.cc; analysis/radparams.py (MESHCHK, M2P5, FSMESH); progress.md 2026-11-19 to 2026-12-04; sweeps/params_meshChk*.txt, params_fpFix*.txt, params_fx*.txt
 ---
 # Mesh
@@ -50,7 +50,7 @@ The library, m10 and m5fix states of the stressLib and meshChkStress jobs have t
 ## Convergence status (fixed FP contact, 2026-11-25)
 
 - **Plain-strike steps survive 5 nm and 2.5 nm** (28 V stress damage at scale 6e17; table rule, at least 8 mA/mm). Trap 0.40 eV with 7e18 strikes: 1 / 2 / 3 drops for 1 / 2 / 3 strikes on both m5fix and m2p5. Trap 0.30 eV with 8e18: 1 / 2 / 3 at 2.5 nm and 2 / 3 / 3 at 5 nm. Without strikes, one drop (the stress drop) on every mesh. Figures `figures/rad/fpfix/step_series_fixed.png`, `mesh_series_fixed.png` (every setting × mesh), `mesh_deliverable_fixed.png` and `meshchk_steps_fixed.png` (`analysis/plot_fxStepSeries.py`, `analysis/plot_fxMeshSeries.py`). Per-curve drops and the mechanism: [[step-search-28v]], [[step-mechanism]].
-- **Those plain strikes have no deck contrast:** HighK drops with them too ([[step-search-28v]]). The field-scaled strikes that keep HighK flat give SiN two drops only with a single strike at base 8e17 on the library mesh (fxFieldStrike1 52761027). Those cases are what fs5 and fs2p5 check (fxFsMeshLoad 54018786, waiting on the stresses).
+- **Those plain strikes have no deck contrast:** HighK drops with them too ([[step-search-28v]]). The field-scaled strikes that keep HighK flat give SiN two drops only with a single strike at base 8e17 on the library mesh (fxFieldStrike1 52761027). Those cases are what fs5 and fs2p5 check (fxFsMeshLoad 54018786). On fs5 (2026-12-05) the first drop holds and the second does not (moves from 6.8-8.0 V to 10.1-12.0 V and shrinks to about a quarter); fs2p5 is still waiting for its stress ([[step-search-28v]]).
 
 **Old-box checks (history, superseded by the remakes above).**
 - 28 V stress damage alone (scale 1.5e18): the drop at 1.6-2.0 V, 395 → 273-281 mA/mm, agreed within 8 mA/mm on the library, m10 and m5fix meshes.

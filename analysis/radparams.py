@@ -141,7 +141,8 @@ M2P5 = ("0.3 0.01 2.6 0.01 0.64 0.0025 0.72 0.0025 0.73 0.0025 0.96 0.0025 1.44 
 # The field-scaled strikes (fxFieldStrike1, y 0.47-0.65) sit on the 10 nm part of every mesh above, so their mesh
 # check uses two new meshes (2026-12-03, true nodes read from struct vtk): fs5 = m5fix plus 0.40 / 0.48 / 0.49 at 5 nm,
 # a true 5 nm over y 0.40-2.56 (0.48 / 0.49 cancel DrainT's 10 nm at 0.485); fs2p5 = 2.5 nm over y 0.40-0.70
-# (helpers 0.4825 / 0.4875), 5 nm on to 2.56. 576 and 641 y lines, 95,774 and 106,931 points.
+# (helpers 0.4825 / 0.4875), 5 nm on to 2.56. 576 and 641 y lines; 95,774 and 106,931 points in the VTK export
+# (VTK points, not the 179 x lines * y lines grid count of the job logs, e.g. the library's 93,080).
 FSMESH = {"fs5": MESHCHK["m5fix"] + " 0.40 0.005 0.48 0.005 0.49 0.005",
           "fs2p5": "0.3 0.01 2.6 0.01 0.40 0.0025 0.4825 0.0025 0.4875 0.0025 0.64 0.0025 0.70 0.0025 0.72 0.005 "
                    "0.73 0.005 0.96 0.005 1.44 0.005 1.76 0.005 2.24 0.005 2.56 0.005"}

@@ -1,7 +1,7 @@
 ---
 title: Current status
 tags: [status]
-date: 2026-12-04
+date: 2026-12-05
 ---
 # Current status (as of 2026-12-04)
 
@@ -13,13 +13,14 @@ What is running, what is open, and the current answer on each topic, with a link
 
 ## Now
 
-**On HPG (2026-12-04):**
+**On HPG (2026-12-05):**
 - **Mesh check of the field-scaled single-strike two-drop SiN cases** (research option 1 of Nov 25, resumed by Ian on Dec 3; [[step-search-28v]]). Their strikes (y 0.47-0.65 µm) sit on the 10 nm part of every earlier mesh, so the check needs new 28 V stresses on two new meshes ([[mesh]]): **fs5** is a true 5 nm over y 0.40-2.56 (576 y lines, 95,774 VTK points); **fs2p5** is 2.5 nm over y 0.40-0.70 and 5 nm on to 2.56 (641 y lines, 106,931 VTK points). VTK point counts are not comparable with the 179 × y-line grid counts such as the library's 93,080.
-  - **fxFsMeshStress 54018785** (3 tasks). HighK fs5 reached 28 V in 19.2 h. SiN fs5 was at 24.5 V on the last read. SiN fs2p5 stopped at Vd 8.0: every retry failed, and its states are saved to 8 V.
+  - **fs5 result (Dec 5):** the first SiN drop holds on 5 nm, the single-strike second drop does not (the library's 6.8-8.0 V drop is gone; two ~25 mA/mm drops at 10.1-12.0 V instead; the trap 0.40 case keeps only its first drop). 0, 2, 3 strikes and HighK equal the library mesh. So the field-scaled model gives SiN one robust drop and HighK flat. `figures/rad/fpfix/fsmesh_check.png`; details in [[step-search-28v]].
+  - **fxFsMeshStress 54018785** (3 tasks, done). HighK fs5 reached 28 V in 19.2 h, SiN fs5 in 31.7 h. SiN fs2p5 stopped at Vd 8.0: every retry failed, and its states are saved to 8 V.
   - **fxFsMeshResume 54243913** (2 tasks, commit 5a7f2ef, Ian approved): solver-side resumes of the SiN fs2p5 stress from its 7 V state, each saving into its own folder.
-    - Variant a (dampValue 0.02, stressStep 0.5) was at 7.5 V.
-    - Variant b (stressStep 0.25, retryDepth 10) passed 8 V, saved `fx_sin_fs2p5b_Vd008.00` and was bisecting at 8.0-8.25 V.
-  - **fxFsMeshLoad 54018786** (14 tasks, waits for 54018785): the fxFieldStrike1 lines on fs5 and fs2p5. Tasks 6-11 (the fs2p5 runs) are held. When a resume variant reaches 28 V, its Vd028 state is copied to `stress/fsmesh/sin_fs2p5/fx_sin_fs2p5_Vd028.00.str.gz` and the tasks are released (`scontrol release 54018786_[6-11]`).
+    - Variant a (dampValue 0.02, stressStep 0.5): states to 10 V, bisecting at 10.25-10.5 V (Dec 5 01:00).
+    - Variant b (stressStep 0.25, retryDepth 10): states to 13 V, bisecting at 13.5-13.75 V.
+  - **fxFsMeshLoad 54018786** (14 tasks): the fxFieldStrike1 lines on fs5 and fs2p5. Tasks 0-5 (SiN fs5) done; 12-13 (HighK fs5) running, flat, bisecting at the voltages where the library runs stopped. Tasks 6-11 (the fs2p5 runs) are held. When a resume variant reaches 28 V, its Vd028 state is copied to `stress/fsmesh/sin_fs2p5/fx_sin_fs2p5_Vd028.00.str.gz` and the tasks are released (`scontrol release 54018786_[6-11]`).
   - States are saved in the HPG home (`/home/ianstafford/blue/ee1/ianstafford/stress/fsmesh/`, `analysis/radparams.HOMELIB`), because the ee1 `/blue` is at quota ([[stress-library]]).
   - The load tasks copy `model/` from the HPG main checkout when they start. The clean-up branch is checked out separately (`HEMTRAD-wt/cleanup`), so they get the unchanged model.
 - **Code clean-up verification** (branch `cleanup-dec03`): baseline on main 54247315 / 54247316 / 54247317 (radIV, seeIV, pulsedIV) against the branch 54247318 / 54247319 / 54247320, with a 2 h limit. A pass means every output and normalised log is byte-identical (`analysis/cleanupCompare.py`, test set 643fcd4). Verification is running; the merge into main is pending.
@@ -54,7 +55,6 @@ The results are under Current answers below.
 
 ## Waiting on
 
-- **SiN fs5 stress to reach 28 V.** That lets fxFsMeshLoad start (all but the held tasks).
 - **A fs2p5 resume variant to reach 28 V.** That releases tasks 6-11.
 - **The clean-up verification, then the merge into main.** After it, the notes that describe the code are updated: [[cleanup-plan]], [[drivers]], [[retry-bisection]], [[local-runs]] and [[levers]].
 - **Ian: reset of the laptop clone** after the Nov 19 history purge (`git fetch origin && git reset --hard origin/main`). It is not logged as done.

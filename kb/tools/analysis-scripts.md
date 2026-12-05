@@ -1,7 +1,7 @@
 ---
 title: Analysis scripts
 tags: [tools, analysis]
-date: 2026-12-04
+date: 2026-12-05
 source: module docstrings and code of every tracked analysis/*.py (git ls-files analysis, 65 scripts), dashboard/webfig.py and dashboard/build_cleanup_page.py; generator rerun in a clean git archive copy (2026-11-20) and `--check` in the working tree (2026-12-04); commits 55bbe89, d6fcfbf and 643fcd4 (git show --stat); survey findings AN-KB-1, KBC-12, LAY-3, AN-KB-2, AN-4, AN-12, AN-14 ([[cleanup-plan]])
 ---
 # Analysis and plotting scripts
@@ -28,7 +28,7 @@ source: module docstrings and code of every tracked analysis/*.py (git ls-files 
 - The two columns are equal while the lumped leakage `Rgd` is 0. That is radIV's default (`Rgd 0.0`), and no params file sets it.
 
 **Two drop rules.** They gave different counts on 3 of the 66 mesh-series curves checked on 2026-11-20 (survey AN-1).
-- *Table rule, 8 mA/mm* (`common.drop_values(v, i, DROP_MIN_TABLE, "hyst")`). An episode starts when Id falls more than 1 mA/mm in one step and continues while each step falls more than 0.5 mA/mm. It counts if the total fall is at least 8 mA/mm. Used by `plot_meshSeries`, `plot_pocketVolts`, `plot_vdcutsDrops`, `vdcutsDropTable`, the fixed-contact scripts (`plot_fxContrast`, `plot_fxFieldStrike1`, `plot_fxStepSeries` and the five `plot_fx*` of commit 55bbe89), `pocketSwitches` and `plot_pocketThreshold`. The drop counts in the [[step-search-28v]] and [[step-mechanism]] tables use this rule.
+- *Table rule, 8 mA/mm* (`common.drop_values(v, i, DROP_MIN_TABLE, "hyst")`). An episode starts when Id falls more than 1 mA/mm in one step and continues while each step falls more than 0.5 mA/mm. It counts if the total fall is at least 8 mA/mm. Used by `plot_meshSeries`, `plot_pocketVolts`, `plot_vdcutsDrops`, `vdcutsDropTable`, the fixed-contact scripts (`plot_fxContrast`, `plot_fxFieldStrike1`, `plot_fxFsMesh`, `plot_fxStepSeries` and the five `plot_fx*` of commit 55bbe89), `pocketSwitches` and `plot_pocketThreshold`. The drop counts in the [[step-search-28v]] and [[step-mechanism]] tables use this rule.
 - *Figure rule, 10 mA/mm* (`common.drop_values(v, i, DROP_MIN_FIG, "any")`, which `plot_radStep.drops` wraps). It takes any run of strictly falling Id and keeps it if the total fall is at least `min_drop`. The default is 10 mA/mm in `plot_radStep`. `plot_radStepSeries` (and through it the arrows of `plot_meshDeliverable`), `testRegister` and the archived `plot_radStepHighlights` call it with 10.
 
 **Three meanings of `onset_Vd`.** Five committed metrics CSVs have an `onset_Vd` column. Don't compare onsets across these scripts.
@@ -141,6 +141,7 @@ Model output only. Results dirs as named in each docstring; job IDs in [[fp-cont
 | `plot_fxStepSeries.py`, `plot_fxContrast.py`: corrected-geometry stepped series on three meshes; SiN vs HighK drops against strike density | `[out.png]` | the fx* remakes | `figures/rad/fpfix/step_series_fixed.png`, `contrast_density.png` | [[step-search-28v]] |
 | `plot_fxFieldScaled.py`: field-scaled strikes, rounds H and I remade; and the partial-width what-if (not a simulation) of `plot_radStepFS` | `[out prefix] [f]` (default `figures/rad/fpfix/fieldscaled`, 0.25) | fxRadStepH 52610355, fxRadStepI 52610356, fxRadStepC 52610350 | `<prefix>_fixed.png`, `<prefix>_segments_fixed.png` | [[step-search-28v]] |
 | `plot_fxFieldStrike1.py`: field-scaled strikes on a weak stress band, SiN against HighK, one panel per band scale and strike density | `[out.png]` (default `figures/rad/fpfix/fieldstrike1.png`) | fxFieldStrike1 52761027, fpFixScale28 | `figures/rad/fpfix/fieldstrike1.png` | [[step-search-28v]] |
+| `plot_fxFsMesh.py`: mesh check of the field-scaled strikes, library (10 nm) against fs5 and fs2p5 per case, drops marked; prints the drop table | `[out.png]` (default `figures/rad/fpfix/fsmesh_check.png`) | fxFsMeshLoad 54018786, fxFieldStrike1 52761027, fpFixScale28 | `figures/rad/fpfix/fsmesh_check.png` | [[step-search-28v]] |
 
 ## 3D, TRIM and SEE
 
