@@ -27,7 +27,7 @@ The code is described in [[drivers]], [[retry-bisection]] and [[levers]]. The HP
   - States are saved in the HPG home (`/home/ianstafford/blue/ee1/ianstafford/stress/fsmesh/`, `analysis/radparams.HOMELIB`), because the ee1 `/blue` is at quota ([[stress-library]]).
 - **The HPG main checkout stays at the pre-merge code until tasks 54018786_6-11 have all started.** A queued or held array task runs the batch script saved at submission, but `sweeps/radIV.slurm` copies the `model/` files and builds `radIV_task.tcl` from `$REPO/drivers/radIV.tcl` when the task starts. Tasks 6-11 were submitted on Dec 3 with the old `radIV.slurm`, which does not copy `biasRetry.tcl`; the merged `radIV.tcl` sources it, so after a pull they would crash at once. General rule: before a `git pull` on HPG, check for queued or held radIV.slurm tasks whose saved batch script predates a change in the files the driver needs.
 
-**Next:** when a resume variant reaches 28 V, copy its Vd028 state and release tasks 6-11; once all six have started, pull the HPG main checkout; then read fs2p5 against fs5 and the library. What the research does after the mesh check is Ian's call (Open decisions).
+**Next:** when a resume variant reaches 28 V, copy its Vd028 state and release tasks 6-11; once all six have started, pull the HPG main checkout; then read fs2p5 against fs5 and the library. After that the research moves to 3D: Ian accepted the 2D results on Dec 5 and asked for a 3D strike sweep, planned in [[3d-strike-sweep]] and waiting on his decisions (Open decisions).
 
 **Storage (Dec 4,** [[hpg-workflow]]**):** the ee1 group's `/blue` is at its 1 TB quota (1024 G; Ian's share 13.4 GB), so nothing new can be written there. New run folders and states go to the HPG home, which had 17 of 40 GB used. Deletion candidates were put to Ian (below); nothing has been deleted.
 
@@ -46,12 +46,15 @@ The results are under Current answers below.
 
 ## Open decisions for Ian
 
-- **Research direction after the mesh check.** The Nov 25 options were:
-  1. mesh-check the single-strike two-drop SiN cases (fs5 read Dec 5: the second drop does not hold; fs2p5 running);
-  2. accept the contrast-without-staircase result and look to partial-width 3D ([[3d-plan]]);
-  3. something else.
-
-  So far neither strike law gives both a SiN staircase and a flat HighK ([[step-search-28v]], [[model-caveats]]).
+- **The 3D strike sweep plan ([[3d-strike-sweep]], 2026-12-05).** Ian accepted the 2D results on Dec 5 (SiN one drop, HighK flat, no staircase in 2D) and asked for a 3D sweep of strike location, depth and partial width, including several half-width strikes. The plan is written and waiting on his decisions:
+  - FANGS on HPG for the 3D runs, through the HEMTRAD-FANGS agent, with a port-up of the accepted model;
+  - the new strike entry and state checks in HEMTRAD (C1-C3);
+  - the 2D 28 V stress copied onto every z plane;
+  - 5 nm in y at the strikes;
+  - Vd 0-4 V;
+  - stage 1 as listed;
+  - the sbatch batches;
+  - HPG home space.
 - **The unbiased device's irradiation bias.** Ian recalls the gate at −10 V with no drain bias. The local data files hold no record of it, so it is unconfirmed. fxStrikeField28 used Vg −10 / Vd 0 for its control. In the model that bias leaves essentially no stress damage: the head-edge field is 7.8e3 V/cm on SiN, against 8.8e5 V/cm biased ([[see-plan]]).
 - **SiN stress at the R35 bias.** The strike transients seeGen1 and seeGen2 use the slide-legend gate bias for R35; the rad model still stresses both decks at Vg −10. Rerun the SiN stress at the R35 bias? Open since Oct 29 ([[see-plan]]).
 - **The unpushed branch `explore/dam-threshold`** (radEth1, job 52000451, Nov 19). It holds a threshold damage law (`damEth`, `damN0`) in 3 commits that exist only in the workstation clone `~/HEMTRAD-threshold`. The run used the old box and was never analysed. It is recorded in `sweeps/README.md` ("The radEth1 run"). The Nov 20 audit in [[cleanup-plan]] lists it as untraced; the trace is that `sweeps/README.md` entry. What to do with the branch is Ian's call.

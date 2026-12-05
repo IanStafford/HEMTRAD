@@ -2459,3 +2459,33 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - **KB after the merge** (workflow wf_37a76206-659: three editors, a fact checker and a form checker, one fixer; four stale spots outside the editors' files fixed by hand): passMat / rfdevice_SiN.tcl wrapper and biasRetry.tcl in levers, device-structure, drivers, retry-bisection, glossary, repo-locations, README; cleanup-plan status (all of stages 1-4 done and merged); sweep-pattern rule **"Queued tasks keep their template"** (check queued/held tasks before a pull on HPG); UMFPACK lines inside a failed 2D retry are not an OOM; current-status, step-search-28v, mesh, stress-library, model-caveats, step-mechanism for the fs5 read and the fs2p5 resume. Every KB wikilink resolves.
 - **Dashboard:** Dec 5 page and overview (Version 24, 0bf6e17). Clean-up plan page rebuilt (`dashboard/build_cleanup_page.py`) and republished (QTDF84jNysUWQcsTfsswKp, Version 4). The test register (QEhm71DSp92bNCYGRHNXTm) is still the pre-fix version; rebuilding it from the fixed-contact rounds stays open ([[fpfix-rerun-list]]).
 - Waiting on: an fs2p5 resume variant at 28 V (background waiter), then copy the state, release 54018786_[6-11], and pull the HPG main checkout once all six have started.
+
+## 2026-12-05 12:30 — 2D results accepted; 3D strike sweep planned (waiting on Ian)
+- **Ian:** "For the 2d simulations, we accept the results. I want to do a sweep of 3d strikes to find locations, depth, etc. maybe multiple 1/2 width strikes to see the effect. Come up with a plan for that".
+- **Plan:** `kb/model/3d-strike-sweep.md`.
+  - **How it was made:** workflow wf_26bee5ca-f48 ran four read-only surveys (the 3D code, the accepted 2D strike model, the HPG compute route, the costs of past 3D runs), two drafts, a merge and a red-team review. Then wf_12b8a894-68e checked it on facts, feasibility, and science and rules. Every finding was fixed, and the plane counts were redone with FLOOXS's own line rule.
+  - **Route:**
+    - FANGS (brick fix, STRUMPACK) on HPG for the 3D runs, through the HEMTRAD-FANGS agent, after a port-up to the accepted model;
+    - stock FLOOXS for every 2D reference;
+    - a local brick-fixed FLOOXS check.
+  - **Stress:** no 3D stress ramp. One 2D 28 V stress per deck on the 3D mesh's (x, y) lines, copied onto every z plane; this is exact, because the stress precedes the strikes.
+  - **Mesh c3d:** 23.2k points per plane (5 nm over y 0.42-0.71); 0.21 / 0.35 / 0.49M points at W 0.25 / 1 / 4.
+  - **New code:** C1, a strike entry with a z window (erf edges, open at the walls) and a depth sigma; C2, stricter state checks; C3, `analysis/rad3d.py`.
+  - **Gates:** S0-1 to S0-4, M maps, G1 to G4.
+  - **Stage 1, 5 tasks:** half-width N1 at W 0.25 and 1; half of the 0.40 eV collapse; two half-width strikes in opposite halves against the same half.
+  - **Stage 2:** a 16-task menu (W scan, f scan, y location, depth, a larger-W staircase, thirds, z convergence, HighK).
+  - **Stage 3:** optional plain strikes.
+  - **Cost and time:** about 850 CPU-h to the stage 1 answer, about 3,000 in all; 1-2 weeks to the stage 1 answer.
+- **Also fixed:** `kb/model/3d-plan.md:14` gave a width derived from the measured R33 drops as a number. It now says it in words (CLAUDE.md §4). The number is still in the public history.
+- **Decisions for Ian** (the note's last section):
+  1. FANGS as the 3D simulator;
+  2. the FANGS port-up, and which session does it;
+  3. C1-C3;
+  4. the stress copy;
+  5. 5 nm y;
+  6. Vd 0-4 V;
+  7. stage 1 as listed;
+  8. stage 3 only if needed;
+  9. sbatch batches A-E;
+  10. HPG home space (the Dec 4 deletions).
+- **Waiting on:** Ian's decisions; an fs2p5 resume variant at 28 V (at 12:18, variant a at 14 V, b at 20 V).

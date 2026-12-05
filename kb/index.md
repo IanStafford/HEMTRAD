@@ -29,6 +29,7 @@ Second brain for the FLOOXS model of radiation effects in an AlGaN/GaN HEMT (HfO
 - [[levers]] — every model/driver knob and its default
 - [[model-caveats]] — what the model leaves out or gets wrong, including what was and was not rerun on the fixed FP contact
 - [[3d-plan]] — 3D slice of the gate width: FLOOXS support, phases, the brick-gradient fix, results (Nov 12-18; parked, old FP box)
+- [[3d-strike-sweep]] — plan for the 3D strike sweep (Dec 5): partial-width, location, depth and multiple half-width strikes on FANGS, validation gates, cost, Ian's decisions
 
 ## FLOOXS (the simulator, `~/flooxs`)
 - [[flooxs-overview]] — what FLOOXS is, source layout

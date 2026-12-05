@@ -5,13 +5,15 @@ date: 2026-11-12
 ---
 # Plan for a 3D device
 
+**The current 3D plan is [[3d-strike-sweep]] (2026-12-05):** the strike sweep Ian asked for once the 2D results were accepted. This note keeps FLOOXS's 3D support, the brick-gradient fix and the Nov 12-18 runs.
+
 ## Why 3D
 
 The 2D model assumes every damage site spans the full 200 µm gate width. A real ion track is about 0.16 µm wide, and at 1e7 cm⁻² about 93 land on the device ([[critical-strike]]). The partial-width estimate ([[damage-region-map]]) says isolated tracks are far too narrow to matter, but it leaves out two things only 3D can show:
 - how current spreads around a damaged column;
 - whether a local strike can switch a large part of the width at once.
 
-That second point is the leading candidate for R33's large single-point drops, which would need 26–92 µm of width to switch together.
+That second point is the leading candidate for R33's large single-point drops, which would need far more of the width to switch together than one track covers.
 
 ## What FLOOXS supports (source survey, 2026-11-12)
 

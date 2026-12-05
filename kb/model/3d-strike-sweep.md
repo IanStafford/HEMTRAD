@@ -1,0 +1,236 @@
+---
+title: 3D strike sweep (plan)
+tags: [model, plan, 3d, strikes]
+date: 2026-12-05
+source: Ian 2026-12-05 ("we accept the [2D] results ... a sweep of 3d strikes to find locations, depth, etc. maybe multiple 1/2 width strikes"); drafted by workflow wf_26bee5ca-f48 (4 read-only surveys, 2 drafts, a merge, a red-team review), checked by wf_12b8a894-68e (facts, feasibility, science and rules) and corrected
+---
+# 3D strike sweep (plan, 2026-12-05, waiting on Ian)
+
+**Status:** plan only. Nothing has been built or submitted. Ian's decisions are at the end.
+
+## Why, and what 3D can show
+
+The 2D results are accepted (Ian, 2026-12-05). With field-scaled strikes on the 28 V stress, SiN drops once and HighK stays flat. The first SiN drop holds on the library, 5 nm and 2.5 nm meshes. The single-strike second drop does not, so 2D gives no staircase ([[step-search-28v]]).
+
+A 2D strike spans the whole gate width. The 3D question is what happens when a strike covers only part of it:
+- its position y along the channel;
+- its depth x;
+- the fraction f of the width it covers;
+- several half-width strikes together.
+
+**Geometry.** The run is a slice of width W with reflecting side walls. A strike over z 0..fW is therefore a row of stripes of width 2fW with period 2W.
+
+**Measure.** A partial drop is hard to see in the total current, because the undamaged part of the width keeps rising through the drop. On the accepted 5 nm curves, the parallel-column estimate gives only a 23 mA/mm drop at f 0.5, and at f 0.25 the drop falls below the 8 mA/mm rule. The 3D runs are therefore judged by three things:
+- **The effective switched fraction** f_eff(Vd) = (Id_N0 − Id_3D) / (Id_N0 − Id_full). Id_N0 is the band with no strike and Id_full the full-width strike, both on the same mesh and stress. It is used only where the denominator is at least 20 mA/mm.
+- **The onset Vd.**
+- **The current per z stripe:** Jn,y integrated over depth at a y cut in the drift, for each z. It shows directly whether the struck stripe drops and whether its neighbour takes over. It is the main reading for the multi-strike cases.
+
+**What each picture predicts.** The 2D mechanism: a damaged pocket switches once about 0.5 V sits across it ([[step-mechanism]]).
+
+| | Picture | Signature in 3D |
+|---|---|---|
+| H0 | the 3D model equals 2D | a z-uniform strike reproduces the 2D curve |
+| H1 | parallel columns | f_eff ≈ f at every W; onset as in 2D |
+| H2 | current spreading: the undamaged neighbour holds the pocket below 0.5 V | f_eff < f, rising with W; later onset |
+| H3 | the collapse spreads sideways | f_eff > f; trap fill and 2DEG depletion spread far past the strike edge (≫ 30 nm) |
+| H4 | staircase from partial strikes | two half-width strikes in opposite halves, with separate 2D onsets, each drop their own stripe at their own Vd; this needs W large next to the coupling length λ_z |
+| H5 | position and depth | the 2D y and depth maps carry over, weighted by f_eff |
+
+**Prior (old FP box, plain rods, FANGS, Nov 19).** A 3e18 rod (σ 40 nm) at y 0.8 µm in a 0.5 µm slice, with no stress damage. At 4 V the current was 758 mA/mm with the rod over the full width, 876 over half and 885 over a quarter. A half-width rod acted almost like no rod, which points to H2 at small W. This is not the accepted model; it is the reason the W scan matters.
+
+## Route
+
+**3D runs: FANGS on HPG.**
+- FANGS is Ian's private Python port of FLOOXS. Its tree `fangs-3af77fc` has the brick-gradient fix and STRUMPACK, and it is already built on HPG.
+- Measured (track only): 136k / 187k / 356k points ran to 6 V in 1.0 / 1.5 / 6.8 h at 11 / 15 / 35 GB, with no bisections.
+- The HEMTRAD-FANGS agent does the work in its own project (`~/HEMTRAD-FANGS`). This repo never holds FANGS code. Curves come back as CSVs to `data/rad3d_fangs/`, as on Nov 18.
+- HPG's stock FLOOXS gets 3D gradients wrong ([[flooxs-builds]]). A brick-fixed FLOOXS on HPG would have only BiCGSTAB above about 50k points: 4-25× slower, and at 356k points (W 1, track only) it gave up at 1.75 V. It is the fallback.
+
+**2D (stresses, references, maps): stock FLOOXS through `sweeps/radIV.slurm`,** as now.
+
+**Independent 3D check: brick-fixed FLOOXS on the workstation** (`~/flooxs-brickfix`), on one small coarse case (G4 below).
+
+**Stress: no 3D stress ramp.**
+- No 3D stress has reached 28 V. The furthest was a 3 V ramp on a 3-plane slice (Nov 17), and a full ramp would take about two weeks.
+- None is needed. The stress comes before any strike, so with reflecting walls it is uniform along z.
+- A loaded state carries only the four fields that place damage: Estress, EstressT, EstressNE and ElecStress. DevPsi, Qfn and Qfp are zeroed (`drivers/radIV.tcl:345`), and the traps start at rest.
+- So each deck gets one FLOOXS 2D 28 V stress on the 3D mesh's (x, y) lines, and its four fields are copied onto every z plane. FANGS `stress_load` matches nodes by (x, y) and refuses any node it cannot match.
+
+**Mesh "c3d"** (the same x and y lines in the 2D stress, the 2D references and every 3D plane):
+- **x:** buffer 1.5 µm (`bot2d`/`bot3d` 1.5), 97 x lines.
+- **y:** `yCoarse` 2; 5 nm over y 0.42-0.71 µm, with 5 nm lines at 0.48 and 0.49 to cancel the 10 nm the DrainT line sets at 0.485 (as fs5 does); 10 nm on to 0.90. That is 239 y lines, 23.2k points per plane.
+  - The 3D strike positions are kept within y 0.485-0.65, so every strike ± 2σ sits on 5 nm.
+  - 5 nm, not 10: after the first drop, the library mesh (10 nm at the strike) and fs5 differ by 12-17% at 1.5-4 V, and the 0.40 eV case by 2-3× at 12 V.
+- **z:** a z line of 15 nm at each strike edge, graded by FLOOXS (ratio ≤ 1.5) to the walls. The walls need no refinement (see C1). Plane counts from FLOOXS's line rule: 9 / 13 / 15 / 19 / 21 at W 0.25 / 0.5 / 1 / 2 / 4. That gives 0.21 / 0.30 / 0.35 / 0.44 / 0.49M points.
+  - Far from the edge the z spacing grows to 0.3-1 µm at W 2-4. That is enough for the stripe currents and f_eff. A sideways front (H3) would be checked with the halved-z case S2-7.
+  - S0-2 confirms these counts by building the meshes.
+
+**Bias:** Vg +1 V, Vd 0-4 V in 0.1 V steps (the step of the accepted runs, which went to 12 V). Every first drop is at 0.4-1.7 V. A case with a step near 4 V is extended to 6 V.
+
+## Code changes (all new options off by default)
+
+**HEMTRAD** (branch `r3d`, merged after the regression):
+- **C1, strike entry** (`StrikeSum`, `drivers/radIV.tcl:559`).
+  - `damGauss` / `damGaussF` entries take either the old `{y x σ N}` or `{y x σ N zlo zhi σz σx}`.
+  - **z profile:** ½[erf((z−zlo)/(√2 σz)) − erf((z−zhi)/(√2 σz))].
+  - **Walls:** a limit on or beyond a side wall (zlo ≤ 0 or zhi ≥ W, or written `*`) is not an edge, because the wall mirrors the strike. Its erf term is set to ∓1, so the strike is at full strength up to the wall, and z 0..W is exactly 1. Away from the walls the profile integrates to zhi − zlo, and two strikes that touch sum to 1.
+  - **Spot:** zlo = zhi = z0 is a single ion-track-like column, exp(−(z−z0)²/(2σz²)).
+  - **Depth:** σx is a separate depth width.
+  - **2D:** only the 4-element form (or `*` limits) is allowed, and it builds the same sel string as today.
+  - Also drop `damRod` from `NeedsStressField` (`:457`). damRod is never field-scaled, and only `stressSkip` reads that check, so no result changes.
+- **C2, state checks** (`StateStamp` / `CheckStateInfo`, `:304-331`).
+  - Today only the stress Vd and Vg, the deck and the FP box are compared. `meshY` is recorded but not compared.
+  - Also compare `meshY`, `occSafe`, `deviceDim`, `bot2d`/`bot3d`, `yCoarse`, `passMat`, `W3d`, `meshZ` and `zSpac0`/`zSpac1`, skipping any key a file lacks.
+  - `rfdevice3d.tcl` also checks `passMat`, as `rfdevice.tcl` does.
+- **C3, `analysis/rad3d.py`:** f_eff, onset, the parallel-column curve, stripe currents, z profiles and figures; plus the c3d mesh strings in `analysis/radparams.py`.
+
+**HEMTRAD-FANGS** (private, done by its agent; the port spec is sent from here):
+- **Geometry:** the fixed FP box (FANGS `model/device.py` still has the old one).
+- **Strikes:** field-scaled `damGaussF` strikes in the C1 format.
+- **The accepted model's levers:**
+  - the calibration (`radparams.CAL`);
+  - band damPeak 2e17 (3e17 in the 0.40 eV cases), E⁴ at damEref 5e5 V/cm, for y ≥ 0.30 µm and x 0-0.05 µm, damMax 1e20;
+  - strikes 8e17 × (E/5e5)^gaussFieldMF with gaussFieldMF 4;
+  - trap level 0.30 / 0.40 eV;
+  - hot-electron capture, fill-only (hotEb 1.0, hotTau 1e-14);
+  - occSafe 1;
+  - dam2 5e17 at x 0-0.014 µm, y −0.125 to 0.125 µm;
+  - surfCharge −4e11.
+- **Stress:** a converter from the plain-text FLOOXS `.str` to its `stress_load` `.npz`.
+- **Mesh:** the c3d lines.
+- **Outputs:** current per z stripe; z profiles (2DEG n, trap fill at x 0.008 µm, Te, Ey); VTK at chosen Vd.
+- **Where runs write:** an HPG-home project copy, because `/blue` is full. The 3D job script sets `ulimit -c 0`: a core from a 32-160 GB task would fill the home quota.
+- **Regression:** FANGS's own 2D comparison against FLOOXS on the accepted cases.
+
+## Validation ladder
+
+A failed gate stops the ladder. Fixes are solver-side only (CLAUDE.md §5).
+
+| Step | Where | What | Pass |
+|---|---|---|---|
+| S0-1 regression | HPG, 2D | the radIV set of `params_cleanupVerify.txt`, plus a stress save → load pair and a load on a mismatched `meshY` | `cleanupCompare.py` byte-identical against 54247315 / 54300382, except the new keys in the state `.txt` files; the mismatched load must fail |
+| S0-2 build | local | build c3d in 2D, and the 3D meshes (brick fix, no solve) | point counts as above, ± 10% |
+| S0-3 transfer | local | a short FLOOXS 2D stress on c3d, converted, then loaded by FANGS into a 3D slice | damage at rest equals FLOOXS 2D to 1e-6 on every plane |
+| S0-4 stress | HPG, 2D | c3d 28 V stress, SiN and HighK (2 tasks) | reaches 28 V; a stall is resumed as fxFsMeshResume did |
+| M maps | HPG, 2D, existing fs5 states | full-width single strikes. M1, y: 0.45 / 0.485 / 0.50 / 0.55 / 0.60 / 0.65 / 0.70 / 0.725 µm. M2, depth: x0 0 / 0.008 / 0.016 / 0.03 / 0.05 µm with σx 0.01 µm at y 0.55. M3, density: y 0.485, 0.60 and 0.65 at 1.6e18 and 3.2e18 | the (y, N) pairs that drop at full width, which sets the 3D positions. A pair A, B (default A = y 0.55 at 8e17) that each drop alone, with drop intervals that do not overlap, and with a drop of at least 8 mA/mm in each one's f 0.5 parallel-column curve ½(Id_N0 + Id_X). A+B at full width is recorded (2D strikes at y 0.47-0.65 have so far acted as one pocket) |
+| G1 | HPG, 2D | FLOOXS on c3d: pre-irradiation; N0 and N1; N0 and N1 at 0.40 eV (band 3e17); A, B, A+B; HighK N0 and N1 | N1 onset within 0.1 V of fs5 and drop within 15%; the 0.40 eV N1 collapses at 0.4-0.7 V as on fs5; HighK flat; N0 within 2% |
+| G2a | HPG, FANGS 2D, UMFPACK | the G1 cases | within 0.1% away from the drops, same onset step, within 5% or 3 mA/mm after them |
+| G2b | HPG, FANGS 2D | STRUMPACK against UMFPACK on the same cases (STRUMPACK's first run through a collapse) | as G2a |
+| G3 | HPG, FANGS 3D | z-uniform (`* *`) pre-irradiation, N0 and N1 at W 0.25; pre-irradiation at W 1 | within 1% of G2 to 3 V and 1.5% above (the old rod check gave 0.989-0.995 at 3.25-4 V), floor 3 mA/mm; same onset step; drop within 10%. W 1 within 0.2% of W 0.25 |
+| G4 | local | brick-fixed FLOOXS 3D (BiCGSTAB) against FANGS 3D on a coarse slice (bot3d 1.0, yCoarse 3, W 0.5, about 13 planes). Half-width plain strike (no stress needed), to Vd 1 V | TrapN equal at every node; Id within 0.5% |
+
+## Sweep
+
+**Defaults:**
+- SiN, `damGaussF` 8e17 × (E/5e5)⁴, band 2e17, trap 0.30 eV;
+- y 0.55 µm, x0 0, σ = σz = 30 nm.
+
+f is the struck fraction of the width, starting at the z = 0 wall. The 0.40 eV cases use band 3e17, as in 2D.
+
+**Stage 1** (decisive, 5 tasks). Submitted together as batch C once the gates pass and Ian approves it.
+
+| ID | Case | W (µm) | Tests | Reference |
+|---|---|---|---|---|
+| S1-1 | N1, z 0..W/2 | 0.25 | H1-H3 at small W | N0, N1 |
+| S1-2 | N1, z 0..W/2 | 1 | W trend | N0, N1 |
+| S1-3 | N1 at 0.40 eV (band 3e17), z 0..W/2 | 1 | does half a full collapse collapse? | N0, N1 at 0.40 eV |
+| S1-4 | A over z 0..W/2, B over W/2..W | 1 | staircase (H4), read from the stripe currents | A, B alone |
+| S1-5 | A and B both over z 0..W/2 | 1 | H4 control: one stripe, two strikes | A+B |
+
+After stage 1: a progress entry and a notification with f_eff, the onsets and the stripe currents. Ian then picks from stage 2.
+
+**Stage 2** (menu, 16 tasks; Ian picks):
+
+| ID | Case | W (µm) | Answers |
+|---|---|---|---|
+| S2-1 | S1-2 at W 0.5, 2 and 4 | 0.5-4 | the coupling length λ_z |
+| S2-2 | f 0.25, 0.75, and a spot at the wall | 1 | f_eff against f |
+| S2-3 | half-width strikes at the M positions that drop at full width (head drain edge 0.485, 0.60, 0.65), each at its M3 density | 1 | **location** |
+| S2-4 | depth x0 0, 0.016 and 0.03 µm with σx 0.01 µm | 1 | **depth** |
+| S2-5 | S1-4 at W 2 (or ≥ 2 λ_z) | 2 | staircase at larger W |
+| S2-6 | three strikes, one third of the width each, read from the stripe currents | 1.5 | three steps? |
+| S2-7 | the conclusion case with the z spacing halved | as the case | z convergence; runs before any conclusion. y convergence rests on the 2D mesh check |
+| S2-8 | HighK N1, z 0..W/2 | 1 | does HighK stay flat? |
+
+**Stage 3** (optional, only if stages 1-2 point to it): plain strikes, the other strike law.
+- Settings from the plain-strike pack: band 6e17, trap 0.40 eV, 7e18 at y 0.8 µm, σ 40 nm.
+- Both decks: full width at W 0.25, half width at W 1.
+- They need a c3d variant with 5 nm over y 0.72-0.88 and its own two stresses.
+
+## Cost
+
+**Model.** STRUMPACK at 8 threads, fitted to the measured runs: 10.9 s per Newton step at 218k points, scaling as N^2.3. Memory is about 5.5 GB plus 16 B per factor nonzero, with the nonzeros growing as N^1.8.
+
+| W (µm) | Points | s per Newton | RSS | h per 0-4 V curve | Ask |
+|---|---|---|---|---|---|
+| 0.25 | 0.21M | 10 | 17 GB | 1.4-2.4 | 8 CPU, 32 GB, 12 h |
+| 0.5 | 0.30M | 23 | 26 GB | 3.2-5.4 | 8 CPU, 48 GB, 24 h |
+| 1 | 0.35M | 32 | 33 GB | 4.4-7.5 | 8 CPU, 64 GB, 24 h |
+| 2 | 0.44M | 55 | 47 GB | 7.6-13 | 8 CPU, 96 GB, 2 d |
+| 4 | 0.49M | 69 | 55 GB | 9.6-16 | 8 CPU, 96 GB, 2 d |
+| 1, z halved (S2-7) | about 0.67M | 144 | 94 GB | 20-34 | 8 CPU, 160 GB, 4 d |
+
+**Newton steps:** 500-850 per 0-4 V curve, from the fs5 SiN 2D collapse runs (506-852 to 4 V; 807-1186 to 6 V). Add 50% for 3D bisections.
+
+| Set | Tasks | CPU-h |
+|---|---|---|
+| FLOOXS 2D: S0-1, S0-4, M, G1 | about 45 | about 170 |
+| FANGS 2D: G2a, G2b | about 26 | about 150 |
+| G3 | 4 | about 120 |
+| **Stage 1** | 5 | 250-400 |
+| Stage 2 (all 16) | 16 | 1,200-2,000 |
+| Stage 3 | 4 + 2 stresses | about 200 |
+
+**Totals:**
+- about 850 CPU-h to the stage 1 answer, and about 3,000 CPU-h in all;
+- every task fits the 4-day limit, and stage 1 runs at once on ee1-b (5 × 8 CPUs, ≤ 64 GB each);
+- these are estimates: G3 gives the first measured 3D time per Newton step on c3d, and the table is updated then.
+
+**Storage:** under 3 GB in the HPG home (23 GB free). That covers CSVs, the 2D states (about 15 MB each) and a few VTK snapshots (about 0.1 GB each), deleted after the rsync. No 3D states are kept.
+
+**Time to the stage 1 answer:** about 1-2 weeks. Most of it is the code changes, the FANGS port and the gates; stage 1 itself takes under a day.
+
+## Risks and fallbacks
+
+- **STRUMPACK diverges in a collapse.** It diverged on 2D stress ramps, which this plan avoids. Try a smaller step, damping and the retries first, then BiCGSTAB at W ≤ 0.5, or a brick-fixed FLOOXS on HPG.
+- **G2 fails (FANGS ≠ FLOOXS).** Compare TrapN and the field cuts, and fix the port. Stop before any 3D science.
+- **The c3d stress stalls** (fs2p5 stalled at 8 V). Resume with a smaller stress step and deeper retries.
+- **Cost over 2× the estimate.** Drop W 4.
+- **λ_z not reached at W 4.** The full-device answer (about 93 tracks over 200 µm) is then an extrapolation. W 8 would be one more task of 1-2 days.
+- **No checkpoints inside a 3D Id-Vd.** A task that hits its time limit is lost, so the asks above carry a margin.
+
+## Where things go
+
+- **This note** becomes the results note as the stages finish.
+- **Figures** in `figures/rad3d/`: f_eff against W and f, stripe currents, z profiles, the two-strike curves, the y and depth map, renders.
+- **Run records:**
+  - `sweeps/params_r3d2d_*.txt` for the 2D runs;
+  - FANGS tables stay private and are cited by commit and job ID;
+  - `progress.md` entries by case ID.
+- **Measured comparisons** stay in untracked notes.
+
+## Decisions for Ian
+
+1. **Simulator for 3D.** Recommended: FANGS on HPG, run by the HEMTRAD-FANGS agent, with FLOOXS for every 2D reference and the local cross-check. It is the only fast solver on HPG with correct 3D gradients. The alternative is a brick-fixed FLOOXS built on HPG with BiCGSTAB: 4-25× slower, and it gave up at W 1.
+2. **The FANGS port-up:** fixed box, field-scaled z-limited strikes, the accepted levers, the stress copy, stripe currents, runs in the HPG home. Approve it, and say whether to message the HEMTRAD-FANGS session or start one.
+3. **C1-C3 on HEMTRAD main.** Recommended: approve. No existing lever gives a field-scaled strike over part of the width.
+4. **Stress.** Recommended: copy the 2D 28 V stress onto every z plane (exact by symmetry). The alternative, a 3D ramp, has never reached 28 V and would take about two weeks.
+5. **y mesh at the strikes.** Recommended: 5 nm. 10 nm has 17% fewer points (about a third less time per 3D task), but is 12-17% off after the drop.
+6. **Bias.** Recommended: Vd 0-4 V in 0.1 V steps. The alternative is 0-12 V, at about 3× the cost.
+7. **Stage 1.** Recommended: as listed (5 tasks, W 0.25 and 1). W 0.25 alone would save about 300 CPU-h but gives no W trend.
+8. **Stage 3 (plain strikes).** Recommended: only if stages 1-2 point to it. The alternative is to run it with stage 2.
+9. **sbatch batches:**
+   - A: S0-1, S0-4 and the maps;
+   - B: G1-G3 and the FANGS 2D runs;
+   - C: stage 1;
+   - D: stage 2 as chosen;
+   - E: stage 3.
+10. **HPG home space:** the 3D runs write there. The Dec 4 deletion list would free about 9 GB, including the merged clean-up worktree in `HEMTRAD-wt`.
+
+## First steps after approval
+
+1. Branch `r3d`. Write C1-C3, check the sel strings in 2D and 3D, and run S0-2 locally. Commit and push.
+2. Send the port spec to the HEMTRAD-FANGS agent.
+3. Run S0-3 with that agent, then submit batch A.
+
+Related: [[3d-plan]] (FLOOXS 3D support, the brick-gradient fix, the Nov 12-18 runs), [[step-search-28v]], [[step-mechanism]], [[damage-region-map]], [[critical-strike]], [[damage-model]], [[levers]], [[mesh]], [[flooxs-builds]], [[stress-library]], [[hpg-workflow]].
