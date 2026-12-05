@@ -87,6 +87,7 @@
 if {![info exists radState]}  { set radState pre }
 if {![info exists tag]}       { set tag $radState }
 if {![info exists deviceDeck]} { set deviceDeck rfdevice.tcl }
+# (deck lever passMat, default HighK in rfdevice.tcl: deviceDeck=rfdevice_SiN.tcl sets it to Nitride; kb/model/levers.md)
 if {![info exists fpBoxOld]} { set fpBoxOld 0 }  ;# 1 = the pre-2026-11-20 FP contact box (covers part of the T-gate head); 0 = fixed
 # 3D slice (2026-11-12, kb/model/3d-plan.md): deviceDim 3 with deviceDeck=rfdevice3d.tcl. The contact current is
 # divided by the slice width W3d (a deck lever).
@@ -331,15 +332,11 @@ proc CheckStateInfo {what info} {
 
 set loadFile [expr {$stressLoad ne "" ? $stressLoad : $stressResume}]
 if {$loadFile ne ""} {
-    # the 2D decks and rfdevice3d.tcl use the same contact names and current expressions (re-issued below)
     if {![file exists $loadFile]} { error "stressLoad/stressResume: no file $loadFile" }
     StructIn $loadFile
-    # struct infile clears the device setup: the contact biases of the 2D decks again
-    contact name=G current=(Hole_Nitride-Elec_Nitride) voltage supply=0.0
-    contact name=B current=(Hole_GaN-Elec_GaN) voltage supply=0.0
-    contact name=D current=(Hole_GaN-Elec_GaN) voltage supply=0.0
-    contact name=S current=(Hole_GaN-Elec_GaN) voltage supply=0.0
-    contact name=FP voltage supply=0.0
+    # struct infile clears the device setup: the contact biases again, from the deck's proc HEMT_ContactBias (one
+    # copy in rfdevice.tcl, which rfdevice_SiN.tcl sources; rfdevice3d.tcl defines the same proc)
+    HEMT_ContactBias
     # Initialize resets the solution; keep the saved one for stressResume
     if {$stressResume ne ""} { foreach v {DevPsi Qfn Qfp} { sel z=$v name=${v}Res } }
     # A state saved at a high stress bias has DevPsi of tens of volts near the drain; Initialize computes carrier
@@ -377,51 +374,14 @@ proc IdExt {vd vg} {
     if {$::Rgd > 0.0} { set id [expr {$id + ($vd - $vg) / $::Rgd * 1.0e3}] }
     return $id
 }
-proc SaveState {} {
-    if {$::useTraps} { sel z=TrapFrozen name=TFsave; sel z=TeTrap name=TEsave }
-    device store
-}
-proc RestoreState {} {
-    device restore
-    if {$::useTraps} { sel z=TFsave name=TrapFrozen; sel z=TEsave name=TeTrap }
-}
+# Bias steps with store/restore and bisection: SaveState / RestoreState (with the trap memory when useTraps),
+# TryBias, Reach (c vPrev v depth fill) and Ramp (c a b st), shared with seeIV.tcl in biasRetry.tcl. It sits next
+# to this file (drivers/ in the repo; sweeps/radIV.slurm copies it into the task folder).
+source [file join [file dirname [info script]] biasRetry.tcl]
 # One solve at the present bias and data fields; a failed solve restores the state before it. 1 = converged.
 proc SolveOK {} {
     SaveState
     if {[catch {device}]} { RestoreState; return 0 }
-    return 1
-}
-# One solve at contact c = v; fill = 1 runs the hot-electron FillStep.
-proc TryBias {c v fill} {
-    if {[catch {
-        contact name=$c supply=$v
-        device
-        if {$fill && $::useTraps} { set ::te [FillStep $::fillIters $::fillRelax] }
-    }]} { return 0 }
-    set ::lastOK($c) $v
-    return 1
-}
-# Reach contact c = v from the converged vPrev, bisecting on failure.
-proc Reach {c vPrev v depth fill} {
-    SaveState
-    if {[TryBias $c $v $fill]} { return 1 }
-    puts "RETRY $c $vPrev -> $v failed (depth $depth)"
-    RestoreState
-    contact name=$c supply=$vPrev
-    if {$depth <= 0} { return 0 }
-    set mid [expr {0.5 * ($vPrev + $v)}]
-    if {![Reach $c $vPrev $mid [expr {$depth - 1}] $fill]} { return 0 }
-    return [Reach $c $mid $v [expr {$depth - 1}] $fill]
-}
-# Ramp contact c from a to b in steps of at most st (plain solves).
-proc Ramp {c a b st} {
-    set n [expr {max(1, int(ceil(abs($b - $a) / $st - 1e-9)))}]
-    set prev $a
-    for {set i 1} {$i <= $n} {incr i} {
-        set v [expr {$a + ($b - $a) * $i / double($n)}]
-        if {![Reach $c $prev $v $::retryDepth 0]} { puts "RAMP GAVE UP $c at $v"; return 0 }
-        set prev $v
-    }
     return 1
 }
 # One cut of the selected field to channel c: the header line, then print1d at the given position(s), or
@@ -698,8 +658,7 @@ proc DamageCuts {tg} {
             if {$deviceDim == 3} {
                 Cut $c "# $fld along y at x = $xc, z = 0" xv=$xc zv=0.0
             } else {
-                # the one print1d in this driver without a catch: a failed 2D cut here stops the run
-                puts $c "# $fld along y at x = $xc"; puts $c [print1d xv=$xc]
+                Cut $c "# $fld along y at x = $xc" xv=$xc
             }
         }
     }
@@ -830,7 +789,9 @@ flush $sf
 if {$useTraps && [llength $damList] > 0} {
     # damList (legacy, 1f): damage and measurements for each entry after the one stress
     foreach e $damList {
-        foreach {k v} [lindex $e 1] { set $k $v }
+        # the loop variables must not be k or v: this runs at global scope, where k is the model's Boltzmann
+        # constant (GaN_modelfile_masterD)
+        foreach {damLever damValue} [lindex $e 1] { set $damLever $damValue }
         set tg ${tag}_[lindex $e 0]
         if {![DamageIn $tg]} { puts $sf "$tg damage failed"; flush $sf; continue }
         flush $sf

@@ -106,31 +106,10 @@ foreach m {GaN AlGaN} { pdbSetDouble $m DevPsi Abs.Error 1.0e-1; pdbSetDouble $m
 Initialize
 device init
 
-proc TryBias {c v} {
-    if {[catch { contact name=$c supply=$v; device }]} { return 0 }
-    return 1
-}
-proc Reach {c vPrev v depth} {
-    device store
-    if {[TryBias $c $v]} { return 1 }
-    puts "RETRY $c $vPrev -> $v failed (depth $depth)"
-    device restore
-    contact name=$c supply=$vPrev
-    if {$depth <= 0} { return 0 }
-    set mid [expr {0.5 * ($vPrev + $v)}]
-    if {![Reach $c $vPrev $mid [expr {$depth - 1}]]} { return 0 }
-    return [Reach $c $mid $v [expr {$depth - 1}]]
-}
-proc Ramp {c a b st} {
-    set n [expr {max(1, int(ceil(abs($b - $a) / $st - 1e-9)))}]
-    set prev $a
-    for {set i 1} {$i <= $n} {incr i} {
-        set v [expr {$a + ($b - $a) * $i / double($n)}]
-        if {![Reach $c $prev $v $::retryDepth]} { puts "RAMP GAVE UP $c at $v"; return 0 }
-        set prev $v
-    }
-    return 1
-}
+# Bias steps: TryBias, Reach and Ramp with store/restore and bisection, shared with radIV.tcl in biasRetry.tcl next
+# to this file (sweeps/radIV.slurm copies it into the task folder). seeIV sets no useTraps, so a step is a plain
+# solve with a bare device store / device restore, as in seeIV's own copy before 2026-12-03.
+source [file join [file dirname [info script]] biasRetry.tcl]
 proc Flux {c s} {
     if {[catch {set f [contact name=$c sol=$s flux]}]} { return nan }
     return $f

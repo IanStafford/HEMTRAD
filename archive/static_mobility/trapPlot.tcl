@@ -1,7 +1,8 @@
 # Archived 2026-11-21 from drivers/ (see README.md here). Run from the repo root
-# with a display (window, chart, plot1d). It writes its two outputs relative to
-# the repo root, into figures/; the tracked copies of both CSVs are in
-# archive/static_mobility/figures/.
+# with a display (window, chart, plot1d). It writes its two outputs, radPlot2.csv and
+# trapOccupation2.csv, into figures/ next to this file (archive/static_mobility/figures/,
+# where the tracked copies are, so a rerun overwrites them; git diff shows any change).
+# Before 2026-12-03 it wrote them into the root figures/ folder.
 proc nearHalfVolt {V {tol 0.001}} {
     set scaled [expr {$V / 0.5}]
     set frac [expr {abs($scaled - round($scaled))}]
@@ -19,7 +20,7 @@ proc trapPlot {ivCSV} {
 
     set f [open $ivCSV w]
     close $f
-    set f2 [open "figures/trapOccupation2.csv" w]
+    set f2 [open [file join $::trapPlotDir trapOccupation2.csv] w]
 
     for {set d 0.0} {$d < [expr 10.0 + 0.001]} {set d [expr $d+0.1]} {
         set f [open $ivCSV a]
@@ -44,6 +45,8 @@ proc trapPlot {ivCSV} {
 }
 
 window row=1 col=2
+# output folder: figures/ beside this file (set while the file is being sourced)
+set trapPlotDir [file join [file dirname [info script]] figures]
 set trapEn 1
 
 # model/ next to drivers/ in the repo (run from the repo root); a sweep task dir has
@@ -61,4 +64,4 @@ pdbSetDouble Nitride DevPsi DampValue 0.10
 pdbSetDouble AlGaN DevPsi DampValue 0.10
 
 
-trapPlot "figures/radPlot2.csv"
+trapPlot [file join $trapPlotDir radPlot2.csv]

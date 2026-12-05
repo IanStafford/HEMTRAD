@@ -38,6 +38,8 @@ PAIRS=${LINE#*|}
 for f in GaN_modelfile_masterD GaN.tcl AlGaN.tcl Insulator.tcl Metal.tcl Continuity.tcl Poisson.tcl ETemp.tcl rfdevice.tcl rfdevice_SiN.tcl rfdevice3d.tcl; do
     cp "$REPO/model/$f" "$TASK_DIR/$f"
 done
+# the bias-step retry procs that radIV.tcl and seeIV.tcl source from their own folder (2026-12-03)
+cp "$REPO/drivers/biasRetry.tcl" "$TASK_DIR/biasRetry.tcl"
 
 DRIVER="$TASK_DIR/radIV_task.tcl"
 JSON="\"label\": \"$LABEL\", \"task_id\": $SLURM_ARRAY_TASK_ID, \"params\": \"$PARAMS\""
