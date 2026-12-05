@@ -2576,3 +2576,4 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - 0.40 eV N1: the creep after the collapse is about half (0.6 against 1.4 mA/mm at 1.5 V; 4.9 against 10.1 at 3 V).
   - Time: 1.91 and 1.92 h, against 2.48 h.
   - Task 2 (HighK N1) is still running.
+- **18:10 — C5 task 2 (HighK N1, `fillIters` 3): CLOSE**, gives up at 10.6 V as before, 4.11 h against 4.20 h. All six run-time tests are now in (`kb/numerics/run-cost.md`). Waiting on Ian for the proposed defaults: C1 and C4 for new studies; where to use the lean mesh; whether to test the 7.5 µm-buffer variant. The worktree `HEMTRAD-wt/cost` can go once Ian has decided.
