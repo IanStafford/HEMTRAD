@@ -14,6 +14,9 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=4gb
 #SBATCH --time=24:00:00
+# Milan nodes by default (Ian, 2026-12-05): the same task ran in 0.56x the time of a Rome (hpg-default) node, with
+# identical numbers (kb/numerics/run-cost.md). Override with sbatch --partition=... if the Milan queue is long.
+#SBATCH --partition=hpg-milan
 
 set -euo pipefail
 
@@ -24,6 +27,10 @@ TASK_DIR=$RUN_DIR/task_${SLURM_ARRAY_TASK_ID}
 module restore flooxsenv
 eval "$(conda shell.bash hook)"
 conda activate flooxs
+# BLAS / OpenMP threads (UMFPACK calls OpenBLAS) = the task's CPUs, 1 unless sbatch --cpus-per-task says more
+# (2026-12-05, kb/numerics/run-cost.md test C2)
+export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-1}
+export OPENBLAS_NUM_THREADS=$OMP_NUM_THREADS
 
 export FLXSHOME=/home/ianstafford/blue/ee1/ianstafford/flooxs
 export PL_LIBRARY=$(find "$CONDA_PREFIX/share" -maxdepth 3 -type d -name "tcl" | grep -i plplot | head -1)

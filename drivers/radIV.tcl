@@ -122,6 +122,12 @@ if {![info exists vdCuts]} { set vdCuts 0 }
 if {![info exists Vg_stress]} { set Vg_stress -10.0 }
 if {![info exists Vd_stress]} { set Vd_stress 28.0 }
 if {![info exists stressStep]} { set stressStep 1.0 }   ;# V, drain step of the stress ramp (bisected on failure)
+# stressAdapt (2026-12-05, kb/numerics/run-cost.md; default 0 = the bisected fixed-step ramp): 1 = adaptive drain
+# steps. Each step starts at the size that last worked: halved after a failure, doubled (up to stressStep) after two
+# successes in a row; the ramp gives up when a step below stressStep / 2^retryDepth fails. Steps land on every
+# stressSaveEvery point. The fixed-step ramp restarts every step at stressStep, so most of a hard stress's time went
+# into attempts that fail at sizes already known to fail.
+if {![info exists stressAdapt]} { set stressAdapt 0 }
 if {![info exists Vd_stressMin]} { set Vd_stressMin 12.0 } ;# accept a stress Vd down to this if the solve fails above
 # stressSkip 1: no stress solve, for damage that doesn't use the stress field (damSites,
 # surfCharge, a uniform dam2/dam3 site). The stress fields are then ~0. 0 = old behaviour.
@@ -359,6 +365,21 @@ pdbSetDouble GaN Qfp DampValue $dampValue
 # off-state stress cannot converge above Vd ~17 V (job 48125435).
 if {[info exists qfnAbs]} { foreach m {GaN AlGaN} { pdbSetDouble $m Qfn Abs.Error $qfnAbs } }
 Initialize
+# loadIterLimit (2026-12-05, kb/numerics/run-cost.md; unset = the deck's Math iterLimit 300): the Newton iteration
+# limit for the rest of the run, set here because FLOOXS reads it only when it builds the solver (device init), as
+# pulsedIV's sweepIterLimit. For runs that load their stress (stressLoad) or need none: their converged solves take
+# at most ~22 iterations, while a failed attempt cycles to the limit. Not for a run that solves a stress (converged
+# stress steps took up to 140 iterations), so that combination is refused.
+if {[info exists loadIterLimit]} {
+    if {$radState eq "post" && $useTraps && !$stressSkip && $stressLoad eq ""} {
+        error "loadIterLimit is for runs that load (stressLoad) or skip the stress, not for a stress solve"
+    }
+    pdbSetDouble Math iterLimit $loadIterLimit
+}
+# newtonUpdateLimit (2026-12-05, kb/numerics/run-cost.md; unset = FLOOXS's Math updateLimit 1e-3): the Newton
+# update-norm convergence limit, read at the solver build like iterLimit. A looser limit changes the converged
+# numbers slightly (a model-side choice, test C6 of run-cost.md).
+if {[info exists newtonUpdateLimit]} { pdbSetDouble Math updateLimit $newtonUpdateLimit }
 device init
 
 #======================================================================================================================
@@ -473,11 +494,48 @@ proc StressLoaded {} {
     CheckStateInfo stressLoad $info
     puts $sf "stress (loaded) peakElat(GaN)=[lindex [peak GaN] 1] at [lrange [peak GaN] 2 3] peakElat(AlGaN)=[lindex [peak AlGaN] 1]"
 }
+# The adaptive drain ramp of StressSolve (stressAdapt 1): from the converged Vd in the caller's variable dSvar towards
+# Vd_stress. Each step solves at min(dS + h, Vd_stress, the next stressSaveEvery point). A failed step restores the
+# state at dS and halves h; two successes in a row double h, up to stressStep. A failure at h <= stressStep / 2^retryDepth
+# ends the ramp (return 0) with dS at the last converged Vd. Log line on a failure:
+# "RETRY D <from> -> <to> failed (adaptive step <h>)".
+proc AdaptiveDrainRamp {dSvar} {
+    upvar $dSvar dS
+    global stressStep stressSaveEvery Vd_stress retryDepth
+    set h $stressStep
+    set hMin [expr {$stressStep / pow(2.0, $retryDepth)}]
+    set nOK 0
+    while {$dS < $Vd_stress - 1e-9} {
+        set d [expr {min($dS + $h, $Vd_stress)}]
+        if {$stressSaveEvery > 0.0} {
+            set next [expr {(floor($dS / $stressSaveEvery + 1e-6) + 1.0) * $stressSaveEvery}]
+            if {$d > $next + 1e-9} { set d $next }
+        }
+        SaveState
+        if {[TryBias D $d 0]} {
+            set dS $d
+            incr nOK
+            if {$nOK >= 2} { set h [expr {min(2.0 * $h, $stressStep)}]; set nOK 0 }
+            if {$stressSaveEvery > 0.0 && abs($d / $stressSaveEvery - round($d / $stressSaveEvery)) < 1e-6} { SaveAtBias $d }
+        } else {
+            # halve the step actually tried (a save point, Vd_stress or an off-grid start can shorten it below h)
+            set tried [expr {$d - $dS}]
+            puts "RETRY D $dS -> $d failed (adaptive step $tried)"
+            RestoreState
+            contact name=D supply=$dS
+            if {$tried <= $hMin * (1.0 + 1e-9)} { return 0 }
+            set h [expr {0.5 * $tried}]
+            set nOK 0
+        }
+    }
+    return 1
+}
+
 # The stress solve: gate ramp to Vg_stress (or stressResume), drain ramp in stressStep steps to Vd_stress, the
 # stress fields at the furthest converged Vd, ramp back to rest. stressOnly ends the run after the drain ramp.
 proc StressSolve {} {
     global stressNoHoles stressNoHolesX stressResume stressStep stressSaveEvery stressOnly stressDiag stressSave
-    global Vg_stress Vd_stress Vd_stressMin retryDepth tag sf
+    global Vg_stress Vd_stress Vd_stressMin retryDepth tag sf stressAdapt
     if {$stressNoHoles} {
         solution name=Qfp nosolve
         sel z=50.0*(x<$stressNoHolesX)+1.0e-12*(1.0+x*x) name=Qfp
@@ -504,17 +562,23 @@ proc StressSolve {} {
     set dList {}
     for {set d [expr {$dS + $stressStep}]} {$d <= $Vd_stress + 1e-9} {set d [expr {$d + $stressStep}]} { lappend dList $d }
     if {[llength $dList] == 0 || abs([lindex $dList end] - $Vd_stress) > 1e-9} { lappend dList $Vd_stress }
-    foreach d $dList {
-        if {![Reach D $dS $d $retryDepth 0]} { break }
-        set dS $d
-        if {$stressSaveEvery > 0.0 && abs($d / $stressSaveEvery - round($d / $stressSaveEvery)) < 1e-6} { SaveAtBias $d }
+    if {$stressAdapt} {
+        AdaptiveDrainRamp dS
+    } else {
+        foreach d $dList {
+            if {![Reach D $dS $d $retryDepth 0]} { break }
+            set dS $d
+            if {$stressSaveEvery > 0.0 && abs($d / $stressSaveEvery - round($d / $stressSaveEvery)) < 1e-6} { SaveAtBias $d }
+        }
     }
     # A failed Reach leaves the device at its furthest converged bisection point, not at dS
     # (2026-11-13: the old final runs stopped at 17.66 V and were labelled 17.0). Report it.
     set dReal $::lastOK(D)
     if {$stressOnly} {
         # the state is at dReal (the furthest converged point); keep it for stressResume if not saved yet
-        if {abs($dReal - $dS) > 1e-9 || $stressSaveEvery <= 0.0} { SaveAtBias $dReal }
+        # (with stressAdapt, dReal = dS always, so also save when dS is not a stressSaveEvery point)
+        if {abs($dReal - $dS) > 1e-9 || $stressSaveEvery <= 0.0
+            || ($stressAdapt && abs($dReal / $stressSaveEvery - round($dReal / $stressSaveEvery)) >= 1e-6)} { SaveAtBias $dReal }
         puts $sf "stress only: target $Vd_stress, last step $dS, last converged Vd=$dReal"
         puts $sf "done"
         close $sf

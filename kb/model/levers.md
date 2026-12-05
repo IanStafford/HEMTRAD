@@ -111,6 +111,8 @@ Each driver sets some levers before it sources the model file, so the same lever
 | `mobModel`, `eTemp` | field, 0 | As in the model file |
 | `deviceDim` | 2 | 3 with `deviceDeck=rfdevice3d.tcl`: the contact current is divided by `W3d` ([[3d-plan]]) |
 | `qfnAbs` | unset (model 1e-2) | Qfn Abs.Error (V) in GaN/AlGaN for the whole run. Set before the solver is built; with 1e-2 the off-state stress cannot converge above Vd ~17 V (job 48125435). stressAbs2, stressClamp1, stressDiag2/3, stressFloor1 and stressSafe1 used 1.0 (stressAbs2 also 0.1) |
+| `loadIterLimit` | unset (deck 300) | Newton iteration limit for the whole run, set after Initialize and before `device init` (2026-12-05, [[run-cost]]). For runs that load (`stressLoad`) or skip the stress: their converged solves take at most ~22 iterations, while failed attempts cycle to the limit. Refused for a run that solves a stress (converged stress steps took up to 140). Test C1 (costIter) runs 50 with `retryDepth` 3 |
+| `newtonUpdateLimit` | unset (FLOOXS 1e-3) | Newton update-norm convergence limit (`Math updateLimit`), set like `loadIterLimit`. A looser limit changes the converged numbers slightly; test C6 (costUpd) runs 2e-3 against the HighK give-ups, which are two-cycles just above 1e-3 ([[run-cost]]) |
 
 **Measurements**
 
@@ -131,6 +133,7 @@ Each driver sets some levers before it sources the model file, so the same lever
 |---|---|---|
 | `Vg_stress`, `Vd_stress` | -10.0, 28.0 | Irradiation (stress) bias |
 | `stressStep` | 1.0 | Drain step of the stress ramp (V), bisected on failure; targets are its multiples, then Vd_stress |
+| `stressAdapt` | 0 | 1: adaptive drain steps (proc `AdaptiveDrainRamp`, 2026-12-05). Each step starts at the size that last worked: the step tried is halved after a failure and doubled (up to `stressStep`) after two successes; the ramp ends when a step of `stressStep`/2^`retryDepth` fails. Steps land on every `stressSaveEvery` point; with `stressOnly` the furthest converged state is saved. A local 2 V stress gave byte-identical states to the fixed-step ramp. Test C4 (costLeanStress) ([[run-cost]]) |
 | `Vd_stressMin` | 12.0 | A ramp that stops early is accepted if it reached at least this Vd (without occSafe the ramp stops near 17.7 V, which gave the Nov 11 model its 17.66 V stress) |
 | `stressSkip` | 0 | 1: no stress solve, for damage that doesn't use the stress field (damSites, surfCharge, a uniform dam2/dam3 site); the stress fields are then ~0. It stops with an error when a law needs the field (damPeak, a field-scaled dam2 or damIns site, damList); since 2026-11-20 the check also covers field-scaled `damGauss`, `damGaussF` and field-scaled tracks |
 | `stressNoHoles`, `stressNoHolesX` | 0, 0.1 | 1: solve the stress without holes above x = stressNoHolesX (µm; Qfp frozen at +50 V there), restored at rest (Ian, 2026-10-26). radNHsmoke, stressDiag2 |

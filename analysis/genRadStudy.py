@@ -31,6 +31,7 @@ Studies (STUDIES, in build order; each writes sweeps/params_<name>.txt; driver r
   2026-11-24     fxNoCut28 fxStrikeField28 (DRV=seeIV); the 28 V rounds remade on the fixed box (FX28_ROUNDS; built once radparams.R_28V is set)
   2026-12-03     fxFsMeshStress fxFsMeshLoad
   2026-12-04     fxFsMeshResume
+  2026-12-05     costIter costThreads costLeanStress costLeanLoad costFill costUpd (run-time tests, kb/numerics/run-cost.md)
 Each function's docstring says what the study is for. Results and job IDs are in progress.md and the KB
 (kb/results/damage-region-map.md, kb/results/step-search-28v.md, kb/results/fp-contact-fix.md).
 
@@ -57,7 +58,7 @@ import sys
 
 from radparams import (
     BASE_1104, B_OS17_1112, B_RADCHK2_1107, B_RADEB1_1109, B_S28_1112, B_S28_1115, DAM2_GATE, DECK_FILE, FIXLIB,
-    FSMESH, HOMELIB,
+    FSMESH, HOMELIB, C3D,
     HPG_RESULTS, INS, LIB, LIB_MESH, LIB_SRC, LIB_STRESS_1115, LOAD28_HK_1117, LOAD28_SIN_1117, M2P5, MESHCHK,
     NB_DECKS, NB_RADFINAL8_1026, PRE, PULSED_GAUSS_1107, SEE28_1118, SIN, SKIP, STRIKES_Y, SURF, Y_ALL, Y_GATE,
     Y_GD, Y_SD, Study, by_label, fine, fpfix_state, gauss, gauss_w, join, lib_state, load_at_1117, meshchk_state,
@@ -1071,6 +1072,74 @@ def fx28_study(parent):
     return lambda rows: fx28_rows(rows, R_28V)[0]
 
 
+# ---- run-time tests (2026-12-05, Ian approved C1-C6 of kb/numerics/run-cost.md). Each changes one thing against
+# fxFsMeshStress / fxFsMeshLoad lines, whose fs5 results are the references.
+FS5_LOAD_HK = ("fx_fsm_hk_fs5_d2e17_b8e17_N0", "fx_fsm_hk_fs5_d2e17_b8e17_N1")
+
+
+def costIter(ld):
+    """C1: the two HighK fs5 loads with the Newton limit 50 (new lever loadIterLimit) and retryDepth 3. Their failed
+    attempts cycled to iterLimit 300 (70-77% of the run). Pass: Id-Vd CSV byte-identical, same stop Vd."""
+    base = by_label(ld)
+    return [(f"cost_iter_{lab}", base[lab] + ";loadIterLimit=50;retryDepth=3") for lab in FS5_LOAD_HK]
+
+
+def costThreads(ld):
+    """C2: SiN fs5 N1 unchanged, submitted with --cpus-per-task=4 (radIV.slurm sets the BLAS threads to the CPUs).
+    Pass: identical CSV (or 1e-9 relative); the time against 54018786_1."""
+    return [("cost_threads_fx_fsm_sin_fs5_d2e17_b8e17_N1", by_label(ld)["fx_fsm_sin_fs5_d2e17_b8e17_N1"])]
+
+
+def costLeanStress(st):
+    """C3 + C4: 28 V stresses of both decks on the lean mesh (radparams.C3D), with the fixed-step ramp (C3) and with
+    stressAdapt 1 (C4), saved every volt to HOMELIB/lean/<deck>_c3d[a]."""
+    rows = []
+    for deck in ("sin", "hk"):
+        lev = by_label(st)[f"fx_fsmesh_{deck}_fs5"]
+        lev = swap(lev, "meshY={" + FSMESH["fs5"] + "}", C3D)
+        for v, ext in (("", ""), ("a", ";stressAdapt=1")):
+            new = swap(lev, f"stressSaveDir={HOMELIB}/fsmesh/{deck}_fs5;stressSavePrefix=fx_{deck}_fs5",
+                       f"stressSaveDir={HOMELIB}/lean/{deck}_c3d{v};stressSavePrefix=cost_{deck}_c3d{v}")
+            rows.append((f"cost_lean_stress_{deck}{v}", new + ext))
+    return rows
+
+
+def costLeanLoad(ld):
+    """C3: the eight fs5 load cases (SiN N0-N3, the 0.40 eV N0 and N1, HighK N0 and N1) on the lean-mesh stresses;
+    C4: SiN N1 on the adaptive-step stress. Pass ("close", analysis/costCompare.py): every drop starting within one
+    Vd step and within 10% in size, Id within max(2%, 1 mA/mm) away from drops, HighK's stop Vd."""
+    rows = []
+    for lab, lev in ld:
+        if "_fs5_" not in lab:
+            continue
+        deck = "sin" if "_sin_" in lab else "hk"
+        new = swap(lev, f"stressLoad={HOMELIB}/fsmesh/{deck}_fs5/fx_{deck}_fs5_Vd028.00.str.gz",
+                   f"stressLoad={HOMELIB}/lean/{deck}_c3d/cost_{deck}_c3d_Vd028.00.str.gz")
+        new = swap(new, "meshY={" + FSMESH["fs5"] + "}", C3D)
+        rows.append((lab.replace("fx_fsm_", "cost_lean_").replace("_fs5_", "_c3d_"), new))
+    n1 = by_label(rows)["cost_lean_sin_c3d_d2e17_b8e17_N1"]
+    rows.append(("cost_lean_sin_c3da_d2e17_b8e17_N1",
+                 swap(n1, "/lean/sin_c3d/cost_sin_c3d_Vd028", "/lean/sin_c3da/cost_sin_c3da_Vd028")))
+    return rows
+
+
+def costFill(ld):
+    """C5 (changes the numbers; Ian approved the test): fillIters 3 instead of 4 on SiN N1, the 0.40 eV N1 and
+    HighK N1 (fs5). Pass: close (as costLeanLoad)."""
+    base = by_label(ld)
+    labs = ("fx_fsm_sin_fs5_d2e17_b8e17_N1", "fx_fsm_sin_fs5_d3e17_b8e17_lev0.4_N1", "fx_fsm_hk_fs5_d2e17_b8e17_N1")
+    return [(f"cost_fill3_{lab}", base[lab] + ";fillIters=3") for lab in labs]
+
+
+def costUpd(ld):
+    """C6 (changes the numbers; Ian approved the test): Newton updateLimit 2e-3 (new lever newtonUpdateLimit; FLOOXS
+    default 1e-3) on HighK N1 and SiN N1 (fs5). The HighK give-ups are two-cycles just above 1e-3. Pass: close, and
+    HighK flat to 12 V."""
+    base = by_label(ld)
+    labs = ("fx_fsm_hk_fs5_d2e17_b8e17_N1", "fx_fsm_sin_fs5_d2e17_b8e17_N1")
+    return [(f"cost_upd_{lab}", base[lab] + ";newtonUpdateLimit=2e-3") for lab in labs]
+
+
 # ---------------------------------------------------------------- registry, in build (and history) order
 # base sets for --show, as (name, levers)
 B1104 = ("BASE_1104", BASE_1104)
@@ -1160,6 +1229,12 @@ STUDIES = [
     Study("fxFsMeshStress", fxFsMeshStress, ("stressLib",), base=BLIB),
     Study("fxFsMeshLoad", fxFsMeshLoad, ("fxFieldStrike1",), base=LOADSIN),
     Study("fxFsMeshResume", fxFsMeshResume, ("fxFsMeshStress",), base=BLIB),
+    Study("costIter", costIter, ("fxFsMeshLoad",), base=LOADSIN),
+    Study("costThreads", costThreads, ("fxFsMeshLoad",), base=LOADSIN),
+    Study("costLeanStress", costLeanStress, ("fxFsMeshStress",), base=BLIB),
+    Study("costLeanLoad", costLeanLoad, ("fxFsMeshLoad",), base=LOADSIN),
+    Study("costFill", costFill, ("fxFsMeshLoad",), base=LOADSIN),
+    Study("costUpd", costUpd, ("fxFsMeshLoad",), base=LOADSIN),
 ]
 if R_28V is not None:
     STUDIES += [Study("fx" + n[0].upper() + n[1:], fx28_study(n), (n,), base=LOADSIN) for n in FX28_ROUNDS]

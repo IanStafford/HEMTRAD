@@ -72,7 +72,8 @@ FLOOXS refactorises every iteration. It already reuses the symbolic analysis.
 
 **Pass criteria:**
 - **identical:** the Id-Vd CSV is byte-identical to the original;
-- **close:** for every drop (`common.drop_episodes`, 8 mA/mm hyst), the same onset step and a size within 10%; Id within max(2%, 1 mA/mm) away from drops; final Id within 5%; for HighK, the same stop Vd.
+- **close:** over the Vd range both curves reach: the same number of drops (`common.drop_episodes`, 8 mA/mm hyst), each starting within one Vd step (0.1 V) and within 10% in size; Id within max(2%, 1 mA/mm) away from drops; Id at the last shared Vd within max(5%, 1 mA/mm); the same stop Vd, except C6, which must reach 12 V.
+- `analysis/costCompare.py <test_run> [<ref_run>]` gives these verdicts and each task's Newton work. Its reference is the fs5 loads by default; for C2 it also needs a relative difference of at most 1e-9.
 
 | # | Change | Cases | Pass | Expected |
 |---|---|---|---|---|
@@ -84,6 +85,10 @@ FLOOXS refactorises every iteration. It already reuses the symbolic analysis.
 | C6 (Ian) | `updateLimit` 2e-3 | HighK N1, SiN N1 | close; HighK flat to 12 V | removes the HighK give-ups |
 
 C3 is the same work as steps S0-4 and G1 of [[3d-strike-sweep]]. If it passes, 2D runs move to the lean mesh and the 3D sweep starts from validated 2D references.
+
+**Lean mesh, measured:** 22,080 nodes against fs5's 97,502 (local build, 2026-12-05). A 2 V stress on it took about 2 min locally.
+
+**Turin:** HPG also has `hpg-turin` (hpg4 GPU nodes, 96 cores). None of our jobs has run there, so its speed is unknown. With no partition set, a job could land on Rome, Milan or Turin.
 
 **Projection** (estimates, Milan):
 - SiN fs5-type run: 2.2 h now; about 1.2 h on Milan alone; about 0.3 h on the lean mesh as well.

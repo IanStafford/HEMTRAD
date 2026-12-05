@@ -148,6 +148,11 @@ FSMESH = {"fs5": MESHCHK["m5fix"] + " 0.40 0.005 0.48 0.005 0.49 0.005",
                    "0.73 0.005 0.96 0.005 1.44 0.005 1.76 0.005 2.24 0.005 2.56 0.005"}
 # States saved in the HPG home (the NFS home, not /blue): the ee1 group's /blue was at its 1 TB quota on 2026-11-30.
 HOMELIB = "/home/ianstafford/blue/ee1/ianstafford/stress"
+# The lean 2D mesh (2026-12-05, kb/numerics/run-cost.md test C3; the c3d mesh of kb/model/3d-strike-sweep.md):
+# buffer 1.5 um, y spacing x2 at the device ends, 5 nm over y 0.42-0.71 (0.48 / 0.49 cancel DrainT's 10 nm at 0.485,
+# as in fs5), 10 nm on to 0.90. 97 x 239 = 23.2k grid points against fs5's 103,104.
+C3D_MESH = "0.42 0.005 0.71 0.005 0.48 0.005 0.49 0.005 0.90 0.01"
+C3D = "bot2d=1.5;yCoarse=2.0;meshY={" + C3D_MESH + "}"
 
 
 # ---- 28 V stress and library loading sets (they need lib_state and strike_mesh above)
