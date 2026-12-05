@@ -13,7 +13,9 @@ flooxs ../../../drivers/radIV.tcl        # finds ../../../model by itself (model
 ```
 They have no `window`/`chart` lines, so they need no stripped copy. A copied driver (outside `drivers/`) needs `modelDir` set. If a test does write into the root, move its files out before the next commit.
 
-**Headless.** `pulsedIV.tcl` has GUI lines: strip `window`/`chart` lines in a copy ([[flooxs-gotchas]]). A stripped copy can live anywhere; run it from the repo root.
+**Files that must sit next to a copy (since the clean-up merge 45b9c31, 2026-12-05).** `radIV.tcl` and `seeIV.tcl` source `biasRetry.tcl` (the shared bias-step retry, [[retry-bisection]]) from their own folder, `[file dirname [info script]]`. Run in place (`../../../drivers/radIV.tcl` above) they find it in `drivers/`. Any copy of either driver outside `drivers/` (a driver with `set` lines prepended like the template's `radIV_task.tcl`, a test variant in a scratch folder) needs `drivers/biasRetry.tcl` copied into the same folder, or it stops at that `source` line. Likewise `rfdevice_SiN.tcl` is now a wrapper that sets `passMat Nitride` and sources `rfdevice.tcl` from its own folder, so a flat copy of the model files must include both decks ([[levers]]).
+
+**Headless.** `pulsedIV.tcl` has GUI lines: strip `window`/`chart` lines in a copy ([[flooxs-gotchas]]). A stripped copy of `pulsedIV.tcl` can live anywhere; run it from the repo root, where it finds `model/` and needs nothing beside it. `radIV.tcl` and `seeIV.tcl` need no stripped copy (above); any copy of them needs `biasRetry.tcl` beside it.
 
 **One process at a time.** Simultaneous runs slow each other to a crawl. Check `pgrep -x flooxs` first (Ian or another agent may be running one). Chain several local tests in one background loop that checks `pgrep -x flooxs` before each. On days Ian says "everything on HPG", don't run locally at all. Kill by PID; `pkill -f` also matches the issuing shell.
 

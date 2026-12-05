@@ -51,7 +51,7 @@ Second brain for the FLOOXS model of radiation effects in an AlGaN/GaN HEMT (HfO
 - [[local-runs]] — running FLOOXS on the workstation
 - [[git-conventions]] — what to commit, CRLF files, archiving
 - [[dashboard]] — the work-log artifact and the "wrap up for the day" procedure
-- [[cleanup-plan]] — code legibility clean-up plan and KB audit (2026-11-20): decisions for Ian, staged steps with acceptance tests, the list of KB conflicts (stages 1-4 done Nov 21; the rest on branch `cleanup-dec03`, verification running on HPG)
+- [[cleanup-plan]] — code legibility clean-up plan and KB audit (2026-11-20): decisions for Ian, staged steps with acceptance tests, the list of KB conflicts (stages 1-4 done Nov 21; the deck fold, `drivers/biasRetry.tcl` and the three behaviour items verified on HPG and merged 2026-12-05 as 45b9c31)
 - [[drivers]] — `drivers/radIV.tcl` (the rad model, all work since Oct 23), `drivers/seeIV.tcl` (transients); `drivers/pulsedIV.tcl` (the Sep–Oct curve tracer), `drivers/calibIdVg.tcl` …
 - [[analysis-scripts]] — Python analysis and plotting: the CLI convention, `analysis/common.py`, the params generators, the fixed-contact figure scripts
 - [[notebook]] — `archive/static_mobility/figures.ipynb`, the static-era paper plots

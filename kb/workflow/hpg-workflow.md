@@ -1,7 +1,7 @@
 ---
 title: HiPerGator workflow
 tags: [workflow, hpg]
-date: 2026-12-04
+date: 2026-12-05
 ---
 # HiPerGator (HPG) workflow
 
@@ -22,16 +22,17 @@ Non-interactive use: `ssh -o BatchMode=yes hpg-login7 'bash -lc "module load tmu
 
 **Paths:** `/home/ianstafford/blue/ee1/ianstafford` (the HEMTRAD checkout and worktrees, stock FLOOXS, every sweep's `results/`) is in the 40 GB NFS home. `/blue/ee1/ianstafford` is the real `/blue`: the HEMTRAD stress library (`stress/`, [[stress-library]]; the fsmesh states of 2026-12-03 on are in the home, see Storage below), FANGS (`flooxs-pyplot/`, `runs/`, `conda/envs/fangs`) and HEMTRAD-FANGS. They are separate directories. Write each path exactly as [[repo-locations]] and the params files give it; a `stressLoad=/blue/ee1/ianstafford/stress/...` path is correct.
 
-**Storage: the ee1 `/blue` is full (since 2026-11-30; checked again 2026-12-04).** The group's `/blue` is at its 1 TB quota (1024 G of 1 T on Dec 4; `blue_quota` shows only the group total and Ian's share, 13.4 GB, not the other members), so nothing new can be written there until the group frees space. New run folders and saved states go to the HPG home instead: the data-pack job 53609574 ran in `~/blue/ee1/ianstafford/dataPack_fs_run/`, and the fsmesh stresses save to `/home/ianstafford/blue/ee1/ianstafford/stress/fsmesh/` (`analysis/radparams.HOMELIB`, [[stress-library]]). The home had 17 of 40 GB used on Dec 4 (HEMTRAD 4.8 GB, of which results 4.7; old worktrees `HEMTRAD-wt` 4.4 GB; `sensitivityAnalysis` 1.5 GB; `.vscode-server` 4.3 GB; four FLOOXS core files, 5.0 GB on disk). Deletion candidates in both places were put to Ian on Dec 4; nothing has been deleted.
+**Storage: the ee1 `/blue` is full (since 2026-11-30; checked again 2026-12-04).** The group's `/blue` is at its 1 TB quota (1024 G of 1 T on Dec 4; `blue_quota` shows only the group total and Ian's share, 13.4 GB, not the other members), so nothing new can be written there until the group frees space. New run folders and saved states go to the HPG home instead: the data-pack job 53609574 ran in `~/blue/ee1/ianstafford/dataPack_fs_run/`, and the fsmesh stresses save to `/home/ianstafford/blue/ee1/ianstafford/stress/fsmesh/` (`analysis/radparams.HOMELIB`, [[stress-library]]). The home had 17 of 40 GB used on Dec 4 (HEMTRAD 4.8 GB, of which results 4.7; old worktrees `HEMTRAD-wt` 4.4 GB; `sensitivityAnalysis` 1.5 GB; `.vscode-server` 4.3 GB; four FLOOXS core files, 5.0 GB on disk). Deletion candidates in both places were put to Ian on Dec 4; nothing has been deleted. Since then the worktree `HEMTRAD-wt/cleanup` (branch `cleanup-dec03`, merged into main on 2026-12-05) has been added with the clean-up test results; whether to remove it is part of the same storage decision.
 
 **Commands:** always a login shell with a quoted heredoc:
 ```bash
 ssh hpg bash -l <<'REMOTE'
 cd /home/ianstafford/blue/ee1/ianstafford/HEMTRAD
+squeue -u $USER -t PD      # pending and held tasks first (below)
 git pull --ff-only
-squeue -u $USER
 REMOTE
 ```
+**Before any `git pull` of the main checkout,** check the pending and held tasks: a queued radIV.slurm task runs the template saved at its submission but copies the model files and the driver from the checkout when it starts, so a pull that changes which files the driver needs makes it stop at once. Since the clean-up merge (45b9c31, 2026-12-05) the main checkout is held at the pre-merge code (643fcd4) until the held fxFsMeshLoad tasks 54018786_6-11 have started (the rule and the example: [[sweep-pattern]]).
 
 **Job environment:**
 ```bash

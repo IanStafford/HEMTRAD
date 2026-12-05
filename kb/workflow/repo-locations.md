@@ -7,8 +7,8 @@ tags: [workflow, reference]
 ## Repo layout (since 2026-10-12)
 | Folder | Contents |
 |---|---|
-| `model/` | model files and device decks, sourced together: `rfdevice.tcl` (HighK/HfO2), `rfdevice_SiN.tcl`, `rfdevice3d.tcl` (3D slice, [[3d-plan]]); 3 CRLF files |
-| `drivers/` | Tcl drivers ([[drivers]]): `radIV.tcl` (all HPG runs since 2026-10-23), `seeIV.tcl`, `pulsedIV.tcl` (Sep-Oct curve tracer), `calibIdVg.tcl`, `fieldPlate.tcl`, `render3d_build.tcl`; `drivers/trim/` holds the SRIM TRIM input files ([[trim]]) |
+| `model/` | model files and device decks, sourced together: `rfdevice.tcl` (lever `passMat`: HighK/HfO2 by default, or Nitride), `rfdevice_SiN.tcl` (a wrapper that sets `passMat Nitride` and sources `rfdevice.tcl` from the same folder, since 2026-12-05), `rfdevice3d.tcl` (3D slice, [[3d-plan]]); 3 CRLF files |
+| `drivers/` | Tcl drivers ([[drivers]]): `radIV.tcl` (all HPG runs since 2026-10-23), `seeIV.tcl`, `pulsedIV.tcl` (Sep-Oct curve tracer), `calibIdVg.tcl`, `fieldPlate.tcl`, `render3d_build.tcl`; `biasRetry.tcl` is not a driver but the bias-step retry procs that radIV and seeIV source from their own folder ([[retry-bisection]]); `drivers/trim/` holds the SRIM TRIM input files ([[trim]]) |
 | `sweeps/` | `radIV.slurm`, the Oct-era `pulsedIV_*.slurm` records and every study's `params_*.txt` ([[sweep-pattern]]) |
 | `analysis/` | Python analysis, plotting and the params generators `genRadStudy.py` / `genRad3d.py` ([[analysis-scripts]]) |
 | `data/` | tracked: the measured HfO2 Id–Vg calibration curve (`rfDeviceHFO2_Experimental.csv`, raw `.xlsx`), TRIM track tables `data/trim/*_track.json` (model input), FANGS 3D curves `data/rad3d_fangs/` (model output). Local only and gitignored: the measured radiation data `data/rad_y2/`, `data/rad_y3/` ([[git-conventions]]) |
@@ -28,7 +28,7 @@ Before 2026-10-12 everything sat flat in the root; `progress.md` and old commits
 | What | Path |
 |---|---|
 | HEMTRAD working copy (agent edits here) | workstation `/home/staffian/HEMTRAD` |
-| HEMTRAD on HPG (only `git pull`) | `/home/ianstafford/blue/ee1/ianstafford/HEMTRAD` |
+| HEMTRAD on HPG (only `git pull`) | `/home/ianstafford/blue/ee1/ianstafford/HEMTRAD`. Queued and held `radIV.slurm` tasks read `model/` and `drivers/` from this checkout when they start, but run the template saved at submission, so check them before a pull that changes which files a driver needs ([[sweep-pattern]]). On 2026-12-05 it is left at the pre-merge code (before 45b9c31, which added `drivers/biasRetry.tcl`) until the held fxFsMeshLoad tasks 54018786_6-11 have started ([[current-status]]) |
 | HEMTRAD on Ian's laptop | read-only clone, pull only, never pushes |
 | GitHub | `IanStafford/HEMTRAD` (`main`; `static-mobility` frozen) |
 | Obsidian vault | `~/notes/HEMTRAD-vault` — symlinks only: `CLAUDE.md`, `progress.md`, `RESULTS.md`, and `kb/` (this knowledge base). Never copy repo files in; `.obsidian/` stays out of the repo |
@@ -47,7 +47,7 @@ Before 2026-10-12 everything sat flat in the root; `progress.md` and old commits
 | FANGS first HPG run inputs | `archive/fangs-hpg-first-run/` (finished 2026-11-04, at FANGS 6570d19) |
 | HPG SSH key / config | workstation `~/.ssh/id_ed25519_hpg` (no passphrase), `~/.ssh/config` hosts `hpg`, `hpg-login7`, `hpg-tmux` ([[hpg-workflow]]) |
 | HPG persistent tmux | session `hemtrad` on `login7` |
-| Exploratory worktrees | workstation `~/HEMTRAD-wt/{field-capture,gate-injection}` (branches `explore/*`) and `~/HEMTRAD-wt/rad-model` (branch `explore/rad-model`, merged into `main` 2026-11-04; removing it is Ian's call), HPG `/home/ianstafford/blue/ee1/ianstafford/HEMTRAD-wt/` (created with `git worktree add`; pull only) ([[vg-dependence]]) |
+| Exploratory worktrees | workstation `~/HEMTRAD-wt/{field-capture,gate-injection}` (branches `explore/*`) and `~/HEMTRAD-wt/rad-model` (branch `explore/rad-model`, merged into `main` 2026-11-04; removing it is Ian's call), HPG `/home/ianstafford/blue/ee1/ianstafford/HEMTRAD-wt/` (created with `git worktree add`; pull only) ([[vg-dependence]]). HPG `HEMTRAD-wt/cleanup` (branch `cleanup-dec03`, merged into main as 45b9c31 on 2026-12-05) still holds the clean-up verification results; whether to remove it is part of Ian's open storage decisions ([[hpg-workflow]]) |
 | Start-up script | workstation `~/bin/agent-up` (not in the repo): local tmux `agent`, HPG link via key + Duo push, login7 tmux, Claude ([[hpg-workflow]]) |
 | Dashboard | [[dashboard]] |
 | Static-era write-ups | `archive/static_mobility/RESULTS.md` |

@@ -3,11 +3,16 @@ title: Current status
 tags: [status]
 date: 2026-12-05
 ---
-# Current status (as of 2026-12-04)
+# Current status (as of 2026-12-05)
 
 What is running, what is open, and the current answer on each topic, with a link to the note that owns it.
 
-**Repo:** reorganised 2026-10-12 into `model/`, `drivers/`, `sweeps/`, `analysis/`, `data/` ([[repo-locations]]); FLOOXS internals in [[flooxs-overview]]. The repo is public, so measured numbers stay in untracked files. Clean-up ([[cleanup-plan]]): stages 1-4 were done on Nov 20-21, except the deck fold (stage 3d), which was held. The CLI convention and the shared plot style (AN-12, AN-14) are on main since Dec 4 (d6fcfbf, [[analysis-scripts]]). The rest of the code clean-up is on branch `cleanup-dec03`: the deck fold, the shared retry helper `drivers/biasRetry.tcl`, damList's `k`, the DamageIn catch and the trapPlot path. Its verification is running on HPG; the merge into main is pending.
+**Repo:** reorganised 2026-10-12 into `model/`, `drivers/`, `sweeps/`, `analysis/`, `data/` ([[repo-locations]]); FLOOXS internals in [[flooxs-overview]]. The repo is public, so measured numbers stay in untracked files. Clean-up ([[cleanup-plan]]): stages 1-4 were done on Nov 20-21, except the deck fold (stage 3d), which was held. The CLI convention and the shared plot style (AN-12, AN-14) are on main since Dec 4 (d6fcfbf, [[analysis-scripts]]). The rest of the code clean-up (branch `cleanup-dec03`, c8e83aa) passed its verification on HPG and was merged into main on 2026-12-05 (45b9c31):
+- the deck fold: `model/rfdevice.tcl` takes the lever `passMat` (HighK, the default, or Nitride), and `rfdevice_SiN.tcl` is a thin wrapper that sets `passMat Nitride` (any other value is an error) and sources `rfdevice.tcl` from its own folder; `rfdevice3d.tcl` gets the same named literals and the shared contact proc `HEMT_ContactBias`;
+- the shared bias-step retry helper `drivers/biasRetry.tcl` (TryBias, Reach, Ramp), which radIV.tcl and seeIV.tcl source from their own folder; `sweeps/radIV.slurm` copies it into each task folder;
+- the damList loop no longer overwrites the model's global `k` (Boltzmann constant); the 2D DamageIn `print1d` cut is in a catch like the other cuts; the archived `trapPlot.tcl` writes into its archive folder.
+
+The code is described in [[drivers]], [[retry-bisection]] and [[levers]]. The HPG main checkout is not pulled to the merged code yet (Now).
 
 **Geometry: every current result uses the fixed FP contact** (2026-11-20, deck lever `fpBoxOld`, default 0). The old box held the drain half of the T-gate head at the FP's 0 V, so during the stress the head's drain edge sat near 0 V instead of −10 V. With the fixed box the damage scales were refit: 1.5e18 instead of 7e18 at the 17.66 V stress, and 6e17 instead of 1.5e18 at 28 V (`R_28V` 0.4, `analysis/radparams.py`). Every current result after the Nov 11 model (the A1 list of [[fpfix-rerun-list]]) was rerun and its figures remade (`figures/rad/fpfix/`, commit 55bbe89). Pre-irradiation curves moved by at most 1.2% (Vth −2.997 → −2.998 V). Results that were not rerun keep their old-box numbers and say so: placed damage with no stress solve, the pulsedIV era, 3D, the superseded explorations (radExp1-3, rad28strike, round E's 30 V rows) and the branch-only radEth1 ([[fp-contact-fix]], [[fpfix-rerun-list]]).
 
@@ -15,48 +20,49 @@ What is running, what is open, and the current answer on each topic, with a link
 
 **On HPG (2026-12-05):**
 - **Mesh check of the field-scaled single-strike two-drop SiN cases** (research option 1 of Nov 25, resumed by Ian on Dec 3; [[step-search-28v]]). Their strikes (y 0.47-0.65 µm) sit on the 10 nm part of every earlier mesh, so the check needs new 28 V stresses on two new meshes ([[mesh]]): **fs5** is a true 5 nm over y 0.40-2.56 (576 y lines, 95,774 VTK points); **fs2p5** is 2.5 nm over y 0.40-0.70 and 5 nm on to 2.56 (641 y lines, 106,931 VTK points). VTK point counts are not comparable with the 179 × y-line grid counts such as the library's 93,080.
-  - **fs5 result (Dec 5):** the first SiN drop holds on 5 nm, the single-strike second drop does not (the library's 6.8-8.0 V drop is gone; two ~25 mA/mm drops at 10.1-12.0 V instead; the trap 0.40 case keeps only its first drop). 0, 2, 3 strikes and HighK equal the library mesh. So the field-scaled model gives SiN one robust drop and HighK flat. `figures/rad/fpfix/fsmesh_check.png`; details in [[step-search-28v]].
+  - **fs5 result (Dec 5, all 8 fs5 tasks read):** the first SiN drop holds on 5 nm, the single-strike second drop does not (the library's 6.8-8.0 V drop is gone; two ~25 mA/mm drops at 10.1-12.0 V instead; the trap 0.40 case keeps only its first drop). 0, 2 and 3 strikes give the same drops as the library mesh (same count and onset; after the 3-strike drop 149 vs 128 mA/mm). HighK (tasks 12-13, 0 and 1 strike) is flat at 961 mA/mm, within 0.1 mA/mm of the library curves, and stops where the library runs stopped (last points 9.0 and 10.5 V, `IDVD GAVE UP` at Vd 9.1 and 10.6 V). So the field-scaled model gives SiN one robust drop and HighK flat. `figures/rad/fpfix/fsmesh_check.png` (all fs5 curves); details in [[step-search-28v]].
   - **fxFsMeshStress 54018785** (3 tasks, done). HighK fs5 reached 28 V in 19.2 h, SiN fs5 in 31.7 h. SiN fs2p5 stopped at Vd 8.0: every retry failed, and its states are saved to 8 V.
-  - **fxFsMeshResume 54243913** (2 tasks, commit 5a7f2ef, Ian approved): solver-side resumes of the SiN fs2p5 stress from its 7 V state, each saving into its own folder.
-    - Variant a (dampValue 0.02, stressStep 0.5): states to 10 V, bisecting at 10.25-10.5 V (Dec 5 01:00).
-    - Variant b (stressStep 0.25, retryDepth 10): states to 13 V, bisecting at 13.5-13.75 V.
-  - **fxFsMeshLoad 54018786** (14 tasks): the fxFieldStrike1 lines on fs5 and fs2p5. Tasks 0-5 (SiN fs5) done; 12-13 (HighK fs5) running, flat, bisecting at the voltages where the library runs stopped. Tasks 6-11 (the fs2p5 runs) are held. When a resume variant reaches 28 V, its Vd028 state is copied to `stress/fsmesh/sin_fs2p5/fx_sin_fs2p5_Vd028.00.str.gz` and the tasks are released (`scontrol release 54018786_[6-11]`).
+  - **fxFsMeshResume 54243913** (2 tasks, commit 5a7f2ef, Ian approved): solver-side resumes of the SiN fs2p5 stress from its 7 V state, each saving into its own folder. At 09:43 on Dec 5, variant a (dampValue 0.02, stressStep 0.5) had states to 13 V and variant b (stressStep 0.25, retryDepth 10) to 19 V; since 01:00 variant b took about 1.5 h per volt and variant a about 3 h per volt. At that pace variant b needs about 14 h more to reach 28 V.
+  - **fxFsMeshLoad 54018786** (14 tasks): the fxFieldStrike1 lines on fs5 and fs2p5. Tasks 0-5 (SiN fs5) and 12-13 (HighK fs5, 3.9 and 4.2 h) are done. Tasks 6-11 (the fs2p5 runs) are held. When a resume variant reaches 28 V, its Vd028 state is copied to `stress/fsmesh/sin_fs2p5/fx_sin_fs2p5_Vd028.00.str.gz` and the tasks are released (`scontrol release 54018786_[6-11]`).
   - States are saved in the HPG home (`/home/ianstafford/blue/ee1/ianstafford/stress/fsmesh/`, `analysis/radparams.HOMELIB`), because the ee1 `/blue` is at quota ([[stress-library]]).
-  - The load tasks copy `model/` from the HPG main checkout when they start. The clean-up branch is checked out separately (`HEMTRAD-wt/cleanup`), so they get the unchanged model.
-- **Code clean-up verification** (branch `cleanup-dec03`): baseline on main 54247315 / 54247316 / 54247317 (radIV, seeIV, pulsedIV) against the branch 54247318 / 54247319 / 54247320, with a 2 h limit. A pass means every output and normalised log is byte-identical (`analysis/cleanupCompare.py`, test set 643fcd4). Verification is running; the merge into main is pending.
+- **The HPG main checkout stays at the pre-merge code until tasks 54018786_6-11 have all started.** A queued or held array task runs the batch script saved at submission, but `sweeps/radIV.slurm` copies the `model/` files and builds `radIV_task.tcl` from `$REPO/drivers/radIV.tcl` when the task starts. Tasks 6-11 were submitted on Dec 3 with the old `radIV.slurm`, which does not copy `biasRetry.tcl`; the merged `radIV.tcl` sources it, so after a pull they would crash at once. General rule: before a `git pull` on HPG, check for queued or held radIV.slurm tasks whose saved batch script predates a change in the files the driver needs.
+
+**Next:** when a resume variant reaches 28 V, copy its Vd028 state and release tasks 6-11; once all six have started, pull the HPG main checkout; then read fs2p5 against fs5 and the library. What the research does after the mesh check is Ian's call (Open decisions).
 
 **Storage (Dec 4,** [[hpg-workflow]]**):** the ee1 group's `/blue` is at its 1 TB quota (1024 G; Ian's share 13.4 GB), so nothing new can be written there. New run folders and states go to the HPG home, which had 17 of 40 GB used. Deletion candidates were put to Ian (below); nothing has been deleted.
 
-**Done Nov 20 to Dec 4:**
+**Done Nov 20 to Dec 5:**
 - the FP contact fix and both damage-scale refits;
 - the fixed-box library, the mesh stresses and every remake: the Nov 11-based set, the 262 tasks of the 28 V rounds (260 completed, 2 cancelled), fxNoCut28, the strike maps and fields;
 - the HfO2 calibration recheck (no refit);
 - the contrast analysis and fxFieldStrike1;
 - the data pack (Nov 30; revision Dec 1);
 - the fixed-contact figure remakes and the step-mechanism re-check (55bbe89);
-- the dashboard's repo copy, with day pages to Dec 4 (9cd39be).
+- the dashboard's repo copy, with day pages to Dec 5 (9cd39be; Dec 5 page 0bf6e17, published as Version 24);
+- the fs5 half of the field-scaled mesh check (fxFsMeshLoad 54018786 tasks 0-5 and 12-13, read Dec 5);
+- the code clean-up, merged Dec 5 (45b9c31). A pass meant every output file and normalised SLURM log byte-identical (`analysis/cleanupCompare.py`, test sets `sweeps/params_cleanupVerify*.txt`). The Dec 4 baseline on main (54247315 / 54247316 / 54247317: radIV, seeIV, pulsedIV) against the branch (54247318 / 54247319 / 54247320), 2 h limit: seeIV and pulsedIV 32 PASS; radIV tasks 0-2 and 6-9 PASS (task 6 gives up at Vd 2.75 on purpose); tasks 3-5 were cut by the 2 h limit (3 and 5 on both sides, 4 on the branch only; the baseline's task 4 finished in 1 h 54 min), with logs identical up to the cut. Their 6 h rerun on Dec 5 (baseline 54300382 against the branch 54300383) completed in 1.0-1.8 h: 22 PASS 0 FAIL. Task 3's four "UMFPACK ... out of memory" lines each sit inside a failed retry step (caught, restored, bisected), identical on both sides at a peak RSS of 4.0 of 8 GB: the normal 2D retry path, not a RAM limit or a crash.
 
 The results are under Current answers below.
 
 ## Open decisions for Ian
 
 - **Research direction after the mesh check.** The Nov 25 options were:
-  1. mesh-check the single-strike two-drop SiN cases (running now);
+  1. mesh-check the single-strike two-drop SiN cases (fs5 read Dec 5: the second drop does not hold; fs2p5 running);
   2. accept the contrast-without-staircase result and look to partial-width 3D ([[3d-plan]]);
   3. something else.
 
   So far neither strike law gives both a SiN staircase and a flat HighK ([[step-search-28v]], [[model-caveats]]).
 - **The unbiased device's irradiation bias.** Ian recalls the gate at −10 V with no drain bias. The local data files hold no record of it, so it is unconfirmed. fxStrikeField28 used Vg −10 / Vd 0 for its control. In the model that bias leaves essentially no stress damage: the head-edge field is 7.8e3 V/cm on SiN, against 8.8e5 V/cm biased ([[see-plan]]).
 - **SiN stress at the R35 bias.** The strike transients seeGen1 and seeGen2 use the slide-legend gate bias for R35; the rad model still stresses both decks at Vg −10. Rerun the SiN stress at the R35 bias? Open since Oct 29 ([[see-plan]]).
-- **The unpushed branch `explore/dam-threshold`** (radEth1, job 52000451, Nov 19). It holds a threshold damage law (`damEth`, `damN0`) in 3 commits that exist only in the workstation clone `~/HEMTRAD-threshold`. The run used the old box and was never analysed. It is recorded in `sweeps/README.md` ("The radEth1 run"). [[cleanup-plan]] still lists it as untraced; that note is stale until it is updated after the clean-up merge (Waiting on). What to do with the branch is Ian's call.
+- **The unpushed branch `explore/dam-threshold`** (radEth1, job 52000451, Nov 19). It holds a threshold damage law (`damEth`, `damN0`) in 3 commits that exist only in the workstation clone `~/HEMTRAD-threshold`. The run used the old box and was never analysed. It is recorded in `sweeps/README.md` ("The radEth1 run"). The Nov 20 audit in [[cleanup-plan]] lists it as untraced; the trace is that `sweeps/README.md` entry. What to do with the branch is Ian's call.
 - **HPG storage deletions** (put to Ian on Dec 4; [[hpg-workflow]], [[stress-library]]):
-  - in the HPG home: four FLOOXS core files (5.0 GB; three in `HEMTRAD-wt/rad-model/results/20261102_seeSmoke3`, one in `sensitivityAnalysis`), the old worktrees `HEMTRAD-wt` (4.4 GB) and `sensitivityAnalysis` (1.5 GB). `HEMTRAD-wt` also holds the radEth1 run directory and, since Dec 4, the clean-up worktree.
+  - in the HPG home: four FLOOXS core files (5.0 GB; three in `HEMTRAD-wt/rad-model/results/20261102_seeSmoke3`, one in `sensitivityAnalysis`), the old worktrees `HEMTRAD-wt` (4.4 GB) and `sensitivityAnalysis` (1.5 GB). `HEMTRAD-wt` also holds the radEth1 run directory and, since Dec 4, the clean-up worktree `HEMTRAD-wt/cleanup` (branch `cleanup-dec03`, merged Dec 5) with its test results.
   - on `/blue`: the old-box stress library (2.3 GB) and the old mesh-check states (1.2 GB), which load only with `fpBoxOld=1`.
 
 ## Waiting on
 
 - **A fs2p5 resume variant to reach 28 V.** That releases tasks 6-11.
-- **The clean-up verification, then the merge into main.** After it, the notes that describe the code are updated: [[cleanup-plan]], [[drivers]], [[retry-bisection]], [[local-runs]] and [[levers]].
+- **All six of tasks 54018786_6-11 to start.** Then the HPG main checkout is pulled to the merged code (Now).
 - **Ian: reset of the laptop clone** after the Nov 19 history purge (`git fetch origin && git reset --hard origin/main`). It is not logged as done.
 - **A comprehensive measured dataset** (same-device pre/post). After it: a final summary of what in the rad model is empirical and what is fitted.
 
@@ -89,7 +95,7 @@ The results are under Current answers below.
     - SiN has one drop in most runs, and two only with a single strike at base 8e17 (band 2e17: 282 → 152 at 1.0-1.3 V and 328 → 231 at 6.8-8.0 V);
     - two or three strikes in y 0.47-0.65 µm act as one pocket.
 
-    The two-drop case ran on the library mesh, which is not refined at its strike (5.5-10 nm over y 0.48-0.63, [[mesh]]). Its mesh check is running (see Now).
+    The two-drop case ran on the library mesh, which is not refined at its strike (5.5-10 nm over y 0.48-0.63, [[mesh]]). On the fs5 mesh (5 nm at the strike) its second drop does not hold; fs2p5 is running (see Now).
   - So neither strike law gives both a SiN staircase and a flat HighK ([[model-caveats]]).
 - **Why the strike curves step** ([[step-mechanism]]).
   - **Pockets in series:** each damaged spot (the stress band at y 0.45-0.72 µm, and each strike) is a partly depleted pocket of the 2DEG. The pockets sit in series and share the drain voltage.
@@ -99,7 +105,7 @@ The results are under Current answers below.
   - **Caveat:** FLOOXS `print1d` resamples cuts to 500 points, so spacings read from cuts are unreliable ([[flooxs-gotchas]]).
 - **Stress library** ([[stress-library]]).
   - **Fixed-box library:** fpFixStress 52134552, `/blue/ee1/ianstafford/stress/fpfix/`. It holds a state every volt to 28 V at Vg −10 on both decks, on the 93,080-point library mesh; SiN took 47.8 h.
-  - **Fixed-box mesh states:** m5fix and m2p5 (fpFixMesh 52135538), m10 (fxMeshStressM10 52357005), and fs5 and fs2p5 in the HPG home (running, see Now).
+  - **Fixed-box mesh states:** m5fix and m2p5 (fpFixMesh 52135538), m10 (fxMeshStressM10 52357005), and in the HPG home fs5 (both decks, to 28 V) and fs2p5 (SiN, being resumed, see Now).
   - **Old box:** the old-box library (stressLib 51459840, to 84 V) and the old mesh-check states load only with `fpBoxOld=1`. radIV refuses a state whose box differs from the run's.
 - **Strike count at the 17 V stress** (fxRadStrikeN 52357003: fixed contact, Nov 11 levers at the refit scale).
   - **SiN:** a strike adds no new step. It moves the one drop later and makes it smaller: 414 → 306 mA/mm at 1.6-2.0 V without strikes, 414 → 346 at 1.9-2.3 V with 3. Id at 10 V is 454-459 mA/mm.
@@ -178,4 +184,4 @@ The results are under Current answers below.
   - the passivation fill fraction is unknown ([[insulator-traps]]), and the access-region mesh is too coarse for narrow traps ([[mesh]]);
   - is a trap blob ~2 µm into the access region physically plausible? ([[static-era-lessons]])
 
-The history is in `progress.md` (the dated log) and in the work-log dashboard (https://claude.ai/artifact/7gwNdzD3SysL7TP9swRkEd, [[dashboard]]; repo copy to Dec 4 in 9cd39be). Update this note when a result changes the picture.
+The history is in `progress.md` (the dated log) and in the work-log dashboard (https://claude.ai/artifact/7gwNdzD3SysL7TP9swRkEd, [[dashboard]]; repo copy to Dec 5 in 0bf6e17). Update this note when a result changes the picture.

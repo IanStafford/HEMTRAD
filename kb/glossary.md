@@ -1,17 +1,18 @@
 ---
 title: Glossary
 tags: [reference]
-date: 2026-12-04
+date: 2026-12-05
 ---
 # Glossary
 
 ## Device and general
 - **2DEG** — two-dimensional electron gas at the AlGaN/GaN interface, x = 0.015 µm. See [[device-structure]].
-- **HighK / SiN deck** — HighK is the deck material for the HfO2 passivation (εr 35, `model/rfdevice.tcl`); the SiN deck (`model/rfdevice_SiN.tcl`, lever `deviceDeck`) has Nitride in its place ([[device-structure]]).
+- **HighK / SiN deck** — HighK is the deck material for the HfO2 passivation (εr 35, `model/rfdevice.tcl`); the SiN deck (`model/rfdevice_SiN.tcl`, lever `deviceDeck`) has Nitride in its place ([[device-structure]]). **`passMat`** — the deck lever behind both (`HighK` default, `Nitride`): `rfdevice_SiN.tcl` is a wrapper that sets it to Nitride and sources `rfdevice.tcl` (since 2026-12-05), and `rfdevice3d.tcl` takes the same lever ([[levers]]).
 - **HPD** — the HfO2-passivated device of the measured rad set, which the HighK deck stands in for ([[rad-model]]). In the decks `HPD_Thick` (0.1 µm) is the HighK layer over the T-gate head.
 - **fpBox / `fpBoxOld`** — the FP contact box. `fpBoxOld` 0 (default since 2026-11-20) builds a box matching the FP metal; 1 rebuilds the old box, which also covered the drain half of the T-gate head. radIV writes `fpBox=fixed|old` into each saved state's settings file and refuses to load a state whose box differs from the run's ([[fp-contact-fix]]).
 - **HPG** — HiPerGator, UF's cluster ([[hpg-workflow]]). **ee1-b** — the group's burst QOS (~171 CPUs).
 - **FANGS / flooxs-pyplot** — Ian's private port of FLOOXS (repo `flooxs-pyplot`, called FANGS): matplotlib plot windows, a regression suite, the STRUMPACK solver and threaded assembly ([[repo-locations]], [[flooxs-pyplot-regression]]). **HEMTRAD-FANGS** is a separate private copy of this model on FANGS (`~/HEMTRAD-FANGS`). It ran the 3D brick-gradient probe and the FANGS 3D reruns ([[3d-plan]]).
+- **RETRY / Reach / Ramp** — a bias step that fails is undone (`device store` / `device restore`) and bisected; each bisection logs a `RETRY … failed` line. `Reach` and `Ramp` are the procs that do it in radIV and seeIV, shared in `drivers/biasRetry.tcl` since 2026-12-05; pulsedIV and fieldPlate have their own copies ([[retry-bisection]]).
 
 ## Pulsed-IV era (Sep 23 – Oct 23)
 - **Run F** — the reference trap set: `trapPeak` 4e18, `trapSigma` 0.04, `trapLevel` 0.55, `hotEb` 0.5, `hotTau` 1.3e-13 at x = 0, y = 0.2 µm. See [[run-F]].

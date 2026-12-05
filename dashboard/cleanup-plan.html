@@ -74,10 +74,10 @@ details.slice>summary:focus-visible{outline:2px solid var(--accent);outline-offs
   <p class="lede">A staged, behaviour-preserving plan to make the code and knowledge base easier to read, plus the conflicts found in the KB. Every finding was checked by a second, independent reviewer.</p>
   <div class="stats"><span><b>156</b> findings</span><span><b>155</b> kept</span><span><b>115</b> confirmed</span><span><b>40</b> confirmed with corrections</span><span><b>1</b> refuted</span></div>
 </header>
-<nav class="rail" aria-label="Contents"><a href="#status-2026-11-20-evening">Status (2026-11-20 evening)</a><a href="#1-decisions-for-ian-before-any-clean-up">1. Decisions for Ian (before any clean-up)</a><a href="#2-stage-1-docs-kb-and-comments-no-behavi">2. Stage 1: docs, KB and comments (no behaviour change)</a><a href="#3-stage-2-safety-rails-small-behaviour-p">3. Stage 2: safety rails (small, behaviour-preserving)</a><a href="#4-stage-3-refactors-each-with-a-regressi">4. Stage 3: refactors, each with a regression test</a><a href="#5-stage-4-moves-to-archive-readme-per-fo">5. Stage 4: moves to archive/ (README per folder; update references in the same commit)</a><a href="#6-kb-issues-and-conflicts">6. KB issues and conflicts</a><a href="#7-suggested-order">7. Suggested order</a><a href="#refuted">Refuted</a><a href="#appendix">Appendix: all findings</a></nav>
+<nav class="rail" aria-label="Contents"><a href="#status-2026-12-05">Status (2026-12-05)</a><a href="#1-decisions-for-ian-before-any-clean-up">1. Decisions for Ian (before any clean-up)</a><a href="#2-stage-1-docs-kb-and-comments-no-behavi">2. Stage 1: docs, KB and comments (no behaviour change)</a><a href="#3-stage-2-safety-rails-small-behaviour-p">3. Stage 2: safety rails (small, behaviour-preserving)</a><a href="#4-stage-3-refactors-each-with-a-regressi">4. Stage 3: refactors, each with a regression test</a><a href="#5-stage-4-moves-to-archive-readme-per-fo">5. Stage 4: moves to archive/ (README per folder; update references in the same commit)</a><a href="#6-kb-issues-and-conflicts">6. KB issues and conflicts</a><a href="#7-suggested-order">7. Suggested order</a><a href="#refuted">Refuted</a><a href="#appendix">Appendix: all findings</a></nav>
 <main>
 <p>Published page: https://claude.ai/artifact/QTDF84jNysUWQcsTfsswKp (rebuild with <code>python3 dashboard/build_cleanup_page.py</code>, then republish <code>dashboard/cleanup-plan.html</code>).</p>
-<p><strong>How this was made.</strong> Seven readers each surveyed one slice of the repo: drivers, model, <code>analysis/genRadStudy.py</code>, the other analysis scripts, sweeps / bin / layout, the KB results notes, and the rest of the KB. A separate skeptic then re-checked every finding against the files. Of 156 findings, 155 survived (115 confirmed, 40 confirmed with corrections) and 1 was refuted. IDs (DRV-, MOD-, GEN-, AN-, LAY-, KB-R-, KBC-) refer to the appendix. <strong>Nothing has been changed yet.</strong> Every step below is behaviour-preserving unless it says otherwise, and each code stage has an acceptance test.</p>
+<p><strong>How this was made.</strong> Seven readers each surveyed one slice of the repo: drivers, model, <code>analysis/genRadStudy.py</code>, the other analysis scripts, sweeps / bin / layout, the KB results notes, and the rest of the KB. A separate skeptic then re-checked every finding against the files. Of 156 findings, 155 survived (115 confirmed, 40 confirmed with corrections) and 1 was refuted. IDs (DRV-, MOD-, GEN-, AN-, LAY-, KB-R-, KBC-) refer to the appendix. Nothing had been changed when the plan was written; the Status section says what is done. Every step below is behaviour-preserving unless it says otherwise, and each code stage has an acceptance test.</p>
 <p><strong>Baseline facts the plan relies on:</strong></p>
 <ul>
 <li><code>genRadStudy.py</code> run on a clean <code>git archive</code> copy reproduces all 55 params files it writes byte-for-byte.
@@ -86,7 +86,7 @@ details.slice>summary:focus-visible{outline:2px solid var(--accent);outline-offs
 </li>
 <li>No wikilink in the KB is broken.
 </li></ul>
-<h2 id="status-2026-11-20-evening">Status (2026-11-20 evening)</h2>
+<h2 id="status-2026-12-05">Status (2026-12-05)</h2>
 <ul>
 <li><strong>Decisions answered (Ian):</strong>
 <ul>
@@ -122,35 +122,31 @@ details.slice>summary:focus-visible{outline:2px solid var(--accent);outline-offs
 <li><code>sweeps/README.md</code>, an index of every params file against its runs and job IDs.
 </li></ul>
 </li>
-<li><strong>Not done:</strong> stage 3d (fold <code>rfdevice_SiN.tcl</code> into <code>rfdevice.tcl</code> with a <code>passMat</code> lever), held until the fixed-box results settle; one retry/bisection helper (deferred, needs a template change).
-</li>
-<li><strong>For Ian (would change behaviour):</strong>
+<li><strong>Stage 3d, the retry helper (3e) and the three behaviour items done, merged into <code>main</code> on 2026-12-05 as 45b9c31</strong> (branch <code>cleanup-dec03</code>, commit c8e83aa on 643fcd4; code diff <code>git diff 643fcd4 c8e83aa</code>):
 <ul>
-<li>wrap the 2D DamageIn <code>print1d</code> in a <code>catch</code> like the other cuts;
+<li>3d: <code>model/rfdevice.tcl</code> has the lever <code>passMat</code> (<code>HighK</code> default, or <code>Nitride</code>; any other value is an error) for its three passivation regions. <code>model/rfdevice_SiN.tcl</code> is now a thin wrapper: it sets <code>passMat Nitride</code> (and stops with an error if the caller set anything else) and sources <code>rfdevice.tcl</code> from its own folder, so <code>deviceDeck=rfdevice_SiN.tcl</code> works as before. Both 2D decks share named literals (<code>GateIns_Thick</code> 0.005, <code>SD_Ext</code> 0.125), a coordinate table, and one contact proc <code>HEMT_ContactBias</code>, which radIV.tcl calls after a <code>struct infile</code> instead of its own copy of the five contact lines. <code>model/rfdevice3d.tcl</code> (its <code>passMat</code> lever already existed, same values) got the same literals, coordinate table and proc (<span class="wl">levers</span>, <span class="wl">device-structure</span>).
 </li>
-<li>the damList loop <code>foreach {k v}</code> overwrites the model's global <code>k</code> (Boltzmann constant), so a future proc that reads <code>k</code> after a damList run would break;
+<li>3e: <code>drivers/biasRetry.tcl</code> holds the one bias-step retry (<code>SaveState</code> / <code>RestoreState</code>, <code>TryBias</code>, <code>Reach</code>, <code>Ramp</code>); radIV.tcl and seeIV.tcl source it from their own folder, and <code>sweeps/radIV.slurm</code> copies it into every task folder. pulsedIV.tcl and fieldPlate.tcl keep their own variants (<span class="wl">retry-bisection</span>).
 </li>
-<li>archived <code>trapPlot.tcl</code> still writes to the root <code>figures/</code>;
+<li>The three behaviour items of the former "For Ian" list (Ian, 2026-12-03: finish the clean-up): the 2D DamageIn cut goes through the <code>Cut</code> proc, inside a <code>catch</code> like the other cuts; the damList loop uses <code>damLever</code> / <code>damValue</code>, so the model's global <code>k</code> (Boltzmann constant) stays intact; the archived <code>trapPlot.tcl</code> writes into <code>archive/static_mobility/figures/</code>.
 </li>
-<li>unify the inline colour ramps (AN-14);
-</li>
-<li>one CLI convention for the scripts (AN-12).
+<li>AN-14 (shared style constants in <code>analysis/common.py</code>) and AN-12 (one CLI convention) done in d6fcfbf (2026-12-04): 89 cases identical (stdout, files, PNG pixels) (<span class="wl">analysis-scripts</span>).
 </li></ul>
 </li>
-<li><strong>Still open:</strong>
+<li><strong>Verification on HPG (behaviour-preserving = every output file and normalised SLURM log byte-identical, <code>analysis/cleanupCompare.py</code>; test sets <code>sweeps/params_cleanupVerify*.txt</code>, run names in <code>sweeps/README.md</code>):</strong>
 <ul>
-<li>The run <code>20261119_radEth1</code> (job 52000451, dam-threshold worktree) has no params file or progress.md entry.
+<li>Dec 4, 2 h limit: baseline (main) 54247315 radIV / 54247316 seeIV / 54247317 pulsedIV against the branch 54247318 / 54247319 / 54247320. seeIV and pulsedIV: 32 PASS. radIV tasks 0-2 (pre, both decks, <code>fpBoxOld=1</code>), 6 (give-up test, <code>IDVD GAVE UP at Vd=2.75</code> on purpose), 7 (damList) and 8-9 (3D HighK and Nitride) PASS. Tasks 3-5 (short SiN and HighK stresses, retry test) were cut by the 2 h limit (3 and 5 on both sides; 4 only on the branch, whose node ran four tasks, while the baseline's task 4 finished in 1 h 54 min), with the logs identical up to the cut.
 </li>
-<li>testRegister rounds stop at H.
+<li>Dec 5, tasks 3-5 again with 6 h: baseline 54300382 (<code>20261205_cleanupBase35</code>) against the branch 54300383 (<code>20261205_cleanupNew35</code>). All COMPLETED in 1.0-1.8 h with <code>RADIV DONE</code>: 22 PASS, 0 FAIL. Task 3 has four <code>UMFPACK ... ERROR: out of memory</code> / <code>Error in UMFPACK numeric factorization</code> lines, each inside a failed retry step (caught, <code>RETRY ... failed</code>, <code>device restore</code>, bisection goes on), identical on both sides at a peak RSS of 4.0 of 8 GB: the normal 2D retry path, not RAM and not a crash (<span class="wl">sweep-pattern</span>).
 </li>
-<li>CLAUDE.md §0 ("run everything from the repo root") vs the scratch-folder advice for local radIV / seeIV runs.
-</li>
-<li>Whether radPlot1 (static-era-lessons) is measured.
-</li>
-<li>The seeGen deposited-charge unit check in see-plan.
-</li>
-<li>The 3d-plan on-axis density figure.
+<li>So every test of the three sets is byte-identical to the end. The CRLF model files were not touched.
 </li></ul>
+</li>
+<li><strong>After the merge:</strong> the HPG main checkout stays at the pre-merge code (643fcd4) until the held fxFsMeshLoad tasks 54018786_6-11 have started, because they run the <code>radIV.slurm</code> saved at their submission (Dec 3), which does not copy <code>biasRetry.tcl</code> (<span class="wl">sweep-pattern</span>). The HPG worktree <code>HEMTRAD-wt/cleanup</code> (branch <code>cleanup-dec03</code>) still holds the test results; whether to remove it is one of Ian's storage decisions (<span class="wl">hpg-workflow</span>).
+</li>
+<li><strong>The six items left open on 2026-11-20 are done</strong> (Dec 3-4): the radEth1 run is recorded in <code>sweeps/README.md</code> (its params file is only on the unpushed branch <code>explore/dam-threshold</code>; what to do with that branch is Ian's decision); testRegister covers rounds A-K and fxFieldStrike1; <span class="wl">local-runs</span> states the scratch-folder exception to <code>CLAUDE.md</code> §0 for local radIV / seeIV runs; <code>radPlot1</code> is a simulated curve (<span class="wl">static-era-lessons</span>); see-plan has the deposited-charge unit check; 3d-plan has the on-axis density.
+</li>
+<li><strong>Still open:</strong> only low-severity appendix items that were never tracked one by one, e.g. <code>vdc_sin.log</code> still at the repo root (LAY-8), no <code>.gitattributes</code> for the CRLF files (LAY-17, optional), the whitespace-only commit (MOD-19).
 </li></ul>
 <h2 id="1-decisions-for-ian-before-any-clean-up">1. Decisions for Ian (before any clean-up)</h2>
 <div class="decisions"><ol>
@@ -344,8 +340,8 @@ details.slice>summary:focus-visible{outline:2px solid var(--accent);outline-offs
 <tr><td>a</td><td><code>analysis/common.py</code>: CSV readers and column constants, label index, one drop finder with both modes, collapse classifier, REF registry for the reference curves (pre-irradiation, Nov 11, onsetField3, Run F), style palettes; <code>radMetrics.py</code> becomes a re-export shim</td><td>AN-1, -3, -5, -6, -7, -14, -15, -20</td><td>Rerun every script that used the moved helpers on the same inputs; printed tables and CSVs identical; figures checked by eye</td></tr>
 <tr><td>b</td><td><code>genRadStudy.py</code> → <code>analysis/radparams.py</code> (constants and builders, no side effects) + one function per study + a study registry (params file, run dirs, job IDs, driver, status); derived studies read their parents' rows in memory; rename the "FINAL*" base sets by source and date</td><td>GEN-1, -4 to -8, -11 to -13</td><td><code>git archive HEAD</code> copy, run, <code>diff -rq sweeps/</code>: no difference in all 55 generated files</td></tr>
 <tr><td>c</td><td><code>radIV.tcl</code> in stage order: header; lever block grouped by stage, with a "legacy, kept for old params files" group (DRV-9); model and deck; stress (split the 115-line if/elseif); DamageIn with small procs for the cap, field scaling, Gaussian sum and solve-or-restore; measurement</td><td>DRV-3, -5, -6, -9, -13</td><td>Local before/after <code>cmp</code> of <code>_summary.txt</code>, <code>_IdVd.csv</code> and <code>_cuts.txt</code> for (1) a pre run, (2) a short stress + damage + Id-Vd, (3) stressLoad + damGauss + damGaussF + vdCuts. Lever defaults stay before <code>source GaN_modelfile_masterD</code>; no line may start with <code>window</code> (radIV.slurm blanks those)</td></tr>
-<tr><td>d</td><td><strong>After the fix tests (decision 1 done).</strong> Decks: a <code>passMat</code> lever folds <code>rfdevice_SiN.tcl</code> into <code>rfdevice.tcl</code> (they differ in 3 region lines); a coordinate table and named literals (<code>FP2</code> is an offset, not a length; the gate-insulator 0.005); a shared contacts block; keep <code>rfdevice3d.tcl</code> in sync</td><td>MOD-3, -4, -6, -14, -17</td><td>Commit before the change; HighK and SiN pre Id-Vg / Id-Vd byte-identical locally; <code>file</code> check on the CRLF files</td></tr>
-<tr><td>e</td><td>Deferred: one retry/bisection helper shared by the drivers. There are four variants today. radIV.slurm copies only the driver into the task directory, so this needs a template change</td><td>DRV-12</td><td>Document the four variants in retry-bisection.md now</td></tr>
+<tr><td>d</td><td><strong>Done, merged 2026-12-05 (45b9c31); see Status.</strong> Planned after the fix tests (decision 1 done). Decks: a <code>passMat</code> lever folds <code>rfdevice_SiN.tcl</code> into <code>rfdevice.tcl</code> (they differ in 3 region lines); a coordinate table and named literals (<code>FP2</code> is an offset, not a length; the gate-insulator 0.005); a shared contacts block; keep <code>rfdevice3d.tcl</code> in sync</td><td>MOD-3, -4, -6, -14, -17</td><td>Commit before the change; HighK and SiN pre Id-Vg / Id-Vd byte-identical locally; <code>file</code> check on the CRLF files</td></tr>
+<tr><td>e</td><td><strong>Done for radIV and seeIV, merged 2026-12-05 (45b9c31): <code>drivers/biasRetry.tcl</code>, which <code>radIV.slurm</code> now copies into each task folder; pulsedIV.tcl and fieldPlate.tcl keep their own.</strong> Planned as: one retry/bisection helper shared by the drivers. There were four variants. radIV.slurm copied only the driver into the task directory, so this needed a template change</td><td>DRV-12</td><td>Document the four variants in retry-bisection.md now</td></tr>
 </tbody></table></div>
 <h2 id="5-stage-4-moves-to-archive-readme-per-fo">5. Stage 4: moves to archive/ (README per folder; update references in the same commit)</h2>
 <ul>

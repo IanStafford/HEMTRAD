@@ -1,7 +1,7 @@
 ---
 title: Why the 28 V strike curves step
 tags: [results, rad-model, strikes, mechanism]
-date: 2026-12-04
+date: 2026-12-05
 source: progress.md 2026-11-19 and 2026-11-24; commit 55bbe89 (fixed-contact re-check, 2026-12-03, figures and scripts); HPG jobs radStepDiag 51998840, radStepDiag5b 52018703, meshChkLoad_m5fix 51939192 (old box); fxRadStepDiag 52610361, fxRadStepDiag5 52610362, fpFixScale28 52385669, fpFixScale28b 52585664 (fixed contact); old-box reading fact-checked by three independent agents (workflow wf_0a18b21d-f13)
 ---
 # Why the 28 V strike curves step (each drop is one damaged spot switching)
@@ -129,6 +129,6 @@ Fixed-contact version: `figures/rad/fpfix/pocket_volts_fixed.png` and the table 
 - Why the drain-side pocket switches first.
 - Why the second-stage switch is missing on the 5 nm mesh (old box and fixed contact).
 - The 2.5 nm mesh. On the fixed contact the plain-strike series ran at 2.5 nm (trap 0.40 / 7e18: 1 / 2 / 3 drops at both 5 and 2.5 nm; 0.30 / 8e18: 2 / 3 / 3 at 5 nm, 1 / 2 / 3 at 2.5 nm; [[step-search-28v]]). Those runs (fxRadStepM3 52610365) recorded vdCuts, but the pocket analysis has not been run on them. The 5 nm m5fix B_N2 and A_N3 cases have no vdCuts run on either geometry.
-- The field-scaled strikes: fxFieldStrike1 52761027 ran with `vdCuts=0` (no per-Vd cuts), so a pocket analysis of the field-scaled strikes needs a vdCuts rerun (fxFsMeshLoad 54018786 also has `vdCuts=0`). Their two-drop single-strike cases are being mesh-checked on fs5 / fs2p5 ([[step-search-28v]]).
+- The field-scaled strikes: fxFieldStrike1 52761027 ran with `vdCuts=0` (no per-Vd cuts), so a pocket analysis of the field-scaled strikes needs a vdCuts rerun (fxFsMeshLoad 54018786 also has `vdCuts=0`). On fs5 (true 5 nm) the first drop of their two-drop single-strike cases holds and the second does not; fs2p5 is still to come ([[step-search-28v]]).
 
 Related: [[step-search-28v]], [[hot-electron-capture]], [[trap-model]], [[rad-literature-steps]], [[fp-contact-fix]].

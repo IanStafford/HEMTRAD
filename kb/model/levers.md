@@ -1,12 +1,12 @@
 ---
 title: Levers
 tags: [model, reference]
-date: 2026-11-20
-source: model/GaN_modelfile_masterD, model/GaN.tcl, model/Metal.tcl, model/Continuity.tcl, model/Poisson.tcl, model/rfdevice.tcl, model/rfdevice_SiN.tcl, model/rfdevice3d.tcl, drivers/pulsedIV.tcl, drivers/radIV.tcl, drivers/seeIV.tcl, drivers/calibIdVg.tcl, drivers/fieldPlate.tcl, sweeps/params_*.txt
+date: 2026-12-05
+source: model/GaN_modelfile_masterD, model/GaN.tcl, model/Metal.tcl, model/Continuity.tcl, model/Poisson.tcl, model/rfdevice.tcl, model/rfdevice_SiN.tcl, model/rfdevice3d.tcl, drivers/pulsedIV.tcl, drivers/radIV.tcl, drivers/seeIV.tcl, drivers/biasRetry.tcl, drivers/calibIdVg.tcl, drivers/fieldPlate.tcl, sweeps/params_*.txt
 ---
 # Levers
 
-A lever is a Tcl variable that a driver, a wrapper or a sweep task sets before the model file or the deck is sourced. Every lever has an `info exists` default or is optional (unset = old behaviour). The defaults below were read from the `info exists` lines of each file on 2026-11-20. In a `radIV.slurm` params line the last value of a repeated lever wins ([[sweep-pattern]]). Drivers are described in [[drivers]].
+A lever is a Tcl variable that a driver, a wrapper or a sweep task sets before the model file or the deck is sourced. Every lever has an `info exists` default or is optional (unset = old behaviour). The defaults below were read from the `info exists` lines of each file on 2026-11-20; the deck levers and `damList` were rechecked on 2026-12-05, after the code clean-up was merged into main (45b9c31). In a `radIV.slurm` params line the last value of a repeated lever wins ([[sweep-pattern]]). Drivers are described in [[drivers]].
 
 ## Per-driver defaults
 
@@ -65,12 +65,12 @@ Each driver sets some levers before it sources the model file, so the same lever
 
 | Lever | Decks | Default | Meaning |
 |---|---|---|---|
-| `deviceDeck` | (driver lever) | rfdevice.tcl in every driver | Deck file name inside `modelDir`: `rfdevice.tcl` (HighK), `rfdevice_SiN.tcl` or `rfdevice3d.tcl` (3D, with radIV `deviceDim 3`). Give the bare file name: drivers source `[file join $modelDir $deviceDeck]`, so `model/rfdevice_SiN.tcl` would resolve to `model/model/…` |
+| `deviceDeck` | (driver lever) | rfdevice.tcl in every driver | Deck file name inside `modelDir`: `rfdevice.tcl` (HighK, `passMat` default), `rfdevice_SiN.tcl` (SiN: a wrapper that sets `passMat Nitride` and sources `rfdevice.tcl`) or `rfdevice3d.tcl` (3D, with radIV `deviceDim 3`). Give the bare file name: drivers source `[file join $modelDir $deviceDeck]`, so `model/rfdevice_SiN.tcl` would resolve to `model/model/…` |
 | `meshY` | all three | unset | Local mesh refinement, `{y spacing y spacing ...}` in µm. Lines needn't be in order. FLOOXS grades the spacing only between neighbouring lines, so a deck line inside a patch keeps its own spacing: rightFP (y 0.725, 20 nm) and DrainT (0.485, 10 nm) break any patch around them (the library's '5 nm at 0.8' is 15 nm). Cancel them with helper lines just beside them (e.g. 0.72/0.73 at 5 nm); a meshY line exactly on a deck line makes zero-area faces and FLOOXS aborts ([[stress-library]], [[mesh]]) |
 | `bot2d` | 2D | unset = 7.5 | Buffer depth (µm), for 3D comparisons (2026-11-12; rad3dRod, rad3dSolve) |
 | `yCoarse` | 2D and 3D | 1.0 | Factor on the 0.05 µm spacing of the outer y lines (source end and the drain-gate line) |
 | `fpBoxOld` | all three | 0 = fixed | The FP contact box (2026-11-20). The pre-fix box also covered the drain half of the T-gate head, which held part of the gate metal at the FP potential ([[fp-contact-fix]]). 0 builds a box matching the FP metal; 1 rebuilds the old box, only to reproduce pre-2026-11-20 runs. The new default changes behaviour on purpose (Ian: fix the bug). radIV writes `fpBox=fixed|old` into every saved stress state's settings file, and stressLoad / stressResume refuse a state whose box differs from the run's fpBoxOld (no entry = old) |
-| `passMat` | 3D | HighK | Passivation above the gate nitride: `HighK` or `Nitride` ([[3d-plan]]) |
+| `passMat` | 2D and 3D | HighK | Material of the three passivation regions above the gate nitride (beside the T-gate head on both sides, and the layer between the head and the FP): `HighK` (the HfO2 deck) or `Nitride` (the SiN deck). `rfdevice.tcl` stops with an error on any other value; `rfdevice3d.tcl` does not check it. In 2D, pick the passivation with `deviceDeck`, not by setting passMat: since the clean-up merge (45b9c31, 2026-12-05; written 2026-12-03 as stage 3d of [[cleanup-plan]]) `rfdevice_SiN.tcl` is a thin wrapper that sets passMat to Nitride and sources `rfdevice.tcl` from its own folder, and it stops with an error if the caller set passMat to anything else. So `rfdevice_SiN.tcl` only works with `rfdevice.tcl` beside it: every template that copies `rfdevice_SiN.tcl` (`radIV.slurm`, `fieldPlate.slurm`, `pulsedIV_eTemp.slurm`, `pulsedIV_deckVg1.slurm`) also copies `rfdevice.tcl`, and a hand-made task folder must too. radIV's stressLoad / stressResume check compares the `deviceDeck` name, not passMat, so `deviceDeck=rfdevice.tcl;passMat=Nitride` would build the SiN device under the HighK deck name. The fold changed no output: the mesh and the pre-irradiation curves of both decks are byte-identical ([[device-structure]]). In 3D, passMat is the only switch ([[3d-plan]]) |
 | `W3d` | 3D | 0.5 | Slice width along the gate width (µm); with `deviceDim 3` radIV divides the contact current by it |
 | `zSpac0`, `zSpac1` | 3D | 0.02, 0.1 | z spacing at the track wall z = 0 and at z = W3d (µm) |
 | `bot3d` | 3D | 7.5 | Buffer depth (µm) |
@@ -159,7 +159,7 @@ Each driver sets some levers before it sources the model file, so the same lever
 | `damGauss`, `gaussFieldM` | {}, 0.0 | Gaussian strikes `{y x sigma N}`; gaussFieldM m ≠ 0 scales them by (F/damEref)^m, capped at damMax |
 | `damGaussF`, `gaussFieldMF` | {}, 4.0 | A second strike list that is always field-scaled |
 | `damTube`, `damRod`, `trackFieldM` | {}, {}, 0.0 | 3D ion tracks along the depth / along the gate width; trackFieldM scales damTube only |
-| `damList` | {} | Several damage settings after one stress solve, `{{suffix {lever value ...}} ...}` |
+| `damList` | {} | Several damage settings after one stress solve, `{{suffix {lever value ...}} ...}`. Each entry's levers are set at global scope before its damage. Since the clean-up merge (2026-12-05) the loop variables are `damLever` / `damValue`; the old loop used `k`, which overwrote the model's Boltzmann constant `k` (`GaN_modelfile_masterD`). The clean-up verification's damList task (radIV task 7, 54247315 vs 54247318) gave byte-identical output before and after |
 | `mobDamYmin`, `mobDamYmax`, `mobDamXmax` | -1.0e3, 1.0e3, 0.05 | Window of `mobDamFac` (radIV defaults; µm) |
 
 - **gaussFieldM** (2026-11-18): local check on the 28 V states. A 3e18 strike at y 0.5 µm with m = 4 peaks at 9.4e18 in SiN and 5.2e17 in HighK, because SiN's field under the T-gate overhang is 2.1x HighK's (pre-fix; being rerun, [[fp-contact-fix]]).
