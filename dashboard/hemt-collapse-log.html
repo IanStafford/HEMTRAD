@@ -122,7 +122,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
   <header class="top">
     <h1>Radiation-induced current collapse: work log</h1>
     <p class="lede">FLOOXS model of an AlGaN/GaN HEMT: what ran each day and what is still open. Id in <span style="white-space:nowrap">mA/mm</span> at Vg = −2 V unless noted; work before Oct 1 used constant mobility and is archived.</p>
-    <p class="meta">Snapshot Dec 4, afternoon</p>
+    <p class="meta">Snapshot Dec 5, morning</p>
   </header>
 
   <div class="layout">
@@ -130,6 +130,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
       <a href="#overview" data-page="overview"><span class="d">Overview</span><span class="t">status</span></a>
       <div class="sep"></div>
       <div class="era">Field mobility</div>
+      <a href="#dec05" data-page="dec05"><span class="d">Dec 5</span><span class="t">5 nm check · merge</span></a>
       <a href="#dec04" data-page="dec04"><span class="d">Nov 30–Dec 4</span><span class="t">fine mesh</span></a>
       <a href="#nov25" data-page="nov25"><span class="d">Nov 24–25</span><span class="t">remakes</span></a>
       <a href="#nov22" data-page="nov22"><span class="d">Nov 20–22</span><span class="t">contact fix</span></a>
@@ -169,18 +170,18 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
       <section class="page" id="overview" data-title="Overview">
         <div class="pagehead">
           <h2>Where things stand</h2>
-          <p>With the field-plate contact fixed (Nov 20) and the damage refit (28 V scale 6e17), the picture holds: after the biased stress SiN collapses and HighK stays flat. Dense plain strikes give SiN a mesh-robust staircase but also drop HighK; field-scaled strikes keep HighK flat but give SiN one drop. Next: the 5 nm / 2.5 nm check of the single-strike cases with a second SiN drop (running on HPG).</p>
+          <p>With the field-plate contact fixed (Nov 20) and the damage refit (28 V scale 6e17), the picture holds: after the biased stress SiN collapses and HighK stays flat. Dense plain strikes give SiN a mesh-robust staircase but also drop HighK; field-scaled strikes keep HighK flat but give SiN one drop. On a true 5 nm mesh the single-strike second SiN drop is gone, so the field-scaled model gives the contrast without a staircase. Next: the 2.5 nm check (stress resume at 19 V), then the research direction (Ian).</p>
         </div>
         <div class="tiles">
           <div class="tile"><span class="k">Passivation contrast</span><span class="v">Holds after the fix</span><span class="s">28 V stress at 6e17: SiN drops 398 → 266 mA/mm at 1.6–2.0 V; HighK has no drop at any scale tried.</span></div>
           <div class="tile"><span class="k">Strike staircase</span><span class="v">SiN steps, HighK too</span><span class="s">Plain 7e18 strikes at 0.40 eV: 1 / 2 / 3 drops for 1 / 2 / 3 strikes on 5 and 2.5 nm; HighK drops from about 5e18 on.</span></div>
-          <div class="tile"><span class="k">Field-scaled strikes</span><span class="v">Contrast, one drop</span><span class="s">HighK flat in all 36 runs; SiN drops once at any strike count, twice only with one 8e17 strike (mesh check running).</span></div>
+          <div class="tile"><span class="k">Field-scaled strikes</span><span class="v">Contrast, one drop</span><span class="s">HighK flat in all 36 runs; SiN drops once at any strike count. The one-strike second drop (6.8–8.0 V) is gone on 5 nm; 2.5 nm running.</span></div>
         </div>
 
         <div class="panel">
           <h3>Open items</h3>
           <ul class="todo">
-            <li><span class="pill progress">in progress</span><span>Fine-mesh check of the field-scaled single-strike cases (true 5 nm and 2.5 nm at the strikes, HighK at 5 nm); the 2.5 nm stress is being resumed. <a class="daylink" href="#dec04">Dec 4</a></span></li>
+            <li><span class="pill progress">in progress</span><span>Fine-mesh check of the field-scaled strikes: on 5 nm the first SiN drop holds, the one-strike second drop is gone, HighK flat. The 2.5 nm stress is at 19 V; its 6 strike runs start at 28 V. <a class="daylink" href="#dec05">Dec 5</a></span></li>
             <li><span class="pill open">open</span><span>No strike law yet steps SiN with strike count and keeps HighK flat; strikes that switch only part of the gate width (3D) are the candidate. <a class="daylink" href="#nov25">Nov 25</a></span></li>
             <li><span class="pill open">open</span><span>Irradiation bias of the unbiased device: Vg −10 / Vd 0 is a recollection, not on record; the gate-only stress gives almost no damage in the model. <a class="daylink" href="#nov25">Nov 25</a></span></li>
             <li><span class="pill open">open</span><span>3D stress damage: an unexplained 5.5e7 V/cm field peak in 3D, and the gradient fix is only in a local FLOOXS copy. <a class="daylink" href="#nov18">Nov 18</a></span></li>
@@ -211,6 +212,37 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
       </section>
       <div class="no-js-sep"></div>
 
+      <!-- DEC 5 -->
+      <section class="page" id="dec05" data-title="Dec 5">
+        <div class="pagehead">
+          <h2>Dec 5 · The second SiN drop doesn't survive 5 nm</h2>
+          <p>On a true 5 nm mesh at the strikes, the first SiN drop holds, the one-strike second drop disappears and HighK stays flat; the code clean-up is verified byte for byte and merged.</p>
+          <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 54018786 · 54243913 · 54300382 · 54300383</span></div>
+        </div>
+        <div class="cols">
+          <div class="panel"><h3>Done</h3>
+            <ul class="done">
+              <li>5 nm check, one strike (trap 0.30 eV): first drop <span class="num">281 → 176</span> mA/mm at 1.0–1.4 V (10 nm: 282 → 152 at 1.0–1.3 V). The 10 nm second drop, 328 → 231 at 6.8–8.0 V, is gone; only two drops of about 25 mA/mm at 10.1–12 V.</li>
+              <li>Trap 0.40 eV, one strike: the full first drop (103 → 0 at 0.4–0.7 V) stays; the later 69 → 49 at 9.1–10.1 V is gone on 5 nm.</li>
+              <li>No strike, two and three strikes: the same curves as on the 10 nm mesh (939 mA/mm with no strike; one drop at 1.1–1.7 V with strikes). HighK flat at <span class="num">961</span> mA/mm on both meshes, stopping at 9.0 and 10.5 V like the 10 nm runs.</li>
+              <li>Code clean-up verified on HPG: every output file and log byte-identical to the old code (seeIV, pulsedIV and all ten radIV tests; the three long ones rerun with 6 h, <span class="num">22 / 22</span> checks pass). Merged into main.</li>
+            </ul>
+          </div>
+          <div class="panel"><h3>Needed work</h3>
+            <ul class="todo">
+              <li><span class="pill progress">in progress</span><span>2.5 nm check: the SiN stress resume is at 19 V (54243913, about 1.5 h per volt); its 6 strike runs start when it reaches 28 V.</span></li>
+              <li><span class="pill open">open</span><span>Research direction (Ian): the field-scaled model gives SiN one drop and HighK none, so accept the contrast without a staircase, or go to strikes that switch only part of the gate width (3D).</span></li>
+              <li><span class="pill noted">noted</span><span>The HPG checkout stays on the old code until the 6 held 2.5 nm runs start: they were queued with the old job script, which doesn't copy the new retry helper.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="figs wide">
+          <figure><a class="img" href="fig/fsmesh_check.jpg" target="_blank" rel="noopener"><img src="fig/fsmesh_check.jpg" alt="Eight Id-Vd panels at Vg +1 after the 28 V stress with field-scaled strikes, 10 nm library mesh in grey and true 5 nm mesh in blue. SiN one strike: the first drop near 1 V is on both meshes, the 10 nm drop at 6.8 to 8 V is missing on 5 nm. Two and three strikes, no strike and both HighK panels overlap." loading="lazy"></a><figcaption><b>5 nm against 10 nm</b>First SiN drop holds; the one-strike second drop (6.8–8.0 V) is gone; HighK flat at 961 mA/mm.</figcaption></figure>
+        </div>
+        <div class="pager"><a href="#overview">← Overview</a><a href="#dec04">Nov 30–Dec 4 →</a></div>
+      </section>
+      <div class="no-js-sep"></div>
+
       <!-- NOV 30 - DEC 4 -->
       <section class="page" id="dec04" data-title="Nov 30–Dec 4">
         <div class="pagehead">
@@ -231,7 +263,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
           <div class="panel"><h3>Needed work</h3>
             <ul class="todo">
               <li><span class="pill progress">in progress</span><span>Fine-mesh check: 8 strike runs on 5 nm start when the SiN stress finishes; 6 runs on 2.5 nm wait for the resume (54243913).</span></li>
-              <li><span class="pill progress">in progress</span><span>Code clean-up (one deck file for both passivations, a shared retry helper, two small fixes): written, being checked for identical outputs.</span></li>
+              <li><span class="pill resolved">fixed Dec 5</span><span>Code clean-up (one deck file for both passivations, a shared retry helper, two small fixes): written, being checked for identical outputs.</span></li>
               <li><span class="pill open">open</span><span>What next if the second SiN drop survives the finer mesh, or if it doesn't: partial-width strikes (3D) remain the candidate for steps with strike count.</span></li>
               <li><span class="pill noted">noted</span><span>The group's /blue space is at its 1 TB limit; new saved states go to the HPG home.</span></li>
             </ul>
