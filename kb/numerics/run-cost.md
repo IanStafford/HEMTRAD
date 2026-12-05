@@ -68,7 +68,7 @@ FLOOXS refactorises every iteration. It already reuses the symbolic analysis.
 | Vd_max 12 V | **scope decision** | Screening runs could stop at 6 V. Mesh checks (fs2p5 counts drops at 10-12 V) and the data pack (it quotes 12 V currents) keep 12 V |
 | Stress step restarting at full size | **reducible** (solver only) | Starting each step at the last size that worked would skip most failed attempts |
 
-## Proposed tests (each sbatch needs Ian's approval)
+## Tests (approved by Ian and run on 2026-12-05; results below)
 
 **Pass criteria:**
 - **identical:** the Id-Vd CSV is byte-identical to the original;
@@ -90,9 +90,39 @@ C3 is the same work as steps S0-4 and G1 of [[3d-strike-sweep]]. If it passes, 2
 
 **Turin:** HPG also has `hpg-turin` (hpg4 GPU nodes, 96 cores). None of our jobs has run there, so its speed is unknown. With no partition set, a job could land on Rome, Milan or Turin.
 
-**Projection** (estimates, Milan):
-- SiN fs5-type run: 2.2 h now; about 1.2 h on Milan alone; about 0.3 h on the lean mesh as well.
-- HighK: 4.1 h now; about 1.3 h with C1.
+## Results (2026-12-05, all on Milan, from the worktree `HEMTRAD-wt/cost` at d6633ff)
+
+All the test runs were judged with `analysis/costCompare.py`, after their logs were checked: no crashes, no cores, and no GAVE UP except the HighK stops that the references also have. The references are the fs5 loads (54018786; SiN N1 2.48 h, HighK N0/N1 3.94 / 4.20 h).
+
+| # | Job | Result | Time | Verdict |
+|---|---|---|---|---|
+| C1 | costIter 54341304 | HighK N0, N1 byte-identical, with the same stops at 9.0 and 10.5 V. The most iterations in any converged solve: 20 of the limit of 50. Each give-up costs 4 attempts of 50 iterations, against 9 of 300 | 1.09, 1.42 h against 3.94, 4.20 h | **pass: adopt for load runs** |
+| C2 | costThreads 54341305 | SiN N1 on 4 CPUs (threaded OpenBLAS), up to 3.0e-7 relative from the 1-CPU curve (rounding) | 1.88 h against 2.48 h: 1.32× faster for 5.4 CPU-h against 2.5 | **not worth it: keep 1 CPU** |
+| C3 | costLeanStress 54341306 (fixed ramp), costLeanLoad 54341307 | The lean mesh (22,080 nodes). Every case has the same drops in count, onset (same Vd) and size (within about 2%), and its 12 V current within 0.5%. Before the drops it reads 1.5-1.7% high in every case (the 1.5 µm buffer and the coarse ends, [[3d-plan]]). CLOSE for SiN N0, N1, N3 and 0.40 eV N0. Formally DIFFERENT for N2 and 0.40 eV N1, only by 1.1-1.2 mA/mm at near-zero current after the collapse, and for HighK N0, whose give-up moved from 9.0 to 9.1 V (HighK N1: 11.0 against 10.5 V; both flat) | 28 V stresses 0.5-0.9 h against 19.2 h (HighK) and 31.7 h (SiN) on fs5; loads 10-15 min (SiN) and 26-33 min (HighK, with 300-iteration give-ups) against 1.6-4.2 h | **pass, with the 1.6% offset: Ian decides where to use it** |
+| C4 | costLeanStress 54341306 (adaptive), costLeanLoad task 8 | `stressAdapt` 1 halves the failed steps (SiN 42 against 85; HighK 50 against 77). At 28 V, Estress agrees with the fixed-step state within 7.1e-6 relative (SiN) and 6.6e-8 (HighK) in the damage window, and the (E/5e5)⁴ damage within 1.6e-5. The SiN N1 load on it is CLOSE to the fixed-step lean run | SiN 29 min against 46; HighK 44 against 54 (18-36% less) | **pass: adopt for new stresses** |
+| C5 | costFill 54341308 | `fillIters` 3 keeps the onsets and drop counts but changes the capture after the collapse. SiN N1's first drop goes to 157 mA/mm against 176 (20% deeper), and Id at 1.5-3 V is 8-12% lower. The 0.40 eV N1 creep is about half (0.6 against 1.4 mA/mm at 1.5 V; 4.9 against 10.1 at 3 V). HighK N1: see below | SiN 1.91 h against 2.48 h | **fails: keep `fillIters` 4** (4 and 8 agree, job 46462234) |
+| C6 | costUpd 54341309 | `newtonUpdateLimit` 2e-3 reached the solver (5% fewer iterations), and SiN N1 moved by at most 5e-4 mA/mm (1.9e-6 relative). HighK N1 is byte-identical and **still gives up at 10.6 V**: in the bisection the two-cycles now settle just above the new limit (2.0-3.6e-3, against 1.0-1.7e-3 at 1e-3) | SiN 2.04 h; HighK 4.06 h | **fails its aim: keep 1e-3** |
+
+**What C6 says about the HighK stops.** The two-cycle is not a fixed small residual that a looser tolerance lets through. When the limit doubles, the bisection still ends on cycles just above it, at the same Vd. So the stops at 9-11 V are a property of the equations at that state, not of the tolerance. The likely cause is still the kink in the fill-only max (`Poisson.tcl:80`, [[flooxs-gotchas]]: `abs()`-based max makes Newton cycle). Replacing it with a smooth max would be a model change, so it is Ian's call. The stops are above the range where the HighK curve does anything (flat to 9 V in every case), and C1 makes them cheap.
+
+**Measured cost now (Milan, 1 CPU):**
+
+| Run | fs5, as before | With the proposed defaults |
+|---|---|---|
+| SiN load to 12 V | 1.6-2.7 h | lean mesh: 10-15 min |
+| HighK load to 12 V | 3.9-4.2 h | C1 on fs5: 1.1-1.4 h; lean mesh with C1: about 10 min (estimate: the lean runs took 26-33 min with 300-iteration give-ups) |
+| A screening run to 6 V | | about half of the 12 V time for SiN; 15% for HighK |
+| A new 28 V stress | 19-32 h | lean mesh with `stressAdapt`: 0.5-0.75 h |
+
+## Proposed defaults (Ian decides; nothing changed yet)
+
+Each lever keeps its old behaviour as its default in `drivers/radIV.tcl`. These would be set in the study generator (`analysis/genRadStudy.py`) for new studies:
+1. **Load runs** (`stressLoad` or `stressSkip`): `loadIterLimit` 50 and `retryDepth` 3. Curves identical; HighK about 3× faster.
+2. **New stresses:** `stressAdapt` 1.
+3. **Nodes:** `hpg-milan` (already the template default since d6633ff).
+4. **Mesh:** the lean mesh (`C3D` in `analysis/radparams.py`) for screening and as the 2D reference of the 3D sweep. fs5 stays the mesh for quoted numbers unless Ian accepts the 1.6% offset. An untested variant with the 7.5 µm buffer and `yCoarse` 2 (about 42k points) would likely remove the offset at about twice the lean cost.
+5. **Vd range:** 6 V for screening, 12 V for final runs (Ian, 2026-12-05).
+6. **Unchanged:** 1 CPU per task, `fillIters` 4, `updateLimit` 1e-3, `Vd_step` 0.1.
 
 ## Related
 

@@ -2543,3 +2543,36 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - **costFill 54341308** (C5: fillIters 3).
   - **costUpd 54341309** (C6: updateLimit 2e-3).
 - **Next:** read each with `python3 analysis/costCompare.py results/<RUN>` after the rsync; then update `kb/numerics/run-cost.md` and propose the new defaults to Ian.
+- **15:00 — costLeanStress 54341306 done.** All four lean-mesh 28 V stresses reached 28 V on Milan, in **0.5-0.9 h each** (on fs5 the same stresses took 19.2 h for HighK and 31.7 h for SiN).
+  - SiN: fixed ramp 45.6 min with 85 RETRY lines; adaptive (`stressAdapt` 1) 29.3 min with 42.
+  - HighK: fixed 53.5 min with 77; adaptive 43.7 min with 50.
+  - 22,080 nodes. States are in `stress/lean/<deck>_c3d[a]` (339 MB with every volt).
+  - **C4, stress fields:** adaptive against fixed at 28 V, in the damage window (GaN/AlGaN, x 0-0.05 µm, y ≥ 0.30 µm). Estress agrees within 7.1e-6 relative for SiN and 6.6e-8 for HighK, and the (E/5e5)⁴ damage within 1.6e-5 (criterion 1e-3). Local copies are in `results/20261205_costLeanStress/states/`.
+  - costLeanLoad 54341307 is queued now that its dependency has cleared.
+- **15:30 — C1 passes (costIter 54341304, Milan).** Both HighK fs5 curves are **byte-identical** to 54018786_12 and _13, including the stops at 9.0 and 10.5 V. They took **1.09 h and 1.42 h, against 3.94 h and 4.20 h**. Each give-up now costs 4 failed attempts of 50 iterations, against 9 of 300. The most iterations in any converged solve was 20.
+- **C3 lean-mesh loads (costLeanLoad 54341307, 8 of 9 done):** **10-26 min per task, against 1.6-4.2 h on fs5.** Against fs5 (`analysis/costCompare.py`):
+  - **Drops:** the same in count, onset and size for every case.
+    - SiN N1: 281→176 at 1.0-1.4 V on fs5, 283→180 lean, plus the same two late drops at 10-12 V.
+    - N2: 309→14 / 311→15.
+    - N3: 290→149 / 292→151.
+    - 0.40 eV N1: 103→0 / 104→0 at 0.4-0.7 V.
+  - **Currents:** 12 V currents within 0.5%; HighK flat (961 vs 965).
+  - **Offset:** +1.5-1.7% before the drops, the known effect of the 1.5 µm buffer and the coarse ends (`kb/model/3d-plan.md`). It is the same in every case.
+  - **Verdicts:** CLOSE for N0, N1, N3 and the 0.40 eV N0.
+    - DIFFERENT for N2 and the 0.40 eV N1, only by 1.1-1.2 mA/mm at near-zero current after the collapse.
+    - DIFFERENT for HighK N0 because the give-up moved from 9.0 to 9.1 V.
+  - **C4 load:** SiN N1 on the adaptive-step state is CLOSE to both the fixed-step lean run and fs5.
+  - A buffer of 7.5 µm with yCoarse 2 (42.3k points) would probably remove the offset; it is untested.
+- **15:50 — C2 (costThreads 54341305): not worth it.** SiN fs5 N1 on 4 CPUs with threaded BLAS took 1.88 h, against 2.48 h on 1 CPU (54018786_1, both Milan). That is 1.32× faster for 4× the CPUs: 5.4 CPU-h against 2.5. Id differs by up to 3.0e-7 relative (rounding in threaded BLAS), so it is not byte-identical. Keep 1 CPU per task. The template's thread setting stays at 1 for 1-CPU tasks.
+- costLeanLoad task 7 (HighK N1 lean) finished: flat, stops at 11.0 V where fs5 stopped at 10.5 V. The stop point is numerical.
+- **18:05 — C6 (costUpd 54341309, `newtonUpdateLimit` 2e-3): does not remove the HighK give-up.**
+  - The lever reached the solver: converged solves took 5% fewer iterations (HighK 1154 against 1213, SiN 1992 against 2111).
+  - SiN N1: CLOSE, within 5e-4 mA/mm (1.9e-6 relative) of 54018786_1; 2.04 h against 2.48 h.
+  - HighK N1: the CSV is byte-identical to 54018786_13, and it still gives up at 10.6 V (4.06 h). The two-cycles in the bisection now settle just above the new limit (2.03-3.6e-3, against 1.01-1.7e-3 at 1e-3). The cycle is not a fixed small residual that a looser tolerance lets through, so the stop is not a tolerance problem. The kink in the fill-only max (`Poisson.tcl:80`) is still the likely cause; fixing it would be a model change for Ian.
+  - **Verdict:** keep `updateLimit` 1e-3. The 5% saving is too small to change the numbers for.
+- **C5 (costFill 54341308, `fillIters` 3), tasks 0-1: DIFFERENT, so `fillIters` stays at 4.**
+  - Onsets and drop counts are unchanged, but the capture after the collapse changes.
+  - SiN N1: the first drop goes to 157 mA/mm against 176 (20% deeper), and Id at 1.5-3 V is 8-12% lower.
+  - 0.40 eV N1: the creep after the collapse is about half (0.6 against 1.4 mA/mm at 1.5 V; 4.9 against 10.1 at 3 V).
+  - Time: 1.91 and 1.92 h, against 2.48 h.
+  - Task 2 (HighK N1) is still running.
