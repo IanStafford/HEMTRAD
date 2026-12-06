@@ -33,6 +33,9 @@ Studies (STUDIES, in build order; each writes sweeps/params_<name>.txt; driver r
   2026-12-04     fxFsMeshResume
   2026-12-05     costIter costThreads costLeanStress costLeanLoad costFill costUpd (run-time tests, kb/numerics/run-cost.md)
                  bufStress bufLoad turinChk r35Stress r35Load smoothMax (Ian's decisions of Dec 5 evening)
+                 r3dMap r3dRegress (batch A of the 3D strike sweep, kb/model/3d-strike-sweep.md: the M maps on the
+                 lean mesh; S0-1, the regression of branch r3d, whose load tasks 11-12 wait on task 10)
+                 r3dG1 (batch B: the FLOOXS 2D part of gate G1 on the lean mesh, with the strike pair A, B)
 Each function's docstring says what the study is for. Results and job IDs are in progress.md and the KB
 (kb/results/damage-region-map.md, kb/results/step-search-28v.md, kb/results/fp-contact-fix.md).
 
@@ -1210,6 +1213,137 @@ def smoothMax(ld):
     return rows
 
 
+# ---- 3D strike sweep, batch A (kb/model/3d-strike-sweep.md; Ian approved the plan as recommended on 2026-12-05, and
+# that evening made the lean mesh the screening mesh and the 2D reference of the 3D sweep)
+R3D_BASE = "cost_lean_sin_c3d_d2e17_b8e17_N1"      # costLeanLoad task 1 (54341307_1)
+R3D_STRIKE = ";damGaussF={{0.55 0.0 0.03 8e17}}"   # its strike
+
+
+def r3dMap(ld):
+    """The M maps of the 3D plan's validation ladder: which full-width (2D) single strikes drop, to place the 3D
+    strikes. On the lean SiN 28 V state, not the plan's fs5 states (Ian, Dec 5: the lean mesh is the screening mesh and
+    the 3D reference), except M1's y 0.70 and 0.725, which run on the fs5 SiN 28 V state (Ian, Dec 5 evening: their
+    drain side is on ~20 nm cells of the lean mesh; compare with fs5 N0/N1, 54018786_0/_1). vdCuts 1 everywhere (cuts
+    at every Id-Vd point, to see which damaged spot switches at each drop). Base: costLeanLoad's cost_lean_sin_c3d_d2e17_b8e17_N1 (band 2e17, trap 0.30, one field-scaled
+    strike 8e17 x (E/5e5)^4 with sigma 30 nm at y 0.55, x 0) with its damGaussF replaced, LOAD_FAST and Vd_max 6
+    (screening). 24 tasks:
+      M1 (7)  position: y 0.45, 0.485, 0.50, 0.60, 0.65, 0.70, 0.725 um at 8e17, x 0. Not repeated: y 0.55 at 8e17,
+              x 0, which is the base line itself, run as costLeanLoad task 1 (54341307_1; to 12 V and without LOAD_FAST,
+              which gave byte-identical curves in test C1).
+      M2 (10) depth: x0 0, 0.008, 0.016, 0.03, 0.05 um at y 0.55, at 8e17 and at 2.4e18 (Ian, Dec 5 evening: run both), sigma 30 nm along y and sigma_x 10 nm in
+              depth, in the 8-element form of item C1, {y x0 sigma N * * sigma_z sigma_x} (* * = full width).
+              NEEDS C1 in the driver: before C1, StrikeSum reads only the first four numbers and would run a round
+              30 nm strike without an error. Submit only from a checkout that has C1, and before reading M2 check that
+              each M2 task's <label>_summary.txt gives its strike in C1's text, ending "sigmaz=0.03 sigmax=0.01"; a
+              strike line without "sigmax=" means the task ran a driver without C1.
+              8e17 is the plan's default; 2.4e18 matches the base strike's depth integral. At x0 0 the 8e17 strike is below the base strike (sigma_x 30 nm) at every
+              node: exp(-x^2/(2*0.01^2)) / exp(-x^2/(2*0.03^2)) is 0.75 at x 0.008, 0.37 at x 0.015 (the AlGaN/GaN
+              interface) and 0.09 at x 0.025, and its depth integral is 1/3 of the base's, so the series may not drop.
+      M3 (6)  density: y 0.485, 0.60, 0.65 at 1.6e18 and 3.2e18, x 0.
+      M2 anchor (1, task 18): {0.55 0.0 0.03 8e17 * * 0.03 0.03}, the base strike in the 8-element form (sigma_x =
+              sigma). Gauss2s and Gauss2 differ only in the order of the operations, so it must reproduce the base N1
+              (54341307_1) to rounding over 0-6 V. It checks C1's 2D path on a known curve before M2 is read. It cannot
+              catch a driver without C1, which reads the same first four numbers; the summary check above does that.
+    Mesh (radparams.line_rule on the deck's y lines gives the 239 lines of the job logs): 5 nm over y 0.42-0.71 um,
+    grading to 6 nm at y 0.39 on the source side. On the drain side the cells are 6 and 9 nm up to the rightFP line at
+    0.725, which keeps the deck's 20 nm (fs5 cancels it with 5 nm lines at 0.72 and 0.73; the lean mesh does not), then
+    20, 19, 18 ... nm, back to 10 nm only at 0.90. So y 0.45 (+-2 sigma: 0.39-0.51) is on 5-6 nm. y 0.70 reaches the
+    19-20 nm cells within 2 sigma (0.76), and y 0.725 has 9 nm on its source side and 20 nm on its drain side, at the
+    FP-edge field peak where the (E/5e5)^4 scaling is most sensitive. Those two are screening points, on cells coarser
+    than the library mesh's 10 nm that the plan rejected; the 3D strike positions stay within y 0.485-0.65, whose
+    +-2 sigma is on 5 nm. The no-strike reference N0 is costLeanLoad task 0. Labels r3dmap_m<k>_..."""
+    base = swap(swap(by_label(ld)[R3D_BASE], R3D_STRIKE, ""), "Vd_max=12.0", "Vd_max=6.0")   # keeps gaussFieldMF=4.0
+    rows = []
+
+    def add(tag, strike):
+        rows.append((f"r3dmap_{tag}", f"{base};damGaussF={{{strike}}};{LOAD_FAST}"))
+
+    base = base + ";vdCuts=1"
+    fs5 = swap(swap(base, C3D, "meshY={" + FSMESH["fs5"] + "}"),
+               f"{HOMELIB}/lean/sin_c3d/cost_sin_c3d_Vd028.00.str.gz", f"{HOMELIB}/fsmesh/sin_fs5/fx_sin_fs5_Vd028.00.str.gz")
+    for y in (0.45, 0.485, 0.50, 0.60, 0.65):
+        add(f"m1_y{y:.3f}_b8e17", f"{{{y:g} 0.0 0.03 8e17}}")
+    for y in (0.70, 0.725):
+        rows.append((f"r3dmap_m1_y{y:.3f}_b8e17_fs5", f"{fs5};damGaussF={{{{{y:g} 0.0 0.03 8e17}}}};{LOAD_FAST}"))
+    for b in ("8e17", "2.4e18"):
+        for x0 in (0.0, 0.008, 0.016, 0.03, 0.05):
+            add(f"m2_x{x0:.3f}_sx0.01_b{b}", f"{{0.55 {x0 if x0 == 0.0 else format(x0, 'g')} 0.03 {b} * * 0.03 0.01}}")
+    for y in (0.485, 0.60, 0.65):
+        for b in ("1.6e18", "3.2e18"):
+            add(f"m3_y{y:.3f}_b{b}", f"{{{y:g} 0.0 0.03 {b}}}")
+    add("m2_anchor_x0.000_sx0.03_b8e17", "{0.55 0.0 0.03 8e17 * * 0.03 0.03}")
+    return rows
+
+
+R3D_SAVE = f"{HOMELIB}/r3d/regress_sin_c3d"         # where r3dRegress task 10 saves its 2 V states
+
+
+def r3dRegress(ld):
+    """S0-1 of the 3D plan's ladder: the regression of branch r3d on HPG (items C1 and C2). 13 tasks.
+    Tasks 0-9: the radIV lines of sweeps/params_cleanupVerify.txt (hand-written, 2026-12-04), read from that file and
+    copied unchanged and in the same order, so task_<i> here matches task_<i> of the clean-up baselines. Compare with
+    analysis/cleanupCompare.py against 20261204_cleanupBase (54247315) for tasks 0-2 and 6-9, and against
+    20261205_cleanupBase35 (54300382) for tasks 3-5 (the Dec 4 baseline's 3-5 were cut at 2 h). Pass: byte-identical.
+    Expected differences: each task's params.json names this file ("params": "params_r3dRegress.txt"); no cv task saves
+    a state, so C2's new keys in the state .txt files do not show up here.
+    Tasks 10-12: a short save -> load pair and a load that C2 must refuse, SiN on the lean mesh, from costLeanLoad's
+    cost_lean_sin_c3d_d2e17_b8e17_N1 (band 2e17, strike 8e17 at y 0.55, x 0) with a 2 V stress (Vd_stressMin 1) and
+    Id-Vd to 0.5 V, as cv_d_sin_stress:
+      10 r3dreg_sin_c3d_save  solves the 2 V stress (stressAdapt) and writes the state at bias every volt to
+                              HOMELIB/r3d/regress_sin_c3d/r3dreg_sin_c3d_Vd001.00.str.gz and _Vd002.00 (+ .str.txt),
+                              then goes on inline (ramp back, damage, Id-Vd): its Id-Vd is the reference of task 11.
+                              Pass: RADIV DONE; the .str.txt files carry C2's new keys
+      11 r3dreg_sin_c3d_load  loads the 2 V state (same solver settings as task 10, no LOAD_FAST). Pass: no C2 refusal, RADIV DONE, and task 10's Id-Vd
+                              (identical, as the radStressIO load was)
+      12 r3dreg_sin_c3d_load_meshY_fs5  task 11 with the fs5 meshY. Pass: stops with C2's meshY error, no RADIV DONE
+                              (before C2 it would run, since a loaded state brings its own mesh)
+    Submit tasks 0-9 with PARAMS=params_cleanupVerify.txt (the same lines), so their params.json match the baselines and
+    cleanupCompare gives byte-identical files; tasks 10-12 with PARAMS=params_r3dRegress.txt into the same RUN.
+    Tasks 11 and 12 read what task 10 writes: submit --array=0-10 first with --mem=8gb, as both clean-up baselines ran
+    (54300382's tasks 3-5 peaked at 4.0 GB RSS, so the template's 4 GB could kill one and give a FAIL that has
+    nothing to do with C1 or C2), then --array=11-12 (lean-mesh loads; the template's 4 GB is enough) into the same
+    RUN with --dependency=afterok:<jobid>_10. A rerun overwrites the states in HOMELIB/r3d/regress_sin_c3d."""
+    rows = []
+    with open("sweeps/params_cleanupVerify.txt") as fh:
+        for line in fh:
+            lab, bar, lev = line.rstrip("\n").partition("|")
+            assert bar and lab.startswith("cv_"), f"params_cleanupVerify.txt: unexpected line {line[:60]!r}"
+            rows.append((lab, lev))
+    assert len(rows) == 10, f"params_cleanupVerify.txt: {len(rows)} lines, expected 10"
+    n1 = by_label(ld)[R3D_BASE]
+    state28 = f"stressLoad={HOMELIB}/lean/sin_c3d/cost_sin_c3d_Vd028.00.str.gz"
+    short = swap(swap(n1, "Vd_stress=28.0", "Vd_stress=2.0"), "Vd_max=12.0", "Vd_max=0.5") + ";Vd_stressMin=1.0"
+    save = swap(short, state28, "stressStep=1.0") + (f";stressSaveEvery=1.0;stressSaveDir={R3D_SAVE};"
+                                                      f"stressSavePrefix=r3dreg_sin_c3d;{STRESS_ADAPT}")
+    load = swap(short, state28, f"stressLoad={R3D_SAVE}/r3dreg_sin_c3d_Vd002.00.str.gz")
+    rows += [("r3dreg_sin_c3d_save", save), ("r3dreg_sin_c3d_load", load),
+             ("r3dreg_sin_c3d_load_meshY_fs5", load + ";meshY={" + FSMESH["fs5"] + "}")]
+    return rows
+
+
+def r3dG1(pre, ld):
+    """The FLOOXS 2D part of gate G1 of the 3D plan on the lean (c3d) mesh, to 12 V (the FANGS 2D references of G2a;
+    port spec section 11). Already run in costLeanLoad (54341307): N0, N1, the 0.40 eV N0/N1, HighK N0/N1. New here:
+      pre-irradiation, both decks: fpFixPre's undamaged ref lines on C3D;
+      B = y 0.60 at 3.2e18 (x 0, sigma 30 nm): picked from r3dMap 54373873 by the plan's rule. A = y 0.55 at 8e17 (the
+          base N1) drops at 1.0-1.4 V; B drops at 0.4-0.5 V (86.8 -> 0 mA/mm) and its f 0.5 parallel-column curve drops
+          26 mA/mm; it is the only mapped strike whose drop interval does not touch A's;
+      A+B at full width (recorded, as the plan asks);
+      B' = y 0.485 at 1.6e18 (drop 0.7-1.0 V, 183.6 -> 10.7; f 0.5 drop 55 mA/mm; its interval ends where A's starts)
+          and A+B', for information.
+    All with LOAD_FAST."""
+    base = by_label(pre)
+    rows = [(f"r3dg1_{d}_pre", base[f"fpfix_{d}_ref"] + ";" + C3D + ";Vd_max=12.0;doIdVg=0;" + LOAD_FAST)
+            for d in ("sin", "hk")]
+    n1 = swap(by_label(ld)[R3D_BASE], R3D_STRIKE, "")
+    for tag, strikes in (("B_y0.600_b3.2e18", "{0.6 0.0 0.03 3.2e18}"),
+                         ("AB_y0.550_b8e17_y0.600_b3.2e18", "{0.55 0.0 0.03 8e17} {0.6 0.0 0.03 3.2e18}"),
+                         ("Balt_y0.485_b1.6e18", "{0.485 0.0 0.03 1.6e18}"),
+                         ("ABalt_y0.550_b8e17_y0.485_b1.6e18", "{0.55 0.0 0.03 8e17} {0.485 0.0 0.03 1.6e18}")):
+        rows.append((f"r3dg1_sin_c3d_{tag}", f"{n1};damGaussF={{{strikes}}};{LOAD_FAST}"))
+    return rows
+
+
 # ---------------------------------------------------------------- registry, in build (and history) order
 # base sets for --show, as (name, levers)
 B1104 = ("BASE_1104", BASE_1104)
@@ -1311,6 +1445,9 @@ STUDIES = [
     Study("r35Stress", r35Stress, ("costLeanStress",), base=BLIB),
     Study("r35Load", r35Load, ("costLeanLoad",), base=LOADSIN),
     Study("smoothMax", smoothMax, ("costLeanLoad",), base=LOADSIN),
+    Study("r3dMap", r3dMap, ("costLeanLoad",), base=LOADSIN),
+    Study("r3dRegress", r3dRegress, ("costLeanLoad",)),
+    Study("r3dG1", r3dG1, ("fpFixPre", "costLeanLoad"), base=LOADSIN),
 ]
 if R_28V is not None:
     STUDIES += [Study("fx" + n[0].upper() + n[1:], fx28_study(n), (n,), base=LOADSIN) for n in FX28_ROUNDS]
