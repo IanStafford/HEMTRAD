@@ -2623,3 +2623,15 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - SiN N1: within 0.4% at 1e-3 (CLOSE); at 1e-2 up to 3.3% at 1.2 V, and the 10 V late drop starts one step later.
   - **Verdict:** `fillSmooth` stays off by default. HighK stops at 9-11 V remain numerical; their cause is open.
 - **r35Stress 54368307 done:** the SiN 28 V stress at Vg −5 on the lean mesh reached 28 V in 34 min (adaptive step, 56 RETRY lines). r35Load 54368309 runs on it now.
+- **21:40 — 3D code on branch `r3d` (c952915, pushed), from workflow wf_8d031e36-9e4** (3 implementers, 3 adversarial reviewers, 3 fixers; no FLOOXS runs).
+  - **C1, strike entries:** `damGauss`/`damGaussF` take `{y x σ N zlo zhi σz σx}`, with the erf z profile, walls, spot and a depth width. FLOOXS's parser has `erf`. Every 4-element entry gives byte-identical sel strings (stub harness, 4183 checks, all strike lists in sweeps/ and archive/). `damRod` is out of `NeedsStressField`.
+  - **C2, state checks:** the state `.txt` records and checks meshY, occSafe, deviceDim, passMat, bot2d/bot3d, yCoarse, W3d, zSpac0/1 and meshZ. All 697 committed load and resume lines match their states.
+  - **C3:** `analysis/rad3d.py` (f_eff, onsets, the parallel-column curve, stripe currents, z profiles; `--selftest` passes); `radparams.c3d3` z lines. `_scale_braces` now takes 8-element entries.
+  - **Studies:** r3dMap (24 tasks) and r3dRegress (S0-1, 13 tasks). The FANGS port spec is `kb/model/fangs-port-spec.md`.
+  - **Ian (21:20):** M1's y 0.70 and 0.725 run on the fs5 state (their drain side is on ~20 nm lean cells); M2 at both 8e17 and 2.4e18; stripe cut at y 0.80 only; radIV jobs may run on Milan or Turin (`radIV.slurm` now asks for `hpg-milan,hpg-turin`).
+  - **My engineering defaults** are listed in [[3d-strike-sweep]] ("Settled on 2026-12-05"). The stub harness is kept in `~/r3d-harness/`.
+  - **Next:**
+    - a local FLOOXS check of the r3d driver (the M2 anchor and one M2 line, lean, short);
+    - then submit batch A from an HPG worktree at r3d: r3dRegress (tasks 0-9 with `params_cleanupVerify.txt`, then 10, then 11-12) and r3dMap;
+    - send the port spec to the FANGS session;
+    - S0-2 mesh builds locally.
