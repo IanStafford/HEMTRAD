@@ -35,6 +35,7 @@ Studies (STUDIES, in build order; each writes sweeps/params_<name>.txt; driver r
                  bufStress bufLoad turinChk r35Stress r35Load (Ian's decisions of Dec 5 evening)
                  r3dMap r3dRegress (batch A of the 3D strike sweep, kb/model/3d-strike-sweep.md: the M maps on the
                  lean mesh; S0-1, the regression of branch r3d, whose load tasks 11-12 wait on task 10)
+                 r3dG1 (batch B: the FLOOXS 2D part of gate G1 on the lean mesh, with the strike pair A, B)
 Each function's docstring says what the study is for. Results and job IDs are in progress.md and the KB
 (kb/results/damage-region-map.md, kb/results/step-search-28v.md, kb/results/fp-contact-fix.md).
 
@@ -1307,6 +1308,29 @@ def r3dRegress(ld):
     return rows
 
 
+def r3dG1(pre, ld):
+    """The FLOOXS 2D part of gate G1 of the 3D plan on the lean (c3d) mesh, to 12 V (the FANGS 2D references of G2a;
+    port spec section 11). Already run in costLeanLoad (54341307): N0, N1, the 0.40 eV N0/N1, HighK N0/N1. New here:
+      pre-irradiation, both decks: fpFixPre's undamaged ref lines on C3D;
+      B = y 0.60 at 3.2e18 (x 0, sigma 30 nm): picked from r3dMap 54373873 by the plan's rule. A = y 0.55 at 8e17 (the
+          base N1) drops at 1.0-1.4 V; B drops at 0.4-0.5 V (86.8 -> 0 mA/mm) and its f 0.5 parallel-column curve drops
+          26 mA/mm; it is the only mapped strike whose drop interval does not touch A's;
+      A+B at full width (recorded, as the plan asks);
+      B' = y 0.485 at 1.6e18 (drop 0.7-1.0 V, 183.6 -> 10.7; f 0.5 drop 55 mA/mm; its interval ends where A's starts)
+          and A+B', for information.
+    All with LOAD_FAST."""
+    base = by_label(pre)
+    rows = [(f"r3dg1_{d}_pre", base[f"fpfix_{d}_ref"] + ";" + C3D + ";Vd_max=12.0;doIdVg=0;" + LOAD_FAST)
+            for d in ("sin", "hk")]
+    n1 = swap(by_label(ld)[R3D_BASE], R3D_STRIKE, "")
+    for tag, strikes in (("B_y0.600_b3.2e18", "{0.6 0.0 0.03 3.2e18}"),
+                         ("AB_y0.550_b8e17_y0.600_b3.2e18", "{0.55 0.0 0.03 8e17} {0.6 0.0 0.03 3.2e18}"),
+                         ("Balt_y0.485_b1.6e18", "{0.485 0.0 0.03 1.6e18}"),
+                         ("ABalt_y0.550_b8e17_y0.485_b1.6e18", "{0.55 0.0 0.03 8e17} {0.485 0.0 0.03 1.6e18}")):
+        rows.append((f"r3dg1_sin_c3d_{tag}", f"{n1};damGaussF={{{strikes}}};{LOAD_FAST}"))
+    return rows
+
+
 # ---------------------------------------------------------------- registry, in build (and history) order
 # base sets for --show, as (name, levers)
 B1104 = ("BASE_1104", BASE_1104)
@@ -1409,6 +1433,7 @@ STUDIES = [
     Study("r35Load", r35Load, ("costLeanLoad",), base=LOADSIN),
     Study("r3dMap", r3dMap, ("costLeanLoad",), base=LOADSIN),
     Study("r3dRegress", r3dRegress, ("costLeanLoad",)),
+    Study("r3dG1", r3dG1, ("fpFixPre", "costLeanLoad"), base=LOADSIN),
 ]
 if R_28V is not None:
     STUDIES += [Study("fx" + n[0].upper() + n[1:], fx28_study(n), (n,), base=LOADSIN) for n in FX28_ROUNDS]
