@@ -124,7 +124,7 @@ Each lever keeps its old behaviour as its default in `drivers/radIV.tcl`. These 
 1. **Load runs** (`stressLoad` or `stressSkip`): `loadIterLimit` 50 and `retryDepth` 3. Curves identical; HighK about 3× faster.
 2. **New stresses:** `stressAdapt` 1.
 3. **Nodes:** `hpg-milan` (already the template default since d6633ff).
-4. **Mesh:** the lean mesh (`C3D` in `analysis/radparams.py`) for screening and as the 2D reference of the 3D sweep. fs5 stays the mesh for quoted numbers unless Ian accepts the 1.6% offset. An untested variant with the 7.5 µm buffer and `yCoarse` 2 (about 42k points) would likely remove the offset at about twice the lean cost.
+4. **Mesh:** the lean mesh (`C3D` in `analysis/radparams.py`) for screening and as the 2D reference of the 3D sweep. fs5 stays the mesh for quoted numbers unless Ian accepts the 1.6% offset. **The 7.5 µm buffer does not remove the offset** (bufStress 54368306 / bufLoad 54368308, `C3DB`, 41,200 nodes): SiN N1 +1.29% against the lean +1.32% before the drops, HighK +1.54% against +1.52%, the same drops, at about twice the lean cost. The offset must come from `yCoarse` 2 or from 5 nm only over y 0.42-0.71; a `yCoarse` 1 variant would tell (not run).
 5. **Vd range:** 6 V for screening, 12 V for final runs (Ian, 2026-12-05).
 6. **Unchanged:** 1 CPU per task, `fillIters` 4, `updateLimit` 1e-3, `Vd_step` 0.1.
 

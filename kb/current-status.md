@@ -50,7 +50,7 @@ All the open decisions were put to Ian as options on 2026-12-05 and answered (pr
 - **2D run cost ([[run-cost]]).** The tests C1-C6 ran on Dec 5 (Milan, 54341304-54341309): C1 (`loadIterLimit` 50 + `retryDepth` 3) identical and HighK 3× faster; C3 (lean mesh, 22,080 nodes) keeps every drop, 1.6% high before the drops, SiN load 10-15 min, 28 V stress 0.5-0.9 h; C4 (`stressAdapt`) same fields, 18-36% faster; C2 (4 CPUs), C5 (`fillIters` 3) and C6 (`updateLimit` 2e-3) not taken. **Decided:**
   - C1 and C4 are the defaults of new studies; Milan is the template default;
   - the lean mesh is for screening and the 3D reference; fs5 stays the mesh for quoted numbers;
-  - **to test:** the lean mesh with the 7.5 µm buffer (bufStress 54368306 / bufLoad 54368308, running);
+  - **tested:** the lean mesh with the 7.5 µm buffer (bufStress 54368306 / bufLoad 54368308) keeps the same +1.3-1.5% offset at twice the cost, so the buffer is not its cause; the lean mesh stays;
   - **tested:** the smooth max (`fillSmooth`, smoothMax 54370115) does not remove the HighK stops, so the fill-only max is not their cause and the lever stays off; hpg-turin runs the lean SiN N1 byte-identical in 0.82× Milan's solver time (turinChk 54368310); proposal: let `radIV.slurm` take either partition;
   - screening runs stop at 6 V, final runs at 12 V.
 - **3D strike sweep ([[3d-strike-sweep]]).** Approved as recommended: FANGS on HPG, port spec to the existing HEMTRAD-FANGS session; strike levers C1-C3 on branch `r3d`; the 2D stress copied onto z; 5 nm in y; Vd 0-4 V; stage 1 as listed; stage 3 only if stages 1-2 point to it. sbatch batches A and B are approved; C, D and E need Ian's approval.

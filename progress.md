@@ -2679,3 +2679,9 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - **B′ (y 0.485, 1.6e18):** drops 184 → 11 at 0.7-1.0 V. A+B′ collapses at 0.5-0.7 V.
   - **The undamaged SiN stop has the same two-cycle as the HighK give-ups:** AlGaN Qfn residual alternating 2.8e5 / 8.6e5, Nitride DevPsi update 1.94e-3. It has no traps at all, so the cycle is not trap-related. It is in the device equations at high Vd, which narrows the search to the carrier/Poisson terms ([[run-cost]]).
   - **Batch B status:** the FLOOXS part is done; G2a/G2b/G3 wait for the FANGS port (spec queued for the FANGS session).
+- **22:25 — bufStress 54368306 / bufLoad 54368308 (the lean mesh with the full 7.5 µm buffer, `C3DB`, 41,200 nodes): the buffer is NOT the cause of the lean mesh's offset.** All logs are clean. HighK N1 gives up at 11.0 V like the lean run.
+  - **Offset:** before the drops (0.1-0.9 V), against fs5: SiN N1 +1.29% (lean +1.32%); HighK N1 +1.54% (lean +1.52%).
+  - **Drops:** the same as lean and fs5 (SiN N1 1.0 V 283→178; N2 1.2 V 310→14; 0.40 eV N1 0.4 V 104→0).
+  - **Verdicts against fs5:** N1 and N2 CLOSE; the 0.40 eV N1 is 1.3 mA/mm off at 5.9 V; HighK stops at 10.9 against 10.5 V.
+  - **Cost:** about 2× the lean mesh (stresses 1.7 h against 0.5-0.75 h; loads 32-40 min against 10-15).
+  - **Verdict:** keep the lean mesh. The offset comes from elsewhere: the coarse y ends (`yCoarse` 2) or 5 nm only over y 0.42-0.71. A `yCoarse` 1 lean variant would show which; it is not run (not approved).
