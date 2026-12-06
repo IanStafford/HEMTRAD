@@ -2642,3 +2642,14 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - **N0:** 2% above Vg −10 (831 against 813 mA/mm at 4 V). It gives up at 11.1 V, the first SiN give-up in these lean runs.
   - **Meaning:** the model's SiN collapse needs the Vg −10 stress field. At the R35 legend bias the same damage scale gives none. Getting it back would take about 1.7× the field-scaled damage (a refit) or a different law.
   - **Decision for Ian:** keep Vg −10 for SiN (as fitted), or refit the SiN damage at Vg −5.
+- **22:20 — Local check of the r3d driver passed** (`results/local/r3dchk/`, lean SiN state, to 1.6 V):
+  - the M2 anchor (base strike in the 8-element form) reproduces the base N1 curve exactly (max difference 0);
+  - an M2 strike at x0 0.016 with 2.4e18 collapses the channel at 0.3 V (peak damage 2.0e19);
+  - a load with a changed meshY stops at once with C2's message.
+- **Submitted batch A (Ian approved batches A and B on Dec 5),** from the HPG worktree `HEMTRAD-wt/r3d` at c952915:
+  - **r3dRegress (S0-1):**
+    - tasks 0-9 = `params_cleanupVerify.txt`, job **54373870** (8 GB, 6 h), against 54247315 / 54300382 with `analysis/cleanupCompare.py`;
+    - task 10 (2 V save), job **54373871**;
+    - tasks 11-12 (load, and the meshY load that must be refused), job **54373872**, after 54373871_10.
+  - **r3dMap (M maps), job 54373873:** 24 tasks, 8 GB, Milan or Turin. M1 at 5 lean y plus y 0.70 / 0.725 on fs5; M2 at 5 depths × 8e17 / 2.4e18; M3 at 6 points; the anchor.
+  - Batch B (G1-G3) waits for the FANGS port. G1's FLOOXS part is mostly the costLeanLoad runs.
