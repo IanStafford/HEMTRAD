@@ -2686,3 +2686,11 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - **Cost:** about 2× the lean mesh (stresses 1.7 h against 0.5-0.75 h; loads 32-40 min against 10-15).
   - **Verdict:** keep the lean mesh. The offset comes from elsewhere: the coarse y ends (`yCoarse` 2) or 5 nm only over y 0.42-0.71. A `yCoarse` 1 lean variant would show which; it is not run (not approved).
 - **22:50 — S0-1 passes: r3dRegress 54373870-54373872.** `cleanupCompare.py` on tasks 0-2 and 6-9 against 54247315, and tasks 3-5 against 54300382, gives **73 PASS, 0 FAIL**: outputs and normalised logs byte-identical. Tasks 10-12 had passed already. **Branch r3d merged into main (c7e7486).** The HPG main checkout stays at 643fcd4 until 54018786_6-11 have started. 3D status: S0-1, S0-2, M and G1 are done. G2/G3 wait for the FANGS port; stage 1 (batch C) needs Ian's approval.
+
+## 2026-12-06
+
+- **02:15 — fs2p5 resume variant b reached 28 V (fxFsMeshResume 54243913_1, COMPLETED after 34.9 h).** The log is clean: `RADIV DONE … (stress only)`, no `GAVE UP`; the 256 `RETRY … failed` lines are the normal bisections, and the UMFPACK lines sit inside failed retries. From 19 V on it took 1.5-2 h per volt.
+  - Copied `sin_fs2p5b/fx_sin_fs2p5b_Vd028.00.str.gz` (and `.txt`) to `stress/fsmesh/sin_fs2p5/fx_sin_fs2p5_Vd028.00.str.gz`, byte-identical (`cmp`). Its meshY matches the fs2p5 line.
+  - **Released fxFsMeshLoad 54018786_[6-11]** (the fs2p5 strike runs, approved Dec 3). They are queued; a background waiter reports when all six have started, and then the HPG main checkout is pulled to the merged code.
+  - Variant a (54243913_0, dampValue 0.02) is still running at 19 V, about 3 h per volt. It is no longer needed for the loads; if it reaches 28 V within its 4-day limit it gives a second path to the same state (a check that the bisection path does not change the 28 V state). Left running; cancelling it needs Ian.
+- **Waiting on:** tasks 6-11 to start (then pull HPG main), then to finish (then read fs2p5 against fs5 and the library); the FANGS session's reply on the port spec.
