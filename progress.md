@@ -2653,3 +2653,4 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
     - tasks 11-12 (load, and the meshY load that must be refused), job **54373872**, after 54373871_10.
   - **r3dMap (M maps), job 54373873:** 24 tasks, 8 GB, Milan or Turin. M1 at 5 lean y plus y 0.70 / 0.725 on fs5; M2 at 5 depths × 8e17 / 2.4e18; M3 at 6 points; the anchor.
   - Batch B (G1-G3) waits for the FANGS port. G1's FLOOXS part is mostly the costLeanLoad runs.
+- **22:30 — Ian: keep Vg −10 for SiN.** The model stays as fitted. Recorded: the SiN collapse needs the Vg −10 stress field, and at the legend's Vg −5 the same damage gives none (r35Load 54368309).

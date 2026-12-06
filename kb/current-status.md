@@ -57,7 +57,7 @@ All the open decisions were put to Ian as options on 2026-12-05 and answered (pr
 - **HPG storage: done (Dec 5).** Deleted the Dec 4 list (four core files, the old `HEMTRAD-wt` worktrees, `sensitivityAnalysis`; on /blue the old-box library and mesh-check states) after checking each branch is on GitHub and copying everything else to `~/hpg-archive/2026-12-05/` on the workstation.
 - **`explore/dam-threshold`: pushed to GitHub (Dec 5)** as an unmerged branch (8e9c84a; radEth1 52000451 run dir archived on the workstation, never analysed).
 - **Unbiased device:** Ian confirms the irradiation bias Vg −10 / Vd 0. The control (fxStrikeField28) stays as it is ([[see-plan]]).
-- **R35: done; a new decision for Ian.** At Vg −5 (R35 legend) the SiN stress field is 12% lower, the field-scaled damage 0.6×, and SiN N1 does not drop at all (r35Stress 54368307, r35Load 54368309). Keep Vg −10 for SiN as fitted, or refit the SiN damage at Vg −5 ([[see-plan]]).
+- **R35: done.** At Vg −5 (R35 legend) the SiN stress field is 12% lower, the field-scaled damage 0.6×, and SiN N1 does not drop at all (r35Stress 54368307, r35Load 54368309). **Ian: keep Vg −10 for SiN** as fitted; the sensitivity is recorded ([[see-plan]]).
 
 ## Waiting on
 
