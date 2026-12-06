@@ -2671,3 +2671,11 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - Tasks 3-5 are still running.
 - **Submitted r3dG1 54379369 (batch B, G1's FLOOXS part; 6 tasks, lean, to 12 V):** pre-irradiation for both decks; B, A+B, B′, A+B′.
 - **Merged main into r3d** (b7d8230, generator conflict resolved; all params files reproduce).
+- **22:15 — r3dG1 54379369 (batch B, G1's FLOOXS part, lean, to 12 V): done, logs clean. G1 passes,** counting the costLeanLoad cases: N1 onset 1.0 V as on fs5 with the drop within 1%; 0.40 eV N1 collapses at 0.4-0.7 V; HighK flat; N0 within 2%.
+  - **Pre-irradiation:** HighK reaches 12 V (1040 mA/mm). SiN gives up at 10.75 V (1045 at 10.5 V).
+  - **B (y 0.60, 3.2e18):** collapses to 0 at 0.4-0.5 V and stays there to 12 V.
+  - **A+B at full width:** one collapse to 0 at 0.3-0.5 V. The full-width pair acts as one pocket.
+  - **Parallel-column ½(A + B)** (A on one half, B on the other) has two separate steps, 0.4-0.5 V and 1.0-1.4 V. So stage 1's S1-4 can tell a 3D staircase (independent halves) from a single collapse.
+  - **B′ (y 0.485, 1.6e18):** drops 184 → 11 at 0.7-1.0 V. A+B′ collapses at 0.5-0.7 V.
+  - **The undamaged SiN stop has the same two-cycle as the HighK give-ups:** AlGaN Qfn residual alternating 2.8e5 / 8.6e5, Nitride DevPsi update 1.94e-3. It has no traps at all, so the cycle is not trap-related. It is in the device equations at high Vd, which narrows the search to the carrier/Poisson terms ([[run-cost]]).
+  - **Batch B status:** the FLOOXS part is done; G2a/G2b/G3 wait for the FANGS port (spec queued for the FANGS session).
