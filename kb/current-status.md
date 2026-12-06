@@ -46,7 +46,7 @@ The results are under Current answers below.
 
 ## Decided by Ian on Dec 5 (evening), being carried out
 
-All the open decisions were put to Ian as options on 2026-12-05 and answered (progress.md, 18:30).
+All the open decisions were put to Ian as options on 2026-12-05 and answered (progress.md, 19:45).
 - **2D run cost ([[run-cost]]).** The tests C1-C6 ran on Dec 5 (Milan, 54341304-54341309): C1 (`loadIterLimit` 50 + `retryDepth` 3) identical and HighK 3× faster; C3 (lean mesh, 22,080 nodes) keeps every drop, 1.6% high before the drops, SiN load 10-15 min, 28 V stress 0.5-0.9 h; C4 (`stressAdapt`) same fields, 18-36% faster; C2 (4 CPUs), C5 (`fillIters` 3) and C6 (`updateLimit` 2e-3) not taken. **Decided:**
   - C1 and C4 are the defaults of new studies; Milan is the template default;
   - the lean mesh is for screening and the 3D reference; fs5 stays the mesh for quoted numbers;

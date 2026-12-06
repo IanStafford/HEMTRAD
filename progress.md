@@ -2565,7 +2565,7 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - A buffer of 7.5 µm with yCoarse 2 (42.3k points) would probably remove the offset; it is untested.
 - **15:50 — C2 (costThreads 54341305): not worth it.** SiN fs5 N1 on 4 CPUs with threaded BLAS took 1.88 h, against 2.48 h on 1 CPU (54018786_1, both Milan). That is 1.32× faster for 4× the CPUs: 5.4 CPU-h against 2.5. Id differs by up to 3.0e-7 relative (rounding in threaded BLAS), so it is not byte-identical. Keep 1 CPU per task. The template's thread setting stays at 1 for 1-CPU tasks.
 - costLeanLoad task 7 (HighK N1 lean) finished: flat, stops at 11.0 V where fs5 stopped at 10.5 V. The stop point is numerical.
-- **18:05 — C6 (costUpd 54341309, `newtonUpdateLimit` 2e-3): does not remove the HighK give-up.**
+- **17:55 — C6 (costUpd 54341309, `newtonUpdateLimit` 2e-3): does not remove the HighK give-up.**
   - The lever reached the solver: converged solves took 5% fewer iterations (HighK 1154 against 1213, SiN 1992 against 2111).
   - SiN N1: CLOSE, within 5e-4 mA/mm (1.9e-6 relative) of 54018786_1; 2.04 h against 2.48 h.
   - HighK N1: the CSV is byte-identical to 54018786_13, and it still gives up at 10.6 V (4.06 h). The two-cycles in the bisection now settle just above the new limit (2.03-3.6e-3, against 1.01-1.7e-3 at 1e-3). The cycle is not a fixed small residual that a looser tolerance lets through, so the stop is not a tolerance problem. The kink in the fill-only max (`Poisson.tcl:80`) is still the likely cause; fixing it would be a model change for Ian.
@@ -2576,8 +2576,8 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - 0.40 eV N1: the creep after the collapse is about half (0.6 against 1.4 mA/mm at 1.5 V; 4.9 against 10.1 at 3 V).
   - Time: 1.91 and 1.92 h, against 2.48 h.
   - Task 2 (HighK N1) is still running.
-- **18:10 — C5 task 2 (HighK N1, `fillIters` 3): CLOSE**, gives up at 10.6 V as before, 4.11 h against 4.20 h. All six run-time tests are now in (`kb/numerics/run-cost.md`). Waiting on Ian for the proposed defaults: C1 and C4 for new studies; where to use the lean mesh; whether to test the 7.5 µm-buffer variant. The worktree `HEMTRAD-wt/cost` can go once Ian has decided.
-- **18:30 — Ian's decisions (AskUserQuestion, all open items):**
+- **18:00 — C5 task 2 (HighK N1, `fillIters` 3): CLOSE**, gives up at 10.6 V as before, 4.11 h against 4.20 h. All six run-time tests are now in (`kb/numerics/run-cost.md`). Waiting on Ian for the proposed defaults: C1 and C4 for new studies; where to use the lean mesh; whether to test the 7.5 µm-buffer variant. The worktree `HEMTRAD-wt/cost` can go once Ian has decided.
+- **19:45 — Ian's decisions (AskUserQuestion, all open items):**
   - **2D run cost:**
     - adopt C1 (`loadIterLimit` 50 + `retryDepth` 3 for load runs) and C4 (`stressAdapt` 1 for new stresses) as the defaults of new studies;
     - the lean mesh for screening and as the 3D reference; fs5 stays the mesh for quoted numbers;
@@ -2594,13 +2594,13 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - **Branch `explore/dam-threshold`:** push it to GitHub as an unmerged branch.
   - **Unbiased device:** Ian confirms the irradiation bias was Vg −10 / Vd 0. The control stays as it is.
   - **R35:** rerun the SiN stress at the R35 gate bias (Vg −5, Vd 28) on the lean mesh, then load SiN N0/N1 and compare with Vg −10.
-- **18:50 — Submitted (Ian approved, 18:30), from the new HPG worktree `HEMTRAD-wt/dec5` at 8d14643, Milan unless noted:**
+- **19:50 — Submitted (Ian approved, 19:45), from the new HPG worktree `HEMTRAD-wt/dec5` at 8d14643, Milan unless noted:**
   - **bufStress 54368306** (2 tasks): SiN and HighK 28 V stresses on the lean mesh with the 7.5 µm buffer (`C3DB`), adaptive step, saved to `stress/lean/<deck>_c3db`.
   - **bufLoad 54368308** (4 tasks, after 54368306): SiN N1, N2, 0.40 eV N1, HighK N1 on those states, with `LOAD_FAST`. Pass: the 1.6% pre-drop offset gone, judged against fs5 with `analysis/costCompare.py`.
   - **r35Stress 54368307** (1 task): SiN 28 V stress at Vg −5 (R35's gate bias) on the lean mesh, saved to `stress/lean/sin_c3d_vg5`.
   - **r35Load 54368309** (2 tasks, after 54368307): SiN N0 and N1 on it, against the lean Vg −10 curves (54341307_0, _1).
   - **turinChk 54368310** (1 task, hpg-turin): lean SiN N1 unchanged, against 13.5 min on Milan (54341307_1).
-- **19:20 — HPG cleanup done (Ian approved, 18:30).**
+- **19:58 — HPG cleanup done (Ian approved, 19:45).**
   - First copied everything that existed only on HPG to `~/hpg-archive/2026-12-05/` on the workstation, without core files: 23 run dirs from the old worktrees (166 MB, including radEth1), `sensitivityAnalysis` (599 files, 128 MB) and the old-box states from `/blue` (488 files, 3.4 GB). File counts checked against HPG.
   - Then deleted: worktrees `HEMTRAD-wt/{cleanup,cost,field-capture,gate-injection,rad-model}` (every branch is on GitHub; no modified tracked files), the dam-threshold clone (its commits are an ancestor of `~/HEMTRAD-threshold`), `sensitivityAnalysis`, and on `/blue` `stress/{hk_Vg-10,sin_Vg-10,meshchk}`. `/blue/ee1/ianstafford/stress` keeps `fpfix/` (2.1 GB). The HPG project folder is now 7.6 GB.
 - **`explore/dam-threshold` pushed to GitHub** (8e9c84a, 3 commits on `a05fbc6`, unmerged). Checked first: it contains no measured files, and the leaked commit purged on Nov 19 is not in its history.
@@ -2608,12 +2608,12 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - Lean SiN N1: byte-identical to Milan (54341307_1), in 11.2 min against 13.5 min. The converged-solve time is 0.82× Milan's: 621 s against 761 s, the same 619 solves.
   - Turin nodes are hpg4 GPU nodes (96 cores, L4). Proposal for Ian: let `radIV.slurm` take either partition (`--partition=hpg-milan,hpg-turin`), so a task starts on whichever is free first.
   - The other four jobs are running or waiting on their dependencies.
-- **20:30 — `fillSmooth` lever (model change; Ian approved the test).** `model/Poisson.tcl`, default 0 = the abs() max, unchanged. Checked locally on the lean SiN N1 state to 1.6 V (`results/local/smoothchk/`; the reference run matches HPG 54341307_1 to every digit).
+- **20:10 — `fillSmooth` lever (model change; Ian approved the test).** `model/Poisson.tcl`, default 0 = the abs() max, unchanged. Checked locally on the lean SiN N1 state to 1.6 V (`results/local/smoothchk/`; the reference run matches HPG 54341307_1 to every digit).
   - **First form, 0.5·(a + b + √((a−b)² + e²) − e) with e = s·Ntrap: wrong.** It sits e/2 below the max away from the crossing. `CaptureTraps` records the solved charge, so the captured charge leaked by e/2 at every capture (about 480 per curve). At s 1e-2 the drop shrank from 283→180 to 290→245 mA/mm.
   - **Second form, now in the code:** 0.5·(a + b + √((a−b)² + (s(a+b))²)), which is exact far from the crossing and at most s·a high at it; `CaptureTraps` records the exact max. Within 0.3% of the reference at s 1e-3 (0.02% before the drop), within 3% at 1e-2. No retries, same Newton work.
   - **Next:** smoothMax (4 lean tasks: SiN N1 and HighK N1 at 1e-3 and 1e-2, `LOAD_FAST`, to 12 V). Pass: SiN close to the lean reference; HighK reaches 12 V.
 - **Submitted smoothMax 54370115** (4 tasks, Milan, Ian approved), from the new HPG worktree `HEMTRAD-wt/smooth` at 6749826.
-- **20:50 — smoothMax 54370115: the fill-only max is NOT the cause of the HighK give-ups.**
+- **20:28 — smoothMax 54370115: the fill-only max is NOT the cause of the HighK give-ups.**
   - HighK N1 still stops at 11.0 V at fillSmooth 1e-3 and 1e-2, the same Vd as the unsmoothed lean run (54341307_7). The curves agree within 2e-5 and 3e-4 relative.
   - The failed attempts are the same two-cycle as before: residual alternating 5.5e5 / 1.8e5 in AlGaN Qfn, update 1.86e-3 in Nitride DevPsi. So the cycle comes from somewhere else in the equations.
   - Candidates, not tested:
@@ -2623,26 +2623,26 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - SiN N1: within 0.4% at 1e-3 (CLOSE); at 1e-2 up to 3.3% at 1.2 V, and the 10 V late drop starts one step later.
   - **Verdict:** `fillSmooth` stays off by default. HighK stops at 9-11 V remain numerical; their cause is open.
 - **r35Stress 54368307 done:** the SiN 28 V stress at Vg −5 on the lean mesh reached 28 V in 34 min (adaptive step, 56 RETRY lines). r35Load 54368309 runs on it now.
-- **21:40 — 3D code on branch `r3d` (c952915, pushed), from workflow wf_8d031e36-9e4** (3 implementers, 3 adversarial reviewers, 3 fixers; no FLOOXS runs).
+- **20:40 — 3D code on branch `r3d` (c952915, pushed), from workflow wf_8d031e36-9e4** (3 implementers, 3 adversarial reviewers, 3 fixers; no FLOOXS runs).
   - **C1, strike entries:** `damGauss`/`damGaussF` take `{y x σ N zlo zhi σz σx}`, with the erf z profile, walls, spot and a depth width. FLOOXS's parser has `erf`. Every 4-element entry gives byte-identical sel strings (stub harness, 4183 checks, all strike lists in sweeps/ and archive/). `damRod` is out of `NeedsStressField`.
   - **C2, state checks:** the state `.txt` records and checks meshY, occSafe, deviceDim, passMat, bot2d/bot3d, yCoarse, W3d, zSpac0/1 and meshZ. All 697 committed load and resume lines match their states.
   - **C3:** `analysis/rad3d.py` (f_eff, onsets, the parallel-column curve, stripe currents, z profiles; `--selftest` passes); `radparams.c3d3` z lines. `_scale_braces` now takes 8-element entries.
   - **Studies:** r3dMap (24 tasks) and r3dRegress (S0-1, 13 tasks). The FANGS port spec is `kb/model/fangs-port-spec.md`.
-  - **Ian (21:20):** M1's y 0.70 and 0.725 run on the fs5 state (their drain side is on ~20 nm lean cells); M2 at both 8e17 and 2.4e18; stripe cut at y 0.80 only; radIV jobs may run on Milan or Turin (`radIV.slurm` now asks for `hpg-milan,hpg-turin`).
+  - **Ian (20:38):** M1's y 0.70 and 0.725 run on the fs5 state (their drain side is on ~20 nm lean cells); M2 at both 8e17 and 2.4e18; stripe cut at y 0.80 only; radIV jobs may run on Milan or Turin (`radIV.slurm` now asks for `hpg-milan,hpg-turin`).
   - **My engineering defaults** are listed in [[3d-strike-sweep]] ("Settled on 2026-12-05"). The stub harness is kept in `~/r3d-harness/`.
   - **Next:**
     - a local FLOOXS check of the r3d driver (the M2 anchor and one M2 line, lean, short);
     - then submit batch A from an HPG worktree at r3d: r3dRegress (tasks 0-9 with `params_cleanupVerify.txt`, then 10, then 11-12) and r3dMap;
     - send the port spec to the FANGS session;
     - S0-2 mesh builds locally.
-- **Port spec sent** to the FANGS session "FANGS Development" (Remote Control, offline at 21:50; delivery is queued until it reconnects). The message points to `kb/model/fangs-port-spec.md` on branch r3d (c952915) and asks for a reply with its plan.
-- **22:00 — r35Load 54368309: at R35's gate bias (Vg −5) the SiN model does not collapse.** SiN 28 V stress at Vg −5 (r35Stress 54368307) against Vg −10 (costLeanLoad 54341307), lean mesh, the accepted damage settings (band 2e17, field-scaled strike 8e17·(E/5e5)⁴ at y 0.55):
+- **Port spec sent** to the FANGS session "FANGS Development" (Remote Control, offline at 20:47; delivery is queued until it reconnects). The message points to `kb/model/fangs-port-spec.md` on branch r3d (c952915) and asks for a reply with its plan.
+- **20:44 — r35Load 54368309: at R35's gate bias (Vg −5) the SiN model does not collapse.** SiN 28 V stress at Vg −5 (r35Stress 54368307) against Vg −10 (costLeanLoad 54341307), lean mesh, the accepted damage settings (band 2e17, field-scaled strike 8e17·(E/5e5)⁴ at y 0.55):
   - **Stress field:** peak lateral field in GaN 7.66e5 V/cm against 8.68e5 (−12%). The strike's peak density is 3.5e18 against 5.9e18 (×0.6 = 0.88⁴), and the band peak 4.5e18 against 7.6e18.
   - **N1:** no drop anywhere to 12 V. Id 330 / 520 / 577 / 675 mA/mm at 1 / 2 / 4 / 12 V, against 283 → 180 (drop at 1.0-1.4 V) and 317 at 4 V for Vg −10.
   - **N0:** 2% above Vg −10 (831 against 813 mA/mm at 4 V). It gives up at 11.1 V, the first SiN give-up in these lean runs.
   - **Meaning:** the model's SiN collapse needs the Vg −10 stress field. At the R35 legend bias the same damage scale gives none. Getting it back would take about 1.7× the field-scaled damage (a refit) or a different law.
   - **Decision for Ian:** keep Vg −10 for SiN (as fitted), or refit the SiN damage at Vg −5.
-- **22:20 — Local check of the r3d driver passed** (`results/local/r3dchk/`, lean SiN state, to 1.6 V):
+- **20:47 — Local check of the r3d driver passed** (`results/local/r3dchk/`, lean SiN state, to 1.6 V):
   - the M2 anchor (base strike in the 8-element form) reproduces the base N1 curve exactly (max difference 0);
   - an M2 strike at x0 0.016 with 2.4e18 collapses the channel at 0.3 V (peak damage 2.0e19);
   - a load with a changed meshY stops at once with C2's message.
@@ -2653,8 +2653,8 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
     - tasks 11-12 (load, and the meshY load that must be refused), job **54373872**, after 54373871_10.
   - **r3dMap (M maps), job 54373873:** 24 tasks, 8 GB, Milan or Turin. M1 at 5 lean y plus y 0.70 / 0.725 on fs5; M2 at 5 depths × 8e17 / 2.4e18; M3 at 6 points; the anchor.
   - Batch B (G1-G3) waits for the FANGS port. G1's FLOOXS part is mostly the costLeanLoad runs.
-- **22:30 — Ian: keep Vg −10 for SiN.** The model stays as fitted. Recorded: the SiN collapse needs the Vg −10 stress field, and at the legend's Vg −5 the same damage gives none (r35Load 54368309).
-- **22:50 — S0-2 (local, brick-fixed FLOOXS, mesh only) passes** (`results/local/s02/`):
+- **20:50 — Ian: keep Vg −10 for SiN.** The model stays as fitted. Recorded: the SiN collapse needs the Vg −10 stress field, and at the legend's Vg −5 the same damage gives none (r35Load 54368309).
+- **20:53 — S0-2 (local, brick-fixed FLOOXS, mesh only) passes** (`results/local/s02/`):
   - The c3d 3D slices with a half-width edge at W/2 build without error. W 0.25 / 0.5 / 1 / 2 / 4 µm have 9 / 13 / 15 / 19 / 21 z planes, exactly the plan's counts, and 189k / 273k / 316k / 400k / 442k VTK points (21,035 per plane). That is 0.90-0.91× the plan's grid-point estimates, inside ±10%.
   - Each build took 11-36 s and 0.6-1.0 GB.
   - A 3D `sel` with C1's erf z profile (edge at W/2, σz 30 nm) matches the formula to 5e-6 on every plane: 1 → 0.5 → 0 across 0.43-0.57 µm, with planes 15.5 nm on either side of the edge.
