@@ -20,12 +20,12 @@ The off-state stress solve (Vg -10 V, drain ramped to 28 V) is the slow part of 
 | `stressStep`, `Vd_stressMin` | 1.0 V drain step (bisected on failure); in a full run a ramp that stops below 12 V is an error |
 
 **Loading rules.**
-- The mesh comes from the file. Mesh levers of the loading run (`meshY`, `yCoarse`, `bot2d`) are ignored; the generated load lines still carry the library's meshY.
-- The settings file is checked: `Vd_stress`, `Vg_stress` and `deviceDeck` of the loading run must match it. `occSafe` and `meshY` are recorded but not checked.
+- The mesh comes from the file. Mesh levers of the loading run (`meshY`, `yCoarse`, `bot2d`) build nothing; the generated load lines still carry the library's meshY, and since 2026-12-05 they must.
+- The settings file is checked: `Vd_stress`, `Vg_stress` and `deviceDeck` of the loading run must match it, and the FP box. Since 2026-12-05 (branch r3d) the mesh and deck levers are checked too (`deviceDim`, `passMat`, `occSafe`, `meshY`, `bot2d` / `bot3d`, `yCoarse`, `W3d`, `zSpac0`, `zSpac1`, `meshZ`), each only when the file records it; older files record `occSafe` and `meshY`, so those two are now checked on them. Unset levers count as the deck defaults. Details: `stressSave`, `stressLoad` in [[levers]].
 - A load needs a damage lever (`useTraps`). With `stressSkip 1` the stress-skip branch runs first and zeroes the loaded fields.
 - Written for the 2D decks. stressSaveEvery and stressResume were also checked on the 3D deck (2026-11-17: a 2 to 3 V resume matched the uninterrupted ramp; [[3d-plan]]).
 
-**Settings file.** A state saved at bias carries one line: `stress file (at bias) written by tag=… deviceDeck=… Vg_stress=… Vd_stress=<Vd> field_at=<Vd> atBias=1 occSafe=… meshY=… fpBox=fixed|old`. The `stressSave` variant adds `Vd_reached`.
+**Settings file.** A state saved at bias carries one line: `stress file (at bias) written by tag=… deviceDeck=… Vg_stress=… Vd_stress=<Vd> field_at=<Vd> atBias=1 occSafe=… meshY=… fpBox=fixed|old`. The `stressSave` variant adds `Vd_reached`. Since 2026-12-05 (branch r3d) the line ends with `deviceDim=… passMat=…` and `bot2d=… yCoarse=…` (2D) or `bot3d=… yCoarse=… W3d=… zSpac0=… zSpac1=… meshZ=…` (3D); the part up to `fpBox` is unchanged (except that `meshY {}` now writes `meshY=none`, as an unset `meshY` does, where it wrote an empty `meshY=`), and the old driver reads the new lines.
 
 **FP box stamp (2026-11-20).** A saved state carries its own contacts (the `B FP Metal` lines in the .str file), so a state saved before the fix keeps the old FP contact box ([[fp-contact-fix]]). radIV now writes `fpBox=fixed|old` into every settings file. stressLoad and stressResume refuse a state whose box differs from the run's `fpBoxOld`, and a file without the entry counts as old. With the default `fpBoxOld 0` an old state is refused; set `fpBoxOld=1` only to reproduce a pre-fix run. Local smoke test: a fixed-box 1 V state loaded to RADIV DONE; the same load with `fpBoxOld=1` was refused.
 

@@ -58,7 +58,7 @@ A 2D strike spans the whole gate width. The 3D question is what happens when a s
 
 **Mesh "c3d"** (the same x and y lines in the 2D stress, the 2D references and every 3D plane):
 - **x:** buffer 1.5 µm (`bot2d`/`bot3d` 1.5), 97 x lines.
-- **y:** `yCoarse` 2; 5 nm over y 0.42-0.71 µm, with 5 nm lines at 0.48 and 0.49 to cancel the 10 nm the DrainT line sets at 0.485 (as fs5 does); 10 nm on to 0.90. That is 239 y lines, 23.2k points per plane.
+- **y:** `yCoarse` 2; 5 nm over y 0.42-0.71 µm, with 5 nm lines at 0.48 and 0.49 to cancel the 10 nm the DrainT line sets at 0.485 (as fs5 does); then 6-9 nm up to the rightFP line at 0.725, which keeps the deck's 20 nm, 18-20 nm cells beyond it, and 10 nm again only at 0.90. That is 239 y lines, 23.2k points per plane. So strikes beyond about y 0.67 reach coarse cells; the M1 points y 0.70 and 0.725 run on the fs5 state instead (Ian, 2026-12-05).
   - The 3D strike positions are kept within y 0.485-0.65, so every strike ± 2σ sits on 5 nm.
   - 5 nm, not 10: after the first drop, the library mesh (10 nm at the strike) and fs5 differ by 12-17% at 1.5-4 V, and the 0.40 eV case by 2-3× at 12 V.
 - **z:** a z line of 15 nm at each strike edge, graded by FLOOXS (ratio ≤ 1.5) to the walls. The walls need no refinement (see C1). Plane counts from FLOOXS's line rule: 9 / 13 / 15 / 19 / 21 at W 0.25 / 0.5 / 1 / 2 / 4. That gives 0.21 / 0.30 / 0.35 / 0.44 / 0.49M points.
@@ -84,7 +84,7 @@ A 2D strike spans the whole gate width. The 3D question is what happens when a s
   - `rfdevice3d.tcl` also checks `passMat`, as `rfdevice.tcl` does.
 - **C3, `analysis/rad3d.py`:** f_eff, onset, the parallel-column curve, stripe currents, z profiles and figures; plus the c3d mesh strings in `analysis/radparams.py`.
 
-**HEMTRAD-FANGS** (private, done by its agent; the port spec is sent from here):
+**HEMTRAD-FANGS** (private, done by its agent; the port spec is sent from here: [[fangs-port-spec]]):
 - **Geometry:** the fixed FP box (FANGS `model/device.py` still has the old one).
 - **Strikes:** field-scaled `damGaussF` strikes in the C1 format.
 - **The accepted model's levers:**
@@ -230,10 +230,21 @@ After stage 1: a progress entry and a notification with f_eff, the onsets and th
    - E: stage 3.
 10. **HPG home space:** the 3D runs write there. The Dec 4 deletion list would free about 9 GB, including the merged clean-up worktree in `HEMTRAD-wt`.
 
+**Settled on 2026-12-05 (evening), after the code was written ([[fangs-port-spec]] section 12):**
+- **Ian:** M1's y 0.70 and 0.725 run on the fs5 SiN state; M2 runs at both 8e17 and 2.4e18 (2.4e18 matches the standard strike's depth integral); stripe currents cut at y 0.80 only; radIV jobs may run on Milan or Turin.
+- **Lead's defaults (engineering):**
+  - state checks: an unset lever counts as the deck's default, old files are checked on `occSafe`/`meshY`, and `meshY` is compared entry by entry; no mirror terms at the walls (as specified);
+  - z mesh: a midway line between two refined lines (`c3d3`);
+  - f_eff over every Vd where Id_N0 − Id_X ≥ 20 mA/mm, with `--from-onset` reported as well;
+  - r3dRegress: tasks 0-9 submitted with `params_cleanupVerify.txt` so `cleanupCompare` can be byte-identical; task 11 without LOAD_FAST;
+  - r3dMap with `vdCuts` 1; the M2 anchor (task 23) checks C1's 2D path;
+  - port-spec items 2-9 at their defaults (a).
+- The stub harness of C1/C2 is kept outside the repo in `~/r3d-harness/` (workstation).
+
 ## First steps after approval
 
 1. Branch `r3d`. Write C1-C3, check the sel strings in 2D and 3D, and run S0-2 locally. Commit and push.
-2. Send the port spec to the HEMTRAD-FANGS agent.
+2. Send the port spec ([[fangs-port-spec]]) to the HEMTRAD-FANGS agent.
 3. Run S0-3 with that agent, then submit batch A.
 
-Related: [[3d-plan]] (FLOOXS 3D support, the brick-gradient fix, the Nov 12-18 runs), [[step-search-28v]], [[step-mechanism]], [[damage-region-map]], [[critical-strike]], [[damage-model]], [[levers]], [[mesh]], [[flooxs-builds]], [[stress-library]], [[hpg-workflow]].
+Related: [[fangs-port-spec]] (what FANGS must build, levers, output contract, gates), [[3d-plan]] (FLOOXS 3D support, the brick-gradient fix, the Nov 12-18 runs), [[step-search-28v]], [[step-mechanism]], [[damage-region-map]], [[critical-strike]], [[damage-model]], [[levers]], [[mesh]], [[flooxs-builds]], [[stress-library]], [[hpg-workflow]].

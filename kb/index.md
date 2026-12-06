@@ -30,6 +30,7 @@ Second brain for the FLOOXS model of radiation effects in an AlGaN/GaN HEMT (HfO
 - [[model-caveats]] — what the model leaves out or gets wrong, including what was and was not rerun on the fixed FP contact
 - [[3d-plan]] — 3D slice of the gate width: FLOOXS support, phases, the brick-gradient fix, results (Nov 12-18; parked, old FP box)
 - [[3d-strike-sweep]] — plan for the 3D strike sweep (Dec 5): partial-width, location, depth and multiple half-width strikes on FANGS, validation gates, cost, Ian's decisions
+- [[fangs-port-spec]] — what the HEMTRAD-FANGS agent builds so FANGS runs the accepted 2D model in 3D (Dec 5): every lever with its value and source, the c3d mesh and z rule, the C1 strike entry, the FP box, the 2D-to-3D stress copy, the bias protocol, the output file contract (IdVd, stripes, z profiles), HPG-home runs, gates S0-3 / G2a / G2b / G3 and the lean-mesh FLOOXS references (54341307); 9 open points for Ian
 
 ## FLOOXS (the simulator, `~/flooxs`)
 - [[flooxs-overview]] — what FLOOXS is, source layout

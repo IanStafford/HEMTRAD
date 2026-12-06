@@ -42,8 +42,9 @@
 #   - dam2*: a second law of the same form (dam2M 0 = a uniform site); dam3*: a uniform y window;
 #   - damIns*: fixed charge in the passivation (damInsXmin <= x < 0), sign insTrapSign;
 #   - damSites {ymin ymax xmin xmax N}: uniform boxes;
-#   - damGauss / damGaussF {y x sigma N}: Gaussian strike sites, optionally field-scaled
-#     (gaussFieldM; damGaussF always, with gaussFieldMF);
+#   - damGauss / damGaussF: Gaussian strike sites, optionally field-scaled (gaussFieldM; damGaussF always, with
+#     gaussFieldMF); each entry {y x sigma N}, uniform along z in 3D, or {y x sigma N zlo zhi sigmaz sigmax}, with its
+#     own depth width and, in 3D, a z range with erf edges (strike entries, section 1d);
 #   - 3D only (deviceDim 3, rfdevice3d.tcl): ion tracks damTube {y z sigma xmin xmax N}
 #     (field-scaled with trackFieldM) and damRod {y x sigma zmin zmax N}.
 #   Not in TrapN: surfCharge (fixed AlGaN/passivation charge, cm^-2, negative = acceptor-like,
@@ -136,8 +137,9 @@ if {![info exists stressSkip]} { set stressSkip 0 }
 # damage variants. stressSave=<file>: after the stress and the ramp back to rest, write the whole structure
 # (struct outfile) plus <file>.txt with the stress settings. stressLoad=<file>: build the deck, replace the
 # structure with the file (mesh, Estress fields), skip the stress solve, then place damage as usual. The mesh
-# comes from the file, so mesh levers of the loading run are ignored; the stress settings must match by
-# design (checked against <file>.txt where possible). 2D decks only. "" = off (old behaviour).
+# comes from the file, so the mesh levers of the loading run build nothing, but they and the stress settings must
+# match the file's: they are checked against <file>.txt (CheckStateInfo, section 2; a key the file lacks is not
+# checked). 2D decks only. "" = off (old behaviour).
 if {![info exists stressSave]} { set stressSave "" }
 if {![info exists stressLoad]} { set stressLoad "" }
 # Stress library (2026-11-15). stressSaveEvery (V, 0 = off): during the stress drain ramp, at every Vd that is a
@@ -185,14 +187,31 @@ if {![info exists dam2Xmax]}  { set dam2Xmax "" }    ;# depth of the second site
 # damSites (2026-11-04): any number of uniform acceptor sites, each {ymin ymax xmin xmax N}
 # (um, um, um below the AlGaN top, um, cm^-3), summed into TrapN. {} = none (old behaviour).
 if {![info exists damSites]}  { set damSites {} }
-if {![info exists damGauss]} { set damGauss {} }   ;# {y x sigma N} list: Gaussian acceptor sites (um, cm^-3), semiconductor only; {} = none
+if {![info exists damGauss]} { set damGauss {} }   ;# strike list (entries below): Gaussian acceptor sites (um, cm^-3), semiconductor only; {} = none
+# Strike entries of damGauss and damGaussF (um, cm^-3; kb/model/levers.md). A list may mix the two forms.
+#   {y x sigma N}: N*exp(-((y-y0)^2+(x-x0)^2)/(2*sigma^2)) for x >= 0, uniform along z in 3D. Every run before
+#     2026-12-05 used this form; it builds the same sel string as before.
+#   {y x sigma N zlo zhi sigmaz sigmax} (2026-12-05, kb/model/3d-strike-sweep.md):
+#     N*exp(-(y-y0)^2/(2*sigma^2))*exp(-(x-x0)^2/(2*sigmax^2))*Z(z) for x >= 0, with the z profile
+#     Z = 0.5*[erf((z-zlo)/(sqrt(2)*sigmaz)) - erf((z-zhi)/(sqrt(2)*sigmaz))]: the peak is N where the strike covers
+#     the full width (Z = 1), Z integrates to zhi - zlo away from the walls, and two strikes that touch sum to 1.
+#     Walls: a limit on or beyond a side wall (zlo <= 0, zhi >= W3d, or written *) is not an edge, because the
+#     reflecting wall mirrors the strike. Its erf term takes its value at infinity (+1 for zlo, -1 for zhi), so the
+#     strike is at full strength up to the wall, and 0..W3d (or * *) gives Z = 1 exactly (no erf in the expression).
+#     Column: zlo = zhi = z0 (0 <= z0 <= W3d) gives Z = exp(-(z-z0)^2/(2*sigmaz^2)) (peak N).
+#     2D (deviceDim 2): only zlo = zhi = * (Z = 1), i.e. a (y, x) Gaussian with its own depth width sigmax; with
+#     sigmax = sigma it is the 4-element function. sigmaz is not read when Z = 1.
+#   A bad entry (another length; in an 8-element entry a non-number, a width <= 0, z limits in 2D, zlo > zhi or a
+#   range outside 0..W3d) stops the run before the stress (StrikeCheck, section 7), also when a damList entry sets the
+#   list. A 4-element entry is not checked further, as before 2026-12-05.
 # gaussFieldM (2026-11-18): damGauss strike damage times (field/damEref)^m from the stored stress field (the same
 # field as damField), capped at damMax: a strike leaves dense damage only where the field was high during the biased
 # irradiation (field-driven defect generation; kb/results/rad-literature-steps.md). 0 = off (old behaviour).
 if {![info exists gaussFieldM]} { set gaussFieldM 0.0 }
-# damGaussF (2026-11-18, default {} = off): a second {y x sigma N} strike list that is always field-scaled,
+# damGaussF (2026-11-18, default {} = off): a second strike list (same entries) that is always field-scaled,
 # N * (field/damEref)^gaussFieldMF (capped at damMax), alongside an unscaled damGauss list (gaussFieldM 0), so one run
-# can mix field-scaled strikes near the gate with plain strikes further out.
+# can mix field-scaled strikes near the gate with plain strikes further out. The field scaling multiplies the summed
+# strikes, so it acts on top of either entry form.
 if {![info exists damGaussF]}    { set damGaussF {} }
 if {![info exists gaussFieldMF]} { set gaussFieldMF 4.0 }   ;# field exponent of the damGaussF strikes
 # 3D ion tracks (deviceDim 3, rfdevice3d.tcl). damTube: Gaussian columns along the depth, {y z sigma xmin xmax N}
@@ -203,7 +222,8 @@ if {![info exists trackFieldM]} { set trackFieldM 0.0 }
 # damRod (2026-11-17, 3D): ion tracks along the gate width ("into the page" of the 2D cross-section), each
 # {y x sigma zmin zmax N} (um, cm^-3): Gaussian in (y, x) of width sigma centred at (y, x), uniform from zmin to
 # zmax, semiconductor only (x >= 0). zmin 0 / zmax W3d spans the slice, which with reflecting walls is the 2D
-# damGauss site {y x sigma N}; shorter rods cover part of the width. {} = none.
+# damGauss site {y x sigma N}; shorter rods cover part of the width (sharp z edges; the 8-element damGauss /
+# damGaussF entry gives a partial-width strike with erf edges and field scaling). Never field-scaled. {} = none.
 if {![info exists damRod]}     { set damRod {} }
 
 # --- 1e. trap level and hot-electron capture. These are this driver's own defaults (the late-onset set of
@@ -306,9 +326,54 @@ proc StressInfo {f} {
     set c [open $b.txt]; set t [read $c]; close $c
     return $t
 }
-# the end of every settings line: occSafe, meshY and the FP contact box of the saving run
+# The mesh and deck levers a saved state depends on, as {key value ...} with deviceDim first (2026-12-05; occSafe and
+# meshY were recorded before). An unset lever is given the value the deck builds with, so a state saved without it
+# matches a run that sets that value, and the other way round:
+#   all:  deviceDim; passMat (set by the deck: rfdevice.tcl / rfdevice_SiN.tcl / rfdevice3d.tcl); occSafe (unset = 0,
+#         the model's default); meshY (unset or {} = none), its numbers joined by commas;
+#   2D:   bot2d and yCoarse (unset = 7.5 and 1.0, rfdevice.tcl's defaults: keep in sync);
+#   3D:   bot3d, yCoarse, W3d, zSpac0, zSpac1 (rfdevice3d.tcl sets their defaults as globals); meshZ (unset = none).
+proc StateLevers {} {
+    set l [list deviceDim $::deviceDim]
+    if {[info exists ::passMat]} { lappend l passMat $::passMat }
+    # occSafe and meshY are written as in the settings lines before 2026-12-05, except meshY {}: it now writes "none",
+    # as an unset meshY does (the deck builds the same mesh for both), where it wrote an empty "meshY=" that the
+    # check skips
+    lappend l occSafe [expr {[info exists ::occSafe] ? $::occSafe : 0}]
+    lappend l meshY [expr {[info exists ::meshY] && [llength $::meshY] > 0 ? [join $::meshY ,] : {none}}]
+    if {$::deviceDim == 3} {
+        foreach k {bot3d yCoarse W3d zSpac0 zSpac1} { if {[info exists ::$k]} { lappend l $k [set ::$k] } }
+        lappend l meshZ [expr {[info exists ::meshZ] && [llength $::meshZ] > 0 ? [join $::meshZ ,] : {none}}]
+    } else {
+        if {[info exists ::bot2d]} { lappend l bot2d $::bot2d } else { lappend l bot2d 7.5 }
+        if {[info exists ::yCoarse]} { lappend l yCoarse $::yCoarse } else { lappend l yCoarse 1.0 }
+    }
+    return $l
+}
+# the end of every settings line: occSafe, meshY and the FP contact box of the saving run (as before 2026-12-05), then
+# the other StateLevers keys, e.g. "occSafe=1 meshY=0.42,0.005 fpBox=fixed deviceDim=2 passMat=Nitride bot2d=1.5
+# yCoarse=2.0"
 proc StateStamp {} {
-    return "occSafe=[expr {[info exists ::occSafe] ? $::occSafe : 0}] meshY=[expr {[info exists ::meshY] ? [join $::meshY ,] : {none}}] fpBox=[expr {$::fpBoxOld ? {old} : {fixed}}]"
+    set lv [StateLevers]
+    set s "occSafe=[dict get $lv occSafe] meshY=[dict get $lv meshY] fpBox=[expr {$::fpBoxOld ? {old} : {fixed}}]"
+    foreach {k v} $lv {
+        if {$k ni {occSafe meshY}} { append s " $k=[regsub -all {\s+} [string trim $v] ,]" }
+    }
+    return $s
+}
+# 1 if a settings-file value and a run value are the same: the same number of entries (split at white space and
+# commas, so a meshY list compares with its comma-joined record), numbers equal to 1e-9 relative (2 = 2.0), other
+# entries equal as strings
+proc StateValueSame {a b} {
+    set ta [regexp -all -inline {[^\s,{}]+} $a]
+    set tb [regexp -all -inline {[^\s,{}]+} $b]
+    if {[llength $ta] != [llength $tb]} { return 0 }
+    foreach u $ta v $tb {
+        if {[string is double -strict $u] && [string is double -strict $v]} {
+            if {abs($u - $v) > 1.0e-9 * max(1.0, abs($u), abs($v))} { return 0 }
+        } elseif {$u ne $v} { return 0 }
+    }
+    return 1
 }
 proc WriteStateInfo {path line} {
     set c [open $path w]
@@ -322,7 +387,11 @@ proc CheckFpBox {what info} {
     set want [expr {$::fpBoxOld ? "old" : "fixed"}]
     if {$st ne $want} { error "$what: state has the $st FP contact box, this run expects $want (fpBoxOld=$::fpBoxOld; kb/results/fp-contact-fix.md)" }
 }
-# Refuse a saved state stressed at another bias, built with another deck or with the other FP contact box.
+# Refuse a saved state stressed at another bias, built with another deck or with the other FP contact box, or (since
+# 2026-12-05) with other mesh and deck levers (StateLevers: deviceDim, passMat, occSafe, meshY, bot2d / bot3d, yCoarse,
+# W3d, zSpac0, zSpac1, meshZ). Each StateLevers key is compared only if the file records it, so a file written before
+# 2026-12-05 is checked on Vd/Vg, the deck, the FP box, occSafe and meshY (which those files record), and loads as
+# before when they match. The run's unset levers count as the deck's defaults (StateLevers).
 # what = stressLoad (also checks Vd_stress) or stressResume (continues from the file's Vd_stress).
 proc CheckStateInfo {what info} {
     global Vg_stress Vd_stress deviceDeck
@@ -334,6 +403,12 @@ proc CheckStateInfo {what info} {
     }
     if {[regexp {deviceDeck=(\S+)} $info -> v] && $v ne $deviceDeck} { error "$what: file built with $v, this run has $deviceDeck" }
     CheckFpBox $what $info
+    foreach {k rv} [StateLevers] {
+        if {![regexp "(?:^|\\s)$k=(\\S+)" $info -> fv]} { continue }
+        if {![StateValueSame $fv $rv]} {
+            error "$what: the state file has $k=$fv, this run has $k=$rv (a loaded state keeps the mesh and deck it was saved with, so these levers must match it)"
+        }
+    }
 }
 
 set loadFile [expr {$stressLoad ne "" ? $stressLoad : $stressResume}]
@@ -470,12 +545,13 @@ proc StressDiagWrite {dS} {
     RestoreState
     contact name=D supply=$dS
 }
-# 1 if a damage law reads the stored stress field (2026-11-20: field-scaled strikes and tracks added)
+# 1 if a damage law reads the stored stress field (2026-11-20: field-scaled strikes and tracks added; 2026-12-05:
+# damRod dropped, since trackFieldM scales damTube only and a rod never reads the field)
 proc NeedsStressField {} {
-    global damPeak damInsPeak damInsM dam2Peak dam2M damList damGauss gaussFieldM damGaussF damTube damRod trackFieldM
+    global damPeak damInsPeak damInsM dam2Peak dam2M damList damGauss gaussFieldM damGaussF damTube trackFieldM
     return [expr {$damPeak > 0.0 || ($damInsPeak > 0.0 && $damInsM != 0.0) || ($dam2Peak > 0.0 && $dam2M != 0.0) || [llength $damList] > 0
         || ([llength $damGauss] > 0 && $gaussFieldM != 0.0) || [llength $damGaussF] > 0
-        || (([llength $damTube] > 0 || [llength $damRod] > 0) && $trackFieldM != 0.0)}]
+        || ([llength $damTube] > 0 && $trackFieldM != 0.0)}]
 }
 # stressSkip 1: stress fields ~0, no stress solve
 proc StressSkipped {} {
@@ -617,15 +693,97 @@ proc PowerOf {q ref m} { return "exp($m*log($q/$ref+1.0e-30))" }
 proc CapMax {a} { return "0.5*($a+$::damMax-abs($a-$::damMax))" }
 # a Gaussian of width sg centred at (u0, v0) in the coordinates u, v
 proc Gauss2 {u u0 v v0 sg} { return "exp(-(($u-$u0)*($u-$u0)+($v-$v0)*($v-$v0))/(2.0*$sg*$sg))" }
+# a Gaussian of width su along u and sv along v, centred at (u0, v0) (8-element strike entries)
+proc Gauss2s {u u0 su v v0 sv} { return "exp(-(($u-$u0)*($u-$u0)/(2.0*$su*$su)+($v-$v0)*($v-$v0)/(2.0*$sv*$sv)))" }
 
-# Sum a {y x sigma N} strike list (semiconductor only) into the data field sum, one strike per sel, and write each
-# strike to the summary as "<tg> <label> y=... N=...".
+# Strike entries of damGauss / damGaussF (the forms and rules: section 1d, "Strike entries").
+# stop unless s is a positive number (a width, um)
+proc StrikeWidth {s name what} {
+    if {![string is double -strict $s] || $s <= 0.0} { error "$what: $name must be a positive number (um), not '$s'" }
+}
+# The z profile Z of an 8-element entry over zlo..zhi with edge width sz: an expression in z, or "" for Z = 1 (both
+# limits on or beyond a wall, or *). erf is FLOOXS's expression function (BasePDE/lexical.cc). Stops with an error on
+# z limits in 2D (other than * *), zlo > zhi, a range outside the slice 0..W3d, or sz <= 0 where it is used.
+proc StrikeZ {zlo zhi sz what} {
+    if {$::deviceDim != 3} {
+        if {$zlo eq "*" && $zhi eq "*"} { return "" }
+        error "$what: z limits '$zlo $zhi' need a 3D run (deviceDim 3); in 2D write them as * *"
+    }
+    if {![info exists ::W3d]} { error "$what: deviceDim 3 without W3d (the 3D deck rfdevice3d.tcl sets it)" }
+    set W $::W3d
+    foreach v [list $zlo $zhi] {
+        if {$v ne "*" && ![string is double -strict $v]} { error "$what: z limits must be numbers (um) or *, not '$zlo $zhi'" }
+    }
+    set num [expr {$zlo ne "*" && $zhi ne "*"}]
+    if {$num && $zlo > $zhi} { error "$what: zlo $zlo > zhi $zhi" }
+    if {$num && $zlo == $zhi} {
+        # a column at z0 = zlo = zhi (at a wall it stands for a column centred on the wall)
+        if {$zlo < 0.0 || $zlo > $W} { error "$what: column at z = $zlo, outside the slice 0..W3d ($W)" }
+        StrikeWidth $sz sigmaz $what
+        return "exp(-(z-$zlo)*(z-$zlo)/(2.0*$sz*$sz))"
+    }
+    # a limit within 1e-9 um of a wall counts as on it
+    if {$zlo ne "*" && $zlo >= $W - 1.0e-9} { error "$what: zlo $zlo is on or beyond the wall z = W3d ($W): nothing struck" }
+    if {$zhi ne "*" && $zhi <= 1.0e-9} { error "$what: zhi $zhi is on or beyond the wall z = 0: nothing struck" }
+    set loWall [expr {$zlo eq "*" || $zlo <= 1.0e-9}]
+    set hiWall [expr {$zhi eq "*" || $zhi >= $W - 1.0e-9}]
+    if {$loWall && $hiWall} { return "" }
+    StrikeWidth $sz sigmaz $what
+    # sqrt(2)*sigmaz, computed here
+    set w [expr {sqrt(2.0) * $sz}]
+    if {$loWall} { return "0.5*(1.0-erf((z-$zhi)/$w))" }
+    if {$hiWall} { return "0.5*(1.0+erf((z-$zlo)/$w))" }
+    return "0.5*(erf((z-$zlo)/$w)-erf((z-$zhi)/$w))"
+}
+# One strike entry as {expression summary}: its density (cm^-3, semiconductor only) and its text for the summary line.
+# label gauss (damGauss) or gaussF (damGaussF). A 4-element entry gives the expression and text of every run before
+# 2026-12-05, character for character.
+proc StrikeExpr {g label} {
+    set what "dam[string toupper $label 0 0] entry {$g}"
+    switch -- [llength $g] {
+        4 {
+            lassign $g y0 x0 sg ng
+            return [list "$ng*[Gauss2 y $y0 x $x0 $sg]*(x>=0.0)" "y=$y0 x=$x0 sigma=$sg N=$ng"]
+        }
+        8 {
+            lassign $g y0 x0 sg ng zlo zhi sz sx
+            foreach {v nm} [list $y0 y $x0 x $ng N] {
+                if {![string is double -strict $v]} { error "$what: $nm must be a number, not '$v'" }
+            }
+            StrikeWidth $sg sigma $what
+            StrikeWidth $sx sigmax $what
+            set zf [StrikeZ $zlo $zhi $sz $what]
+            if {$zf ne ""} { set zf "*$zf" }
+            return [list "$ng*[Gauss2s y $y0 $sg x $x0 $sx]$zf*(x>=0.0)" "y=$y0 x=$x0 sigma=$sg N=$ng z=$zlo..$zhi sigmaz=$sz sigmax=$sx"]
+        }
+        default { error "$what: an entry is {y x sigma N} or {y x sigma N zlo zhi sigmaz sigmax}" }
+    }
+}
+# Check every damGauss and damGaussF entry, those of the top-level lists and those a damList entry sets (read from
+# the entry, no global set), so a bad entry stops the run before the stress (section 7 calls it) instead of in
+# DamageIn after it. Tcl only: no FLOOXS command, nothing printed.
+proc StrikeCheck {} {
+    foreach {strikes label} [list $::damGauss gauss $::damGaussF gaussF] {
+        foreach g $strikes { StrikeExpr $g $label }
+    }
+    foreach e $::damList {
+        foreach {lv val} [lindex $e 1] {
+            if {$lv eq "damGauss"} { set label gauss } elseif {$lv eq "damGaussF"} { set label gaussF } else { continue }
+            foreach g $val {
+                if {[catch {StrikeExpr $g $label} msg]} { error "damList entry [lindex $e 0]: $msg" }
+            }
+        }
+    }
+}
+
+# Sum a strike list (semiconductor only) into the data field sum, one strike per sel, and write each strike to the
+# summary as "<tg> <label> y=... N=..." (8-element entries add z=<zlo>..<zhi> sigmaz=... sigmax=...).
 proc StrikeSum {sum strikes label tg} {
     sel z=0.0*x name=$sum
     foreach g $strikes {
-        lassign $g y0 x0 sg ng
-        sel z=$sum+$ng*[Gauss2 y $y0 x $x0 $sg]*(x>=0.0) name=$sum
-        puts $::sf "$tg $label y=$y0 x=$x0 sigma=$sg N=$ng"
+        lassign [StrikeExpr $g $label] e txt
+        sel z=$sum+$e name=$sum
+        puts $::sf "$tg $label $txt"
     }
 }
 # Multiply the data field sum by (fld/damEref)^m and cap it at damMax (field-scaled strikes and tracks).
@@ -839,6 +997,8 @@ proc Measure {tg} {
 set te 300.0
 set sf [open ${tag}_summary.txt w]
 if {$radState eq "post"} {
+    # the strike entries, before the stress (Tcl only)
+    if {$useTraps} { StrikeCheck }
     if {[info exists surfCharge]} { puts $sf "surfCharge $surfCharge" }
     if {$useTraps && $stressSkip} {
         StressSkipped

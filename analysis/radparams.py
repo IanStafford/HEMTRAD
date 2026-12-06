@@ -27,6 +27,7 @@ refuses, prints the diff, and exits non-zero at the end, unless that study is na
 """
 import argparse
 import difflib
+import math
 import os
 import subprocess
 import sys
@@ -150,12 +151,128 @@ FSMESH = {"fs5": MESHCHK["m5fix"] + " 0.40 0.005 0.48 0.005 0.49 0.005",
 HOMELIB = "/home/ianstafford/blue/ee1/ianstafford/stress"
 # The lean 2D mesh (2026-12-05, kb/numerics/run-cost.md test C3; the c3d mesh of kb/model/3d-strike-sweep.md):
 # buffer 1.5 um, y spacing x2 at the device ends, 5 nm over y 0.42-0.71 (0.48 / 0.49 cancel DrainT's 10 nm at 0.485,
-# as in fs5), 10 nm on to 0.90. 97 x 239 = 23.2k grid points against fs5's 103,104.
+# as in fs5). Past 0.71 the 0.90 line asks for 10 nm, but the deck's rightFP line at 0.725 keeps its 20 nm (fs5 cancels
+# it with 5 nm lines at 0.72 / 0.73, this mesh does not), so by line_rule the cells are 6 and 9 nm up to 0.725, then
+# 20, 19, 18 ... nm, back to 10 nm only at 0.90. 97 x 239 = 23.2k grid points against fs5's 103,104.
 C3D_MESH = "0.42 0.005 0.71 0.005 0.48 0.005 0.49 0.005 0.90 0.01"
 C3D = "bot2d=1.5;yCoarse=2.0;meshY={" + C3D_MESH + "}"
 # The lean mesh with the deck's full 7.5 um buffer (2026-12-05, Ian: test whether it removes the lean mesh's 1.6%
 # pre-drop offset): about 42k grid points.
 C3DB = "yCoarse=2.0;meshY={" + C3D_MESH + "}"
+# The lean mesh on the 3D slice deck (model/rfdevice3d.tcl; the c3d mesh of kb/model/3d-strike-sweep.md, item C3).
+# rfdevice3d.tcl issues the same x and y line commands as rfdevice.tcl, with bot3d in place of bot2d, so every z plane
+# has the x and y lines of a 2D C3D state and FANGS stress_load can match its nodes by (x, y). Per plane 97 x 239 =
+# 23,183 grid points: the 3D deck builds no gas layer (init3d "quad nogas"), while the 2D init adds one at x -1.1 to
+# -1.0 um, so a 2D C3D job log says 99 x 239 = 23,661 points. Use with deviceDeck=rfdevice3d.tcl;deviceDim=3 and the
+# deck's passMat (HighK or Nitride); the z levers come from c3d3() below.
+C3D_XY3 = "bot3d=1.5;yCoarse=2.0;meshY={" + C3D_MESH + "}"
+C3D_DZ = 0.015       # um: z spacing at each strike edge (and at a spot centre)
+
+
+def line_rule(lines):
+    """Grid coordinates (um) that FLOOXS builds from one direction's `line` commands, given as [(loc, spacing), ...]
+    (spacing None = no spac=): a copy of TensorProduct::LineExpand (~/flooxs/src/field/PermStore/Tensor.cc) and
+    dvpram (field/Utils/dvpram.cc). A spacing is capped at its interval; between two lines the spacing grades
+    geometrically from one end's to the other's, at a ratio of at most 1.5. Checked on 2026-12-05 against FLOOXS job
+    logs ("Points:" = x lines * y lines): y lines 520 (library mesh), 576 (fs5), 641 (fs2p5); x lines 97 at a 1.5 um
+    buffer and 177 at 7.5 um, plus the 2 lines of the gas layer the 2D init adds (179 in the logs)."""
+    pts = sorted(lines, key=lambda t: t[0])
+    bef = [-s if s is not None else 1e38 for _, s in pts]
+    aft = list(bef)
+    for k in range(1, len(pts)):
+        lej = abs(pts[k][0] - pts[k - 1][0])
+        bef[k] = min(bef[k], lej)          # user spacings are negative here, so only unset ones take the interval
+        aft[k - 1] = min(aft[k - 1], lej)
+    bef, aft = [abs(b) for b in bef], [abs(a) for a in aft]
+    out = [pts[0][0]]
+    for k in range(1, len(pts)):
+        x, el = pts[k - 1][0], pts[k][0] - pts[k - 1][0]
+        n, ratio, first = _dvpram(aft[k - 1], bef[k], el)
+        for _ in range(n):
+            x += first * el
+            out.append(x)
+            first *= ratio
+        out.append(pts[k][0])
+    return out
+
+
+def _dvpram(hl, hr, el, eps=1.0e-6, mr=1.5):
+    """FLOOXS dvpram: (new points, ratio, first step as a fraction of el) for an interval el with end spacings hl, hr."""
+    if hl == 0 or hr == 0:
+        return 0, 1.0, 1.0
+    hl, hr = min(hl, el), min(hr, el)
+    if abs(el - hl) <= eps * el and abs(el - hr) <= eps * el:
+        return 0, 1.0, 1.0
+    if abs(hr - hl) <= eps * el:
+        n = int(el / hl - 0.49999)
+        return n, 1.0, 1.0 / (n + 1)
+    hr2, hl2 = hl / mr + (1 - 1 / mr) * el, hr / mr + (1 - 1 / mr) * el
+    hr, hl = min(hr, hr2), min(hl, hl2)
+    r, rn = (el - hl) / (el - hr), hr / hl
+    n = int(math.log(rn) / math.log(r) + 0.5)
+    if n == 0:
+        return 0, 1.0, 1.0
+    ratio = min(max(math.exp(math.log(rn) / n), 1 / mr), mr)
+    return n, ratio, (ratio - 1) / (math.exp((n + 1) * math.log(ratio)) - 1)
+
+
+def _c3d3_z(w, edges, spots, dz):
+    """(zSpac0, zSpac1, interior meshZ lines as (z, spacing)) of c3d3."""
+    w = float(w)
+    s0 = s1 = w
+    fine = set()
+    for z in edges:
+        # a strike limit on or beyond a side wall (or *) is not an edge: the wall mirrors the strike (C1, the same
+        # 1e-9 um tolerance as StrikeZ in drivers/radIV.tcl)
+        if z == "*" or float(z) <= 1e-9 or float(z) >= w - 1e-9:
+            continue
+        fine.add(round(float(z), 9))
+    for z in spots:
+        z = float(z)
+        if z < -1e-9 or z > w + 1e-9:
+            raise ValueError(f"c3d3: spot at z = {z:g}, outside the slice 0..{w:g}")
+        if z <= 1e-9:
+            s0 = dz
+        elif z >= w - 1e-9:
+            s1 = dz
+        else:
+            fine.add(round(z, 9))
+    fine = sorted(fine)
+    # FLOOXS fills an interval whose two ends have the same spacing uniformly (dvpram), so two refined lines more than
+    # 4 dz apart get a line midway with half their gap as spacing: the spacing then grades up from each and back down,
+    # as it does towards an unrefined wall. (The default spacing FLOOXS gives a line without spac= is the same.)
+    ends = ([0.0] if s0 == dz else []) + fine + ([w] if s1 == dz else [])
+    mids = [(round(0.5 * (a + b), 9), round(0.5 * (b - a), 9)) for a, b in zip(ends, ends[1:]) if b - a > 4 * dz]
+    return s0, s1, sorted([(z, dz) for z in fine] + mids)
+
+
+def c3d3(w, edges=(), spots=(), dz=C3D_DZ):
+    """Mesh levers of the c3d mesh on a 3D slice of width w (um): C3D_XY3, W3d, zSpac0 / zSpac1 and meshZ.
+    edges: the strike limits (um), each given a z line of spacing dz. A strike's (zlo, zhi) can be passed as they are:
+    a limit on or beyond a side wall, or *, is not an edge (the wall mirrors the strike, 3d-strike-sweep C1) and is
+    dropped. spots: the z0 of each spot (zlo = zhi), also given dz; a spot on a wall (z 0 or w) sets that wall's
+    spacing to dz, and a spot outside 0..w is an error. The walls are otherwise not refined (zSpac0 = zSpac1 = w;
+    FLOOXS caps a spacing at its interval) and the z spacing grades from dz to them at a ratio of at most 1.5
+    (line_rule). Between two refined lines more than 4 dz apart a midway line (spacing half the gap) makes the spacing
+    grade up and back down; without it FLOOXS would fill the gap at dz (46 planes instead of 25 for edges at 0.25 and
+    0.75 in w 1).
+    With one edge at w/2 (a half-width strike from the z = 0 wall, edges (0, w/2) or (w/2,)): 9 / 13 / 15 / 19 / 21
+    planes at w 0.25 / 0.5 / 1 / 2 / 4 um, 0.21 / 0.30 / 0.35 / 0.44 / 0.49 M grid points. With no edge (a z-uniform
+    case) the slice has only its 2 wall planes, so a z-uniform check of a half-width case passes that case's edges.
+    c3d3_planes gives the planes."""
+    s0, s1, lines = _c3d3_z(w, edges, spots, dz)
+    s = f"{C3D_XY3};W3d={w:g};zSpac0={s0:g};zSpac1={s1:g}"
+    if lines:
+        s += ";meshZ={" + " ".join(f"{z:g} {sp:g}" for z, sp in lines) + "}"
+    return s
+
+
+def c3d3_planes(w, edges=(), spots=(), dz=C3D_DZ):
+    """The z planes (um) the 3D deck builds from c3d3(w, edges, spots, dz), by line_rule."""
+    s0, s1, lines = _c3d3_z(w, edges, spots, dz)
+    return line_rule([(0.0, s0), (float(w), s1)] + lines)
+
+
 # Defaults of new studies (Ian, 2026-12-05, kb/numerics/run-cost.md tests C1 and C4): runs that load a stress stop a
 # failed Newton attempt at 50 iterations and bisect at most 3 times (identical curves, HighK about 3x faster); new
 # stress solves use the adaptive drain step (same fields within 1e-5, 18-36% faster).
@@ -231,11 +348,14 @@ R_NOV11 = 1.5e18 / 7e18        # Nov 11 scale refit with the fixed box (fpFixSca
 
 
 def _scale_braces(val, r):
-    """Scale the 4th number of every {y x sigma N} in a strike list."""
+    """Scale the 4th number (N) of every {y x sigma N} or {y x sigma N zlo zhi sigmaz sigmax} in a strike list."""
     import re
     def one(m):
-        y, x, sg, n = m.group(1).split()
-        return "{" + f"{y} {x} {sg} {float(n) * r:g}" + "}"
+        f = m.group(1).split()
+        if len(f) not in (4, 8):
+            raise ValueError(f"strike entry {{{m.group(1)}}}: expected 4 or 8 elements")
+        f[3] = f"{float(f[3]) * r:g}"
+        return "{" + " ".join(f) + "}"
     return re.sub(r"\{([^{}]+)\}", one, val)
 
 

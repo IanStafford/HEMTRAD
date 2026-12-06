@@ -5,7 +5,7 @@
 # row of tracks spaced 2*W3d apart along the width. Contact current is the total through the slice;
 # the driver divides by W3d (deviceDim 3).
 # Levers (info exists defaults):
-#   passMat   HighK | Nitride   passivation above the gate nitride (HighK deck or SiN deck)
+#   passMat   HighK | Nitride   passivation above the gate nitride (HighK deck or SiN deck); any other value stops
 #   W3d       slice width (um)
 #   zSpac0    z spacing at the track wall z = 0 (um); zSpac1 at z = W3d
 #   bot3d     buffer depth (um); the 2D deck uses 7.5
@@ -14,8 +14,10 @@
 #   meshY     as in rfdevice.tcl
 # Keep in sync with rfdevice.tcl: the geometry variables (meanings commented there), the coordinate table, mesh
 # lines, regions, contact boxes (here widened by buf along z too), HEMT_ContactBias and the doping. The 2D deck's
-# passMat lever is the same lever with the same values (since 2026-12-03; rfdevice_SiN.tcl sets it to Nitride).
+# passMat lever is the same lever with the same values (since 2026-12-03; rfdevice_SiN.tcl sets it to Nitride), and
+# both decks refuse any other value (this one since 2026-12-05).
 if {![info exists passMat]} { set passMat HighK }
+if {[lsearch -exact {HighK Nitride} $passMat] < 0} { error "rfdevice3d.tcl: passMat must be HighK or Nitride, not '$passMat'" }
 if {![info exists W3d]}     { set W3d 0.5 }
 if {![info exists zSpac0]}  { set zSpac0 0.02 }
 if {![info exists zSpac1]}  { set zSpac1 0.1 }
