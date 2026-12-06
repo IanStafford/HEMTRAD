@@ -32,7 +32,7 @@ Studies (STUDIES, in build order; each writes sweeps/params_<name>.txt; driver r
   2026-12-03     fxFsMeshStress fxFsMeshLoad
   2026-12-04     fxFsMeshResume
   2026-12-05     costIter costThreads costLeanStress costLeanLoad costFill costUpd (run-time tests, kb/numerics/run-cost.md)
-                 bufStress bufLoad turinChk r35Stress r35Load (Ian's decisions of Dec 5 evening)
+                 bufStress bufLoad turinChk r35Stress r35Load smoothMax (Ian's decisions of Dec 5 evening)
                  r3dMap r3dRegress (batch A of the 3D strike sweep, kb/model/3d-strike-sweep.md: the M maps on the
                  lean mesh; S0-1, the regression of branch r3d, whose load tasks 11-12 wait on task 10)
                  r3dG1 (batch B: the FLOOXS 2D part of gate G1 on the lean mesh, with the strike pair A, B)
@@ -1200,6 +1200,19 @@ def r35Load(ld):
     return rows
 
 
+def smoothMax(ld):
+    """Test of the fillSmooth lever (model/Poisson.tcl; Ian approved the test on 2026-12-05): the kink of the fill-only
+    max as the cause of the HighK give-ups at 9-11 V. Lean SiN N1 and HighK N1 at fillSmooth 1e-3 and 1e-2, with
+    LOAD_FAST, against cost_lean_* (54341307). Local check to 1.6 V: 1e-3 within 0.3% of the reference, 1e-2 within
+    3%. Pass: SiN close; HighK reaches 12 V."""
+    base = by_label(ld)
+    rows = []
+    for tag, s in (("smooth3", "1e-3"), ("smooth2", "1e-2")):
+        for lab in ("cost_lean_sin_c3d_d2e17_b8e17_N1", "cost_lean_hk_c3d_d2e17_b8e17_N1"):
+            rows.append((f"{tag}_{lab}", base[lab] + ";" + LOAD_FAST + f";fillSmooth={s}"))
+    return rows
+
+
 # ---- 3D strike sweep, batch A (kb/model/3d-strike-sweep.md; Ian approved the plan as recommended on 2026-12-05, and
 # that evening made the lean mesh the screening mesh and the 2D reference of the 3D sweep)
 R3D_BASE = "cost_lean_sin_c3d_d2e17_b8e17_N1"      # costLeanLoad task 1 (54341307_1)
@@ -1431,6 +1444,7 @@ STUDIES = [
     Study("turinChk", turinChk, ("costLeanLoad",), base=LOADSIN),
     Study("r35Stress", r35Stress, ("costLeanStress",), base=BLIB),
     Study("r35Load", r35Load, ("costLeanLoad",), base=LOADSIN),
+    Study("smoothMax", smoothMax, ("costLeanLoad",), base=LOADSIN),
     Study("r3dMap", r3dMap, ("costLeanLoad",), base=LOADSIN),
     Study("r3dRegress", r3dRegress, ("costLeanLoad",)),
     Study("r3dG1", r3dG1, ("fpFixPre", "costLeanLoad"), base=LOADSIN),

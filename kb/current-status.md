@@ -46,17 +46,18 @@ The results are under Current answers below.
 
 ## Decided by Ian on Dec 5 (evening), being carried out
 
-All the open decisions were put to Ian as options on 2026-12-05 and answered (progress.md, 18:30).
+All the open decisions were put to Ian as options on 2026-12-05 and answered (progress.md, 19:45).
 - **2D run cost ([[run-cost]]).** The tests C1-C6 ran on Dec 5 (Milan, 54341304-54341309): C1 (`loadIterLimit` 50 + `retryDepth` 3) identical and HighK 3× faster; C3 (lean mesh, 22,080 nodes) keeps every drop, 1.6% high before the drops, SiN load 10-15 min, 28 V stress 0.5-0.9 h; C4 (`stressAdapt`) same fields, 18-36% faster; C2 (4 CPUs), C5 (`fillIters` 3) and C6 (`updateLimit` 2e-3) not taken. **Decided:**
   - C1 and C4 are the defaults of new studies; Milan is the template default;
   - the lean mesh is for screening and the 3D reference; fs5 stays the mesh for quoted numbers;
-  - **to test:** the lean mesh with the 7.5 µm buffer (to remove the offset); a smooth max in place of the fill-only max (`Poisson.tcl:80`, new lever off by default; the likely cause of the HighK stops); one lean task on hpg-turin;
+  - **to test:** the lean mesh with the 7.5 µm buffer (bufStress 54368306 / bufLoad 54368308, running);
+  - **tested:** the smooth max (`fillSmooth`, smoothMax 54370115) does not remove the HighK stops, so the fill-only max is not their cause and the lever stays off; hpg-turin runs the lean SiN N1 byte-identical in 0.82× Milan's solver time (turinChk 54368310); proposal: let `radIV.slurm` take either partition;
   - screening runs stop at 6 V, final runs at 12 V.
 - **3D strike sweep ([[3d-strike-sweep]]).** Approved as recommended: FANGS on HPG, port spec to the existing HEMTRAD-FANGS session; strike levers C1-C3 on branch `r3d`; the 2D stress copied onto z; 5 nm in y; Vd 0-4 V; stage 1 as listed; stage 3 only if stages 1-2 point to it. sbatch batches A and B are approved; C, D and E need Ian's approval.
 - **HPG storage: done (Dec 5).** Deleted the Dec 4 list (four core files, the old `HEMTRAD-wt` worktrees, `sensitivityAnalysis`; on /blue the old-box library and mesh-check states) after checking each branch is on GitHub and copying everything else to `~/hpg-archive/2026-12-05/` on the workstation.
 - **`explore/dam-threshold`: pushed to GitHub (Dec 5)** as an unmerged branch (8e9c84a; radEth1 52000451 run dir archived on the workstation, never analysed).
 - **Unbiased device:** Ian confirms the irradiation bias Vg −10 / Vd 0. The control (fxStrikeField28) stays as it is ([[see-plan]]).
-- **R35:** rerun the SiN stress at the R35 gate bias (Vg −5, Vd 28) on the lean mesh, then SiN N0/N1 loads against Vg −10 ([[see-plan]]).
+- **R35: done.** At Vg −5 (R35 legend) the SiN stress field is 12% lower, the field-scaled damage 0.6×, and SiN N1 does not drop at all (r35Stress 54368307, r35Load 54368309). **Ian: keep Vg −10 for SiN** as fitted; the sensitivity is recorded ([[see-plan]]).
 
 ## Waiting on
 

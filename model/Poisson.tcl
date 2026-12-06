@@ -6,6 +6,9 @@ proc Poisson {Mat} {
 
     set eqn "- ($eps0 * [pdbDelayDouble $Mat DevPsi RelEps] * grad(DevPsi) / $q) + Doping - IonAcceptor - Elec + Hole"
     solution name=IonAcceptor solve $Mat const val = 0.0
+    # fillSmooth: TrapLive exists wherever IonAcceptor does (0 unless IonizedAcceptor redefines it), for CaptureTraps
+    global fillSmooth
+    if {[info exists fillSmooth] && $fillSmooth > 0.0} { solution name=TrapLive solve $Mat const val = 0.0 }
     pdbSetString $Mat DevPsi Equation $eqn
 }
 
@@ -78,7 +81,23 @@ proc IonizedAcceptor {Mat Ntrap Etrap Efwhm {g 2.0}} {
     # ThawTraps (pure live occupancy), or the charge already captured during a
     # fill-only sweep (FillStep), which the traps can't emit on that time scale.
     set live "(($Ntrap) * $occ)"
-    set IonAcceptor "FrozenFlag * TrapFrozen + (1.0 - FrozenFlag) * 0.5 * (TrapFrozen + $live + abs(TrapFrozen - $live))"
+    # fillSmooth s (lever, default 0 = the abs() max above, unchanged): the max's kink at TrapFrozen = live
+    # can hold Newton in a two-cycle (HighK give-ups at 9-11 V; a looser updateLimit only moved the cycle,
+    # kb/numerics/run-cost.md C6). With s > 0 the solved charge uses 0.5*(a + b + sqrt((a-b)^2 + e^2)) with
+    # e = s*(a + b): smooth away from a = b = 0, at most s*a above max(a, b) where a = b, and within
+    # O(s^2) of max(a, b) away from the crossing. CaptureTraps then records the EXACT max, so the captured
+    # charge does not drift over repeated captures (a form that sits below the max, as tried first, leaks
+    # by that amount at every capture and removed most of the collapse in a local check).
+    # The live occupancy goes into its own const solution TrapLive (also used by CaptureTraps).
+    global fillSmooth
+    if {[info exists fillSmooth] && $fillSmooth > 0.0} {
+        solution name=TrapLive solve $Mat const val = ($live)
+        set d "(TrapFrozen - TrapLive)"
+        set e "($fillSmooth * (TrapFrozen + TrapLive))"
+        set IonAcceptor "FrozenFlag * TrapFrozen + (1.0 - FrozenFlag) * 0.5 * (TrapFrozen + TrapLive + sqrt($d * $d + $e * $e))"
+    } else {
+        set IonAcceptor "FrozenFlag * TrapFrozen + (1.0 - FrozenFlag) * 0.5 * (TrapFrozen + $live + abs(TrapFrozen - $live))"
+    }
     solution name=IonAcceptor solve $Mat const val = ($IonAcceptor)
 }
 
@@ -101,12 +120,18 @@ proc ThawTraps {} {
 # further but not empty (no emission) until ThawTraps.
 # emitFrac (lever, default off): on each call, that fraction of the charge above the live
 # occupancy is released first, a crude emission per step. 1 = no memory, live occupancy.
+# fillSmooth (see IonizedAcceptor): record the exact max of TrapFrozen and the live occupancy, not the smoothed
+# solved charge, so repeated captures cannot drift.
 proc CaptureTraps {} {
-    global emitFrac
+    global emitFrac fillSmooth
+    set cap IonAcceptor
+    if {[info exists fillSmooth] && $fillSmooth > 0.0} {
+        set cap "(FrozenFlag*TrapFrozen+(1.0-FrozenFlag)*0.5*(TrapFrozen+TrapLive+abs(TrapFrozen-TrapLive)))"
+    }
     if {[info exists emitFrac] && $emitFrac > 0.0} {
-        sel z=(1.0-$emitFrac)*IonAcceptor+1.0e-30*(1.0+x*x) name=TrapFrozen
+        sel z=(1.0-$emitFrac)*$cap+1.0e-30*(1.0+x*x) name=TrapFrozen
     } else {
-        sel z=IonAcceptor name=TrapFrozen
+        sel z=$cap name=TrapFrozen
     }
 }
 
