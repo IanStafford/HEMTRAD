@@ -32,7 +32,7 @@ Studies (STUDIES, in build order; each writes sweeps/params_<name>.txt; driver r
   2026-12-03     fxFsMeshStress fxFsMeshLoad
   2026-12-04     fxFsMeshResume
   2026-12-05     costIter costThreads costLeanStress costLeanLoad costFill costUpd (run-time tests, kb/numerics/run-cost.md)
-                 bufStress bufLoad turinChk r35Stress r35Load (Ian's decisions of Dec 5 evening)
+                 bufStress bufLoad turinChk r35Stress r35Load smoothMax (Ian's decisions of Dec 5 evening)
 Each function's docstring says what the study is for. Results and job IDs are in progress.md and the KB
 (kb/results/damage-region-map.md, kb/results/step-search-28v.md, kb/results/fp-contact-fix.md).
 
@@ -1197,6 +1197,19 @@ def r35Load(ld):
     return rows
 
 
+def smoothMax(ld):
+    """Test of the fillSmooth lever (model/Poisson.tcl; Ian approved the test on 2026-12-05): the kink of the fill-only
+    max as the cause of the HighK give-ups at 9-11 V. Lean SiN N1 and HighK N1 at fillSmooth 1e-3 and 1e-2, with
+    LOAD_FAST, against cost_lean_* (54341307). Local check to 1.6 V: 1e-3 within 0.3% of the reference, 1e-2 within
+    3%. Pass: SiN close; HighK reaches 12 V."""
+    base = by_label(ld)
+    rows = []
+    for tag, s in (("smooth3", "1e-3"), ("smooth2", "1e-2")):
+        for lab in ("cost_lean_sin_c3d_d2e17_b8e17_N1", "cost_lean_hk_c3d_d2e17_b8e17_N1"):
+            rows.append((f"{tag}_{lab}", base[lab] + ";" + LOAD_FAST + f";fillSmooth={s}"))
+    return rows
+
+
 # ---------------------------------------------------------------- registry, in build (and history) order
 # base sets for --show, as (name, levers)
 B1104 = ("BASE_1104", BASE_1104)
@@ -1297,6 +1310,7 @@ STUDIES = [
     Study("turinChk", turinChk, ("costLeanLoad",), base=LOADSIN),
     Study("r35Stress", r35Stress, ("costLeanStress",), base=BLIB),
     Study("r35Load", r35Load, ("costLeanLoad",), base=LOADSIN),
+    Study("smoothMax", smoothMax, ("costLeanLoad",), base=LOADSIN),
 ]
 if R_28V is not None:
     STUDIES += [Study("fx" + n[0].upper() + n[1:], fx28_study(n), (n,), base=LOADSIN) for n in FX28_ROUNDS]

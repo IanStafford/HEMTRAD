@@ -8,6 +8,7 @@ usage: python3 analysis/costCompare.py <test_run_dir> [<ref_run_dir> ...] [--qui
 
 Reference of a test label (model output only):
   cost_iter_<L>, cost_threads_<L>, cost_fill3_<L>, cost_upd_<L>   ->  <L>
+  smooth3_<L>, smooth2_<L> (fillSmooth 1e-3 / 1e-2)               ->  <L> (give the cost_lean run as a ref dir)
   cost_lean_<deck>_c3d_<case>                                     ->  fx_fsm_<deck>_fs5_<case>
   cost_lean_sin_c3da_<case>                                       ->  fx_fsm_sin_fs5_<case> and cost_lean_sin_c3d_<case>
 Verdicts:
@@ -16,7 +17,7 @@ Verdicts:
              DROP_MIN_TABLE 8 mA/mm, 'hyst'), each starting within one Vd step (0.1 V) of the reference's and within
              10% of its size; Id within max(2%, 1 mA/mm) away from drops (points within one step of a drop of either
              curve are skipped); Id at the reference's last Vd within max(5%, 1 mA/mm). Stop point: the same last Vd,
-             except for cost_upd_ (test C6, meant to remove the HighK give-ups), where the test must reach 12 V.
+             except for cost_upd_ and smooth* HighK runs (meant to remove the HighK give-ups), which must reach 12 V.
   DIFFERENT  anything else; the reason is printed.
   cost_threads_ (test C2) also prints the largest relative Id difference and passes only at 1e-9 or less.
 Newton work per task, from the SLURM log: converged device calls, the most iterations in a converged call (a run with
@@ -40,7 +41,7 @@ WALL = re.compile(r"^Total Device Wall Clock time in sec\s+(\S+)")
 
 
 def ref_labels(label):
-    for p in ("cost_iter_", "cost_threads_", "cost_fill3_", "cost_upd_"):
+    for p in ("cost_iter_", "cost_threads_", "cost_fill3_", "cost_upd_", "smooth3_", "smooth2_", "turin_"):
         if label.startswith(p):
             return [label[len(p):]]
     m = re.match(r"cost_lean_(sin|hk)_c3d(a?)_(.+)$", label)
@@ -159,7 +160,7 @@ def main(argv):
                 verdict = "IDENTICAL"
             else:
                 ref = read_csv(rp, min_rows=3)
-                stop = "12" if label.startswith("cost_upd_") and "_hk_" in label else "same"
+                stop = "12" if label.startswith(("cost_upd_", "smooth")) and "_hk_" in label else "same"
                 why = close(ref, test, stop) if ref is not None and test is not None else "curve too short"
                 if why is None and label.startswith("cost_threads_"):
                     n = min(len(ref), len(test))
