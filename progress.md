@@ -2635,3 +2635,10 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
     - then submit batch A from an HPG worktree at r3d: r3dRegress (tasks 0-9 with `params_cleanupVerify.txt`, then 10, then 11-12) and r3dMap;
     - send the port spec to the FANGS session;
     - S0-2 mesh builds locally.
+- **Port spec sent** to the FANGS session "FANGS Development" (Remote Control, offline at 21:50; delivery is queued until it reconnects). The message points to `kb/model/fangs-port-spec.md` on branch r3d (c952915) and asks for a reply with its plan.
+- **22:00 — r35Load 54368309: at R35's gate bias (Vg −5) the SiN model does not collapse.** SiN 28 V stress at Vg −5 (r35Stress 54368307) against Vg −10 (costLeanLoad 54341307), lean mesh, the accepted damage settings (band 2e17, field-scaled strike 8e17·(E/5e5)⁴ at y 0.55):
+  - **Stress field:** peak lateral field in GaN 7.66e5 V/cm against 8.68e5 (−12%). The strike's peak density is 3.5e18 against 5.9e18 (×0.6 = 0.88⁴), and the band peak 4.5e18 against 7.6e18.
+  - **N1:** no drop anywhere to 12 V. Id 330 / 520 / 577 / 675 mA/mm at 1 / 2 / 4 / 12 V, against 283 → 180 (drop at 1.0-1.4 V) and 317 at 4 V for Vg −10.
+  - **N0:** 2% above Vg −10 (831 against 813 mA/mm at 4 V). It gives up at 11.1 V, the first SiN give-up in these lean runs.
+  - **Meaning:** the model's SiN collapse needs the Vg −10 stress field. At the R35 legend bias the same damage scale gives none. Getting it back would take about 1.7× the field-scaled damage (a refit) or a different law.
+  - **Decision for Ian:** keep Vg −10 for SiN (as fitted), or refit the SiN damage at Vg −5.
