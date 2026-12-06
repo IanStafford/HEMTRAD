@@ -272,7 +272,12 @@ After stage 1: a progress entry and a notification with f_eff, the onsets and th
 - **Depth:** strikes centred at 8-30 nm, around the AlGaN/GaN interface at 15 nm, act most strongly; strikes at 50 nm do nothing.
 - **Density:** about 2× extends the dropping band to y 0.60; 4× collapses the channel outright.
 - **Pair for stage 1 (the plan's rule):** **B = y 0.60 at 3.2e18.** It is the only mapped strike that drops alone, has a drop interval (0.4-0.5 V) that does not touch A's (1.0-1.4 V), and has an f 0.5 drop of 8 mA/mm or more (26). The runner-up B′ = y 0.485 at 1.6e18 (0.7-1.0 V, f 0.5 55) ends where A starts.
-- **G1 runs:** A+B, B, A+B′, B′ and the lean pre-irradiation curves run to 12 V as r3dG1 (54379369).
+- **G1 (r3dG1 54379369, with costLeanLoad 54341307): passes.** N1 onset as on fs5 (1.0 V), drop within 1%; the 0.40 eV N1 collapses at 0.4-0.7 V; HighK flat; N0 within 2%.
+  - **Pre-irradiation:** HighK to 12 V; SiN stops at 10.75 V with the same untrapped two-cycle as the HighK give-ups ([[run-cost]]).
+  - **B alone:** collapses to 0 at 0.4-0.5 V.
+  - **A+B at full width:** one collapse at 0.3-0.5 V (one pocket).
+  - **½(A + B), each on its own half with no coupling:** two steps, at 0.4-0.5 V and 1.0-1.4 V. Stage 1's S1-4 tells which of these 3D gives.
+  - **B′ alone:** 184 → 11 at 0.7-1.0 V; A+B′ collapses at 0.5-0.7 V.
 
 ## First steps after approval
 
