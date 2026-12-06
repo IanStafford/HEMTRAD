@@ -2654,3 +2654,7 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - **r3dMap (M maps), job 54373873:** 24 tasks, 8 GB, Milan or Turin. M1 at 5 lean y plus y 0.70 / 0.725 on fs5; M2 at 5 depths × 8e17 / 2.4e18; M3 at 6 points; the anchor.
   - Batch B (G1-G3) waits for the FANGS port. G1's FLOOXS part is mostly the costLeanLoad runs.
 - **22:30 — Ian: keep Vg −10 for SiN.** The model stays as fitted. Recorded: the SiN collapse needs the Vg −10 stress field, and at the legend's Vg −5 the same damage gives none (r35Load 54368309).
+- **22:50 — S0-2 (local, brick-fixed FLOOXS, mesh only) passes** (`results/local/s02/`):
+  - The c3d 3D slices with a half-width edge at W/2 build without error. W 0.25 / 0.5 / 1 / 2 / 4 µm have 9 / 13 / 15 / 19 / 21 z planes, exactly the plan's counts, and 189k / 273k / 316k / 400k / 442k VTK points (21,035 per plane). That is 0.90-0.91× the plan's grid-point estimates, inside ±10%.
+  - Each build took 11-36 s and 0.6-1.0 GB.
+  - A 3D `sel` with C1's erf z profile (edge at W/2, σz 30 nm) matches the formula to 5e-6 on every plane: 1 → 0.5 → 0 across 0.43-0.57 µm, with planes 15.5 nm on either side of the edge.
