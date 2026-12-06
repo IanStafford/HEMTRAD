@@ -2594,3 +2594,13 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - **Branch `explore/dam-threshold`:** push it to GitHub as an unmerged branch.
   - **Unbiased device:** Ian confirms the irradiation bias was Vg −10 / Vd 0. The control stays as it is.
   - **R35:** rerun the SiN stress at the R35 gate bias (Vg −5, Vd 28) on the lean mesh, then load SiN N0/N1 and compare with Vg −10.
+- **18:50 — Submitted (Ian approved, 18:30), from the new HPG worktree `HEMTRAD-wt/dec5` at 8d14643, Milan unless noted:**
+  - **bufStress 54368306** (2 tasks): SiN and HighK 28 V stresses on the lean mesh with the 7.5 µm buffer (`C3DB`), adaptive step, saved to `stress/lean/<deck>_c3db`.
+  - **bufLoad 54368308** (4 tasks, after 54368306): SiN N1, N2, 0.40 eV N1, HighK N1 on those states, with `LOAD_FAST`. Pass: the 1.6% pre-drop offset gone, judged against fs5 with `analysis/costCompare.py`.
+  - **r35Stress 54368307** (1 task): SiN 28 V stress at Vg −5 (R35's gate bias) on the lean mesh, saved to `stress/lean/sin_c3d_vg5`.
+  - **r35Load 54368309** (2 tasks, after 54368307): SiN N0 and N1 on it, against the lean Vg −10 curves (54341307_0, _1).
+  - **turinChk 54368310** (1 task, hpg-turin): lean SiN N1 unchanged, against 13.5 min on Milan (54341307_1).
+- **19:20 — HPG cleanup done (Ian approved, 18:30).**
+  - First copied everything that existed only on HPG to `~/hpg-archive/2026-12-05/` on the workstation, without core files: 23 run dirs from the old worktrees (166 MB, including radEth1), `sensitivityAnalysis` (599 files, 128 MB) and the old-box states from `/blue` (488 files, 3.4 GB). File counts checked against HPG.
+  - Then deleted: worktrees `HEMTRAD-wt/{cleanup,cost,field-capture,gate-injection,rad-model}` (every branch is on GitHub; no modified tracked files), the dam-threshold clone (its commits are an ancestor of `~/HEMTRAD-threshold`), `sensitivityAnalysis`, and on `/blue` `stress/{hk_Vg-10,sin_Vg-10,meshchk}`. `/blue/ee1/ianstafford/stress` keeps `fpfix/` (2.1 GB). The HPG project folder is now 7.6 GB.
+- **`explore/dam-threshold` pushed to GitHub** (8e9c84a, 3 commits on `a05fbc6`, unmerged). Checked first: it contains no measured files, and the leaked commit purged on Nov 19 is not in its history.

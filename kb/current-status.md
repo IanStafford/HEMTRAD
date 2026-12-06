@@ -29,7 +29,7 @@ The code is described in [[drivers]], [[retry-bisection]] and [[levers]]. The HP
 
 **Next:** when a resume variant reaches 28 V, copy its Vd028 state and release tasks 6-11; once all six have started, pull the HPG main checkout; then read fs2p5 against fs5 and the library. After that the research moves to 3D: Ian accepted the 2D results on Dec 5 and asked for a 3D strike sweep, planned in [[3d-strike-sweep]] and approved on Dec 5 (below).
 
-**Storage (Dec 4,** [[hpg-workflow]]**):** the ee1 group's `/blue` is at its 1 TB quota (1024 G; Ian's share 13.4 GB), so nothing new can be written there. New run folders and states go to the HPG home, which had 17 of 40 GB used. Ian approved the deletion list on Dec 5 (below).
+**Storage (Dec 4,** [[hpg-workflow]]**):** the ee1 group's `/blue` is at its 1 TB quota (1024 G; Ian's share 13.4 GB), so nothing new can be written there. New run folders and states go to the HPG home, which had 17 of 40 GB used. Ian approved the deletion list on Dec 5; it was carried out the same evening after archiving to `~/hpg-archive/2026-12-05/` on the workstation ([[hpg-workflow]]).
 
 **Done Nov 20 to Dec 5:**
 - the FP contact fix and both damage-scale refits;
@@ -53,8 +53,8 @@ All the open decisions were put to Ian as options on 2026-12-05 and answered (pr
   - **to test:** the lean mesh with the 7.5 µm buffer (to remove the offset); a smooth max in place of the fill-only max (`Poisson.tcl:80`, new lever off by default; the likely cause of the HighK stops); one lean task on hpg-turin;
   - screening runs stop at 6 V, final runs at 12 V.
 - **3D strike sweep ([[3d-strike-sweep]]).** Approved as recommended: FANGS on HPG, port spec to the existing HEMTRAD-FANGS session; strike levers C1-C3 on branch `r3d`; the 2D stress copied onto z; 5 nm in y; Vd 0-4 V; stage 1 as listed; stage 3 only if stages 1-2 point to it. sbatch batches A and B are approved; C, D and E need Ian's approval.
-- **HPG storage:** delete everything on the Dec 4 list (four core files, `HEMTRAD-wt`, `sensitivityAnalysis`; on /blue the old-box library and mesh-check states), after checking each branch is on GitHub and each result is on the workstation.
-- **`explore/dam-threshold`** (3 commits in `~/HEMTRAD-threshold`, radEth1 52000451): push to GitHub as an unmerged branch.
+- **HPG storage: done (Dec 5).** Deleted the Dec 4 list (four core files, the old `HEMTRAD-wt` worktrees, `sensitivityAnalysis`; on /blue the old-box library and mesh-check states) after checking each branch is on GitHub and copying everything else to `~/hpg-archive/2026-12-05/` on the workstation.
+- **`explore/dam-threshold`: pushed to GitHub (Dec 5)** as an unmerged branch (8e9c84a; radEth1 52000451 run dir archived on the workstation, never analysed).
 - **Unbiased device:** Ian confirms the irradiation bias Vg −10 / Vd 0. The control (fxStrikeField28) stays as it is ([[see-plan]]).
 - **R35:** rerun the SiN stress at the R35 gate bias (Vg −5, Vd 28) on the lean mesh, then SiN N0/N1 loads against Vg −10 ([[see-plan]]).
 
