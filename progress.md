@@ -2658,3 +2658,16 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - The c3d 3D slices with a half-width edge at W/2 build without error. W 0.25 / 0.5 / 1 / 2 / 4 µm have 9 / 13 / 15 / 19 / 21 z planes, exactly the plan's counts, and 189k / 273k / 316k / 400k / 442k VTK points (21,035 per plane). That is 0.90-0.91× the plan's grid-point estimates, inside ±10%.
   - Each build took 11-36 s and 0.6-1.0 GB.
   - A 3D `sel` with C1's erf z profile (edge at W/2, σz 30 nm) matches the formula to 5e-6 on every plane: 1 → 0.5 → 0 across 0.43-0.57 µm, with planes 15.5 nm on either side of the edge.
+- **21:45 — r3dMap 54373873 (M maps, 24 tasks, 5-15 min each) done; all logs clean,** and every M2 task ran C1's depth width (its summary shows `sigmax=0.01`). Details are in [[3d-strike-sweep]] on branch r3d ("Results so far").
+  - **Position:** at 8e17 only y ≈ 0.49-0.57 µm drops at full width: y 0.50 by 71 mA/mm at 1.2 V, y 0.55 = A by 104 at 1.0 V, y 0.485 by 22. y 0.45, 0.60, 0.65, 0.70 and 0.725 (the last two on fs5) do not drop.
+  - **Depth (σx 10 nm):** 8-30 nm acts most strongly. At 2.4e18, x0 0.008 and 0.016 kill the channel at 0.2-0.3 V; x0 0.05 does nothing.
+  - **Density:** at 1.6e18, y 0.60 drops like A; y 0.485 at 1.6e18 collapses to 11 mA/mm at 0.7 V.
+  - The anchor reproduces A exactly.
+  - **B for stage 1, by the plan's rule: y 0.60 at 3.2e18.** It drops at 0.4-0.5 V, separate from A's 1.0-1.4 V, with an f 0.5 drop of 26 mA/mm. Runner-up B′ = y 0.485 at 1.6e18.
+- **r3dRegress (S0-1) tasks 10-12 pass:**
+  - the 2 V save writes the new state keys;
+  - the load gives a byte-identical curve;
+  - the fs5-meshY load is refused (task 12 FAILED, as intended).
+  - Tasks 3-5 are still running.
+- **Submitted r3dG1 54379369 (batch B, G1's FLOOXS part; 6 tasks, lean, to 12 V):** pre-irradiation for both decks; B, A+B, B′, A+B′.
+- **Merged main into r3d** (b7d8230, generator conflict resolved; all params files reproduce).
