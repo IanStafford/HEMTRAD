@@ -32,7 +32,7 @@ squeue -u $USER -t PD      # pending and held tasks first (below)
 git pull --ff-only
 REMOTE
 ```
-**Before any `git pull` of the main checkout,** check the pending and held tasks: a queued radIV.slurm task runs the template saved at its submission but copies the model files and the driver from the checkout when it starts, so a pull that changes which files the driver needs makes it stop at once. Since the clean-up merge (45b9c31, 2026-12-05) the main checkout is held at the pre-merge code (643fcd4) until the held fxFsMeshLoad tasks 54018786_6-11 have started (the rule and the example: [[sweep-pattern]]).
+**Before any `git pull` of the main checkout,** check the pending and held tasks: a queued radIV.slurm task runs the template saved at its submission but copies the model files and the driver from the checkout when it starts, so a pull that changes which files the driver needs makes it stop at once. After the clean-up merge (45b9c31, 2026-12-05) the main checkout was held at the pre-merge code (643fcd4) until the held fxFsMeshLoad tasks 54018786_6-11 had started, and pulled to 568500a on 2026-12-06 (the rule and the example: [[sweep-pattern]]).
 
 **Job environment:**
 ```bash

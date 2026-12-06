@@ -28,7 +28,7 @@ Before 2026-10-12 everything sat flat in the root; `progress.md` and old commits
 | What | Path |
 |---|---|
 | HEMTRAD working copy (agent edits here) | workstation `/home/staffian/HEMTRAD` |
-| HEMTRAD on HPG (only `git pull`) | `/home/ianstafford/blue/ee1/ianstafford/HEMTRAD`. Queued and held `radIV.slurm` tasks read `model/` and `drivers/` from this checkout when they start, but run the template saved at submission, so check them before a pull that changes which files a driver needs ([[sweep-pattern]]). On 2026-12-05 it is left at the pre-merge code (before 45b9c31, which added `drivers/biasRetry.tcl`) until the held fxFsMeshLoad tasks 54018786_6-11 have started ([[current-status]]) |
+| HEMTRAD on HPG (only `git pull`) | `/home/ianstafford/blue/ee1/ianstafford/HEMTRAD`. Queued and held `radIV.slurm` tasks read `model/` and `drivers/` from this checkout when they start, but run the template saved at submission, so check them before a pull that changes which files a driver needs ([[sweep-pattern]]). From 2026-12-05 it was left at the pre-merge code (before 45b9c31, which added `drivers/biasRetry.tcl`) until the held fxFsMeshLoad tasks 54018786_6-11 had started; pulled to main (568500a) on 2026-12-06 |
 | HEMTRAD on Ian's laptop | read-only clone, pull only, never pushes |
 | GitHub | `IanStafford/HEMTRAD` (`main`; `static-mobility` frozen) |
 | Obsidian vault | `~/notes/HEMTRAD-vault` — symlinks only: `CLAUDE.md`, `progress.md`, `RESULTS.md`, and `kb/` (this knowledge base). Never copy repo files in; `.obsidian/` stays out of the repo |
