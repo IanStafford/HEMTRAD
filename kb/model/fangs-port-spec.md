@@ -1,7 +1,7 @@
 ---
 title: FANGS port spec for the 3D strike sweep
 tags: [model, plan, 3d, fangs, spec]
-date: 2026-12-05
+date: 2026-12-06
 source: kb/model/3d-strike-sweep.md (plan, approved by Ian 2026-12-05); drivers/radIV.tcl, drivers/biasRetry.tcl, model/*.tcl, analysis/radparams.py, analysis/genRadStudy.py, sweeps/params_costLeanLoad.txt and params_costLeanStress.txt, all at 277f30a; results/20261205_costLeanLoad (job 54341307) and 20261205_costLeanStress (54341306) on the workstation; ~/HEMTRAD-FANGS kb/ and progress.md (read only, to 5ac617e); FLOOXS ~/flooxs/src (field/Utils/dvpram.cc, field/PermStore/Tensor.cc)
 ---
 # FANGS port spec for the 3D strike sweep
@@ -400,7 +400,7 @@ Ian chose item 1 (a), the stripe cut at y 0.80 only. The other items are enginee
    - (a) **LOAD_FAST as decided for new studies (default):** `loadIterLimit` 50, `retryDepth` 3. In 2D every rescue came at the first or second halving.
    - (b) `loadIterLimit` 50 with `retryDepth` 8. Each final give-up costs about 2-3 h more at W 1 (about five more failed attempts of 50 iterations at about 32 s each). In exchange, a step that needs a deeper rescue does not end the curve. A give-up ends the curve early, and rerunning a W 1 case costs 4-8 h.
 6. **G2a judged range.**
-   - (a) **Run to 12 V, judge 0-6 V, record 6-12 V (default):** the 3D runs stop at 4-6 V, and the 10-12 V SiN N1 drops are step-history sensitive (they moved on fs5).
+   - (a) **Run to 12 V, judge 0-6 V, record 6-12 V (default):** the 3D runs stop at 4-6 V, and the 10-12 V SiN N1 drops are mesh sensitive (they appear on fs5 and are under 8 mA/mm on fs2p5).
    - (b) Judge 0-12 V.
 7. **S0-3 input.**
    - (a) **The existing 28 V c3d SiN state (default):** it exists since test C3, so no new FLOOXS run is needed, and it tests the real fields.

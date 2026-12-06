@@ -1,9 +1,9 @@
-"""Mesh check of the field-scaled strike cases (Dec 3-5): the fxFieldStrike1 / data-pack cases on the library mesh (10 nm at
+"""Mesh check of the field-scaled strike cases (Dec 3-6): the fxFieldStrike1 / data-pack cases on the library mesh (10 nm at
 the strikes) against the same cases on fs5 (true 5 nm over y 0.40-2.56 um) and fs2p5 (2.5 nm over y 0.40-0.70 um), each
 from its own 28 V stress (fxFsMeshStress 54018785, fxFsMeshResume 54243913) loaded by fxFsMeshLoad 54018786.
 Band 2e17 / trap 0.30 with 0-3 strikes of 8e17, band 3e17 / trap 0.40 with 0-1 strike, HighK band 2e17 with 0-1 strike.
 Drop episodes by the table rule (common.drop_episodes, hyst, 8 mA/mm) are marked with dots at their start and end.
-Model output only. Curves that are not there yet (fs2p5 while its stress runs) are left out; the table lists every case.
+Model output only. Cases without a run (HighK on fs2p5, the band 3e17 no-strike case on the library mesh) are left out; the table lists every case.
 usage: python3 analysis/plot_fxFsMesh.py [out.png]"""
 import glob
 import os

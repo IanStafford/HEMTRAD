@@ -1,7 +1,7 @@
 ---
 title: Where 2D run time goes
 tags: [numerics, cost, solver, hpg]
-date: 2026-12-05
+date: 2026-12-06
 source: workflow wf_18f7084b-168 (4 read-only investigations of 3,882 HPG SLURM logs and sacct since 2026-09-01, a synthesis, a red-team recount); node partitions checked with sinfo 2026-12-05
 ---
 # Where 2D run time goes (2026-12-05)
@@ -65,7 +65,7 @@ FLOOXS refactorises every iteration. It already reuses the symbolic analysis.
 | HighK stops at 9-11.5 V | **numerical; Ian decides** | The two-cycle sits just above `updateLimit`. A looser tolerance (`updateLimit` 2e-3, or insulator DevPsi Abs/Rel 1e-1 like the semiconductors) or a smooth max in the fill-only term (`Poisson.tcl:80`) would likely remove it. Both change the numbers slightly |
 | FillStep × 4 | **required in kind** | `fillIters` 4 and 8 agree within one step; 2 moves the onset 0.3 V and the depth 20× (job 46462234, [[trap-sensitivity]]). Whether 3 is enough needs a test. Ending FillStep after a one-iteration solve changes the capture (TeTrap still relaxing), so it is a model change |
 | Vd_step 0.1 V | **required for now** | Post-collapse Id depends on the step history ([[retry-bisection]]) |
-| Vd_max 12 V | **scope decision** | Screening runs could stop at 6 V. Mesh checks (fs2p5 counts drops at 10-12 V) and the data pack (it quotes 12 V currents) keep 12 V |
+| Vd_max 12 V | **scope decision** | Screening runs could stop at 6 V. Mesh checks (the fs5 late drops sit at 10-12 V, and fs2p5 was judged up to 12 V) and the data pack (it quotes 12 V currents) keep 12 V |
 | Stress step restarting at full size | **reducible** (solver only) | Starting each step at the last size that worked would skip most failed attempts |
 
 ## Tests (approved by Ian and run on 2026-12-05; results below)

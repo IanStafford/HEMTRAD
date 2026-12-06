@@ -1,7 +1,7 @@
 ---
 title: Damage model (radIV damage laws)
 tags: [model, radiation, damage]
-date: 2026-12-04
+date: 2026-12-06
 source: drivers/radIV.tcl (StressFields, DamageIn), model/GaN_modelfile_masterD (TrapConc_field), model/Poisson.tcl, sweeps/params_*.txt, analysis/radparams.py (rescale_damage, R_NOV11, R_28V), progress.md
 ---
 # Damage model (`drivers/radIV.tcl`)
@@ -60,7 +60,7 @@ TrapN is the sum of the terms below. F is the field picked by `damField`, and mi
 | 5, `damSites` | uniform boxes, with `stressSkip 1` | radChk, radEmit/2/3, radFam, radMap1/2, radMesh, radMulti, radRon, radVth/2/3, and the Nov 5 radFine (job 49735196) | [[damage-region-map]] |
 | 6, plain strikes | Mostly σ 40 nm at the AlGaN top (radStepB, E and J also vary σ or depth), with the E⁴ stress damage | radStrike2, radStrikeN, rad28strike, rad28strikeL, radExp1, radExp2, radStressIO, radStepA-G, radStepDiag/5, radStepM/M2/M3, meshChkLoad_m10/m5fix; rad3dRod (2D reference). Fixed contact: fxRadStrike2, fxRadStrikeN, fxRad28strikeL, fxRadStepA-G, fxRadStepDiag/Diag5, fxRadStepM/M2/M3, fxMeshChkLoad_m10/m5fix (densities unchanged by the refit). fpFixLoad has such lines but was never run | [[step-search-28v]], [[step-mechanism]] |
 | 6, field-scaled | gaussFieldM 2 / 4 | radStepH (2, 4), radStepI, radStepJ; fixed contact fxRadStepH-J (densities ×0.4). fpFixLoad (band b) was never run | One SiN drop per curve, HighK flat or nearly ([[step-search-28v]]) |
-| 7, `damGaussF` | gaussFieldMF 4 near the gate, plain far strikes (radStepK, fxRadStepK); gaussFieldMF 4 for every strike, σ 30 nm, base density 2e17 / 4e17 / 8e17 at 5e5 V/cm on a weak stress band (fxFieldStrike1; fxFsMeshLoad 8e17 only) | radStepK, fxRadStepK, fxFieldStrike1, fxFsMeshLoad | The hybrid: no extra steps from the far strikes. fxFieldStrike1 with band 2e17 and 8e17 strikes is the data-pack model: HighK flat, SiN one drop, two only with one dense strike ([[rad-model]]) |
+| 7, `damGaussF` | gaussFieldMF 4 near the gate, plain far strikes (radStepK, fxRadStepK); gaussFieldMF 4 for every strike, σ 30 nm, base density 2e17 / 4e17 / 8e17 at 5e5 V/cm on a weak stress band (fxFieldStrike1; fxFsMeshLoad 8e17 only) | radStepK, fxRadStepK, fxFieldStrike1, fxFsMeshLoad | The hybrid: no extra steps from the far strikes. fxFieldStrike1 with band 2e17 and 8e17 strikes is the data-pack model: HighK flat, SiN one drop, two only with one dense strike on the library mesh (a mesh artifact, gone at 2.5 nm: [[step-search-28v]]; [[rad-model]]) |
 | 8, `damTube` | TRIM-built tracks from `analysis/genRad3d.py` | rad3dTrack1 | [[3d-plan]], [[trim]] |
 | 9, `damRod` | y 0.8, σ 40 nm, 3e18, z 0 to 0.125 / 0.25 / 0.5 | rad3dRod | [[3d-plan]] |
 | `trackFieldM` | | no committed params file | |

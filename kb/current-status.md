@@ -1,9 +1,9 @@
 ---
 title: Current status
 tags: [status]
-date: 2026-12-05
+date: 2026-12-06
 ---
-# Current status (as of 2026-12-05)
+# Current status (as of 2026-12-06)
 
 What is running, what is open, and the current answer on each topic, with a link to the note that owns it.
 
@@ -18,20 +18,21 @@ The code is described in [[drivers]], [[retry-bisection]] and [[levers]]. The HP
 
 ## Now
 
-**On HPG (2026-12-05):**
+**On HPG (2026-12-06):**
 - **Mesh check of the field-scaled single-strike two-drop SiN cases** (research option 1 of Nov 25, resumed by Ian on Dec 3; [[step-search-28v]]). Their strikes (y 0.47-0.65 µm) sit on the 10 nm part of every earlier mesh, so the check needs new 28 V stresses on two new meshes ([[mesh]]): **fs5** is a true 5 nm over y 0.40-2.56 (576 y lines, 95,774 VTK points); **fs2p5** is 2.5 nm over y 0.40-0.70 and 5 nm on to 2.56 (641 y lines, 106,931 VTK points). VTK point counts are not comparable with the 179 × y-line grid counts such as the library's 93,080.
-  - **fs5 result (Dec 5, all 8 fs5 tasks read):** the first SiN drop holds on 5 nm, the single-strike second drop does not (the library's 6.8-8.0 V drop is gone; two ~25 mA/mm drops at 10.1-12.0 V instead; the trap 0.40 case keeps only its first drop). 0, 2 and 3 strikes give the same drops as the library mesh (same count and onset; after the 3-strike drop 149 vs 128 mA/mm). HighK (tasks 12-13, 0 and 1 strike) is flat at 961 mA/mm, within 0.1 mA/mm of the library curves, and stops where the library runs stopped (last points 9.0 and 10.5 V, `IDVD GAVE UP` at Vd 9.1 and 10.6 V). So the field-scaled model gives SiN one robust drop and HighK flat. `figures/rad/fpfix/fsmesh_check.png` (all fs5 curves); details in [[step-search-28v]].
+  - **fs5 result (Dec 5, all 8 fs5 tasks read):** the first SiN drop holds on 5 nm, the single-strike second drop does not (the library's 6.8-8.0 V drop is gone; two ~25 mA/mm drops at 10.1-12.0 V instead; the trap 0.40 case keeps only its first drop). 0, 2 and 3 strikes give the same drops as the library mesh (same count and onset; after the 3-strike drop 149 vs 128 mA/mm). HighK (tasks 12-13, 0 and 1 strike) is flat at 961 mA/mm, within 0.1 mA/mm of the library curves, and stops where the library runs stopped (last points 9.0 and 10.5 V, `IDVD GAVE UP` at Vd 9.1 and 10.6 V). So the field-scaled model gives SiN one robust drop and HighK flat. `figures/rad/fpfix/fsmesh_check.png` (all fs5 and fs2p5 curves); details in [[step-search-28v]].
+  - **fs2p5 result (Dec 6, tasks 6-11, all clean, 4.1-6.0 h; [[step-search-28v]]): the mesh check is done.** No late fall of 8 mA/mm or more on 2.5 nm (late loss of the 1-strike curve 98 → 55 → 14 mA/mm from the library mesh to 5 to 2.5 nm), so the single-strike second drop is not mesh-robust and behaves as a discretisation effect (inference: 14 mA/mm of late loss remains at 2.5 nm and is not yet converged). The first drop keeps its onset on all three meshes; its size converges for near-full collapses (2 strikes, trap 0.40) but the partial 1-strike drop shrinks 131 → 105 → 90 mA/mm. The 28 V field (within 0.03%) and the integrated placed damage (within 0.5%) agree; damage peaks agree within about 1% and local values within a few percent.
   - **fxFsMeshStress 54018785** (3 tasks, done). HighK fs5 reached 28 V in 19.2 h, SiN fs5 in 31.7 h. SiN fs2p5 stopped at Vd 8.0: every retry failed, and its states are saved to 8 V.
   - **fxFsMeshResume 54243913** (2 tasks, commit 5a7f2ef, Ian approved): solver-side resumes of the SiN fs2p5 stress from its 7 V state, each saving into its own folder. **Variant b (stressStep 0.25, retryDepth 10) reached 28 V on Dec 6 at 02:06** (COMPLETED in 34.9 h, log clean, about 2 h per volt near the end); its 28 V state feeds the fs2p5 loads. Variant a (dampValue 0.02, stressStep 0.5) was then at 19 V, about 3 h per volt, and keeps running: if it reaches 28 V it gives a second route to the same state.
-  - **fxFsMeshLoad 54018786** (14 tasks): the fxFieldStrike1 lines on fs5 and fs2p5. Tasks 0-5 (SiN fs5) and 12-13 (HighK fs5, 3.9 and 4.2 h) are done. Tasks 6-11 (the fs2p5 runs) were held until a resume variant reached 28 V. Variant b's Vd028 state was copied (byte-identical) to `stress/fsmesh/sin_fs2p5/fx_sin_fs2p5_Vd028.00.str.gz`, and the tasks were released on Dec 6 at 02:15; all six were running by 02:20.
+  - **fxFsMeshLoad 54018786** (14 tasks): the fxFieldStrike1 lines on fs5 and fs2p5. Tasks 0-5 (SiN fs5) and 12-13 (HighK fs5, 3.9 and 4.2 h) are done. Tasks 6-11 (the fs2p5 runs) were held until a resume variant reached 28 V. Variant b's Vd028 state was copied (byte-identical) to `stress/fsmesh/sin_fs2p5/fx_sin_fs2p5_Vd028.00.str.gz`, and the tasks were released on Dec 6 at 02:15; all six were running by 02:20 and COMPLETED by 08:19 (4.1-6.0 h).
   - States are saved in the HPG home (`/home/ianstafford/blue/ee1/ianstafford/stress/fsmesh/`, `analysis/radparams.HOMELIB`), because the ee1 `/blue` is at quota ([[stress-library]]).
 - **The HPG main checkout was held at the pre-merge code (643fcd4) until tasks 54018786_6-11 had all started, then pulled to 568500a on Dec 6.** A queued or held array task runs the batch script saved at submission, but `sweeps/radIV.slurm` copies the `model/` files and builds `radIV_task.tcl` from `$REPO/drivers/radIV.tcl` when the task starts; tasks 6-11 had the Dec 3 `radIV.slurm`, which does not copy `biasRetry.tcl`. General rule ([[sweep-pattern]]): before a `git pull` on HPG, check for queued or held radIV.slurm tasks whose saved batch script predates a change in the files the driver needs.
 
-**Next:** when tasks 6-11 finish (8 GB, 2-day limit; the fs5 loads took 1.6-2.7 h), check every log and read fs2p5 against fs5 and the library. After that the research moves to 3D: Ian accepted the 2D results on Dec 5 and asked for a 3D strike sweep, planned in [[3d-strike-sweep]] and approved on Dec 5 (below).
+**Next:** the research moves to 3D: Ian accepted the 2D results on Dec 5 and asked for a 3D strike sweep, planned in [[3d-strike-sweep]] and approved on Dec 5 (below).
 
 **Storage (Dec 4,** [[hpg-workflow]]**):** the ee1 group's `/blue` is at its 1 TB quota (1024 G; Ian's share 13.4 GB), so nothing new can be written there. New run folders and states go to the HPG home, which had 17 of 40 GB used. Ian approved the deletion list on Dec 5; it was carried out the same evening after archiving to `~/hpg-archive/2026-12-05/` on the workstation ([[hpg-workflow]]).
 
-**Done Nov 20 to Dec 5:**
+**Done Nov 20 to Dec 6:**
 - the FP contact fix and both damage-scale refits;
 - the fixed-box library, the mesh stresses and every remake: the Nov 11-based set, the 262 tasks of the 28 V rounds (260 completed, 2 cancelled), fxNoCut28, the strike maps and fields;
 - the HfO2 calibration recheck (no refit);
@@ -39,7 +40,7 @@ The code is described in [[drivers]], [[retry-bisection]] and [[levers]]. The HP
 - the data pack (Nov 30; revision Dec 1);
 - the fixed-contact figure remakes and the step-mechanism re-check (55bbe89);
 - the dashboard's repo copy, with day pages to Dec 5 (9cd39be; Dec 5 page 0bf6e17, published as Version 24);
-- the fs5 half of the field-scaled mesh check (fxFsMeshLoad 54018786 tasks 0-5 and 12-13, read Dec 5);
+- the field-scaled mesh check (fxFsMeshLoad 54018786: fs5 tasks 0-5 and 12-13 read Dec 5; fs2p5 tasks 6-11 read Dec 6);
 - the code clean-up, merged Dec 5 (45b9c31). A pass meant every output file and normalised SLURM log byte-identical (`analysis/cleanupCompare.py`, test sets `sweeps/params_cleanupVerify*.txt`). The Dec 4 baseline on main (54247315 / 54247316 / 54247317: radIV, seeIV, pulsedIV) against the branch (54247318 / 54247319 / 54247320), 2 h limit: seeIV and pulsedIV 32 PASS; radIV tasks 0-2 and 6-9 PASS (task 6 gives up at Vd 2.75 on purpose); tasks 3-5 were cut by the 2 h limit (3 and 5 on both sides, 4 on the branch only; the baseline's task 4 finished in 1 h 54 min), with logs identical up to the cut. Their 6 h rerun on Dec 5 (baseline 54300382 against the branch 54300383) completed in 1.0-1.8 h: 22 PASS 0 FAIL. Task 3's four "UMFPACK ... out of memory" lines each sit inside a failed retry step (caught, restored, bisected), identical on both sides at a peak RSS of 4.0 of 8 GB: the normal 2D retry path, not a RAM limit or a crash.
 
 The results are under Current answers below.
@@ -61,7 +62,6 @@ All the open decisions were put to Ian as options on 2026-12-05 and answered (pr
 
 ## Waiting on
 
-- **fxFsMeshLoad 54018786_6-11 (fs2p5) to finish.** Then the fs2p5 read (Now).
 - **Ian: reset of the laptop clone** after the Nov 19 history purge (`git fetch origin && git reset --hard origin/main`). It is not logged as done.
 - **A comprehensive measured dataset** (same-device pre/post). After it: a final summary of what in the rad model is empirical and what is fitted.
 
@@ -94,7 +94,7 @@ All the open decisions were put to Ian as options on 2026-12-05 and answered (pr
     - SiN has one drop in most runs, and two only with a single strike at base 8e17 (band 2e17: 282 → 152 at 1.0-1.3 V and 328 → 231 at 6.8-8.0 V);
     - two or three strikes in y 0.47-0.65 µm act as one pocket.
 
-    The two-drop case ran on the library mesh, which is not refined at its strike (5.5-10 nm over y 0.48-0.63, [[mesh]]). On the fs5 mesh (5 nm at the strike) its second drop does not hold; fs2p5 is running (see Now).
+    The two-drop case ran on the library mesh, which is not refined at its strike (5.5-10 nm over y 0.48-0.63, [[mesh]]). Its second drop does not hold on fs5 (5 nm at the strike) and is under 8 mA/mm on fs2p5 (2.5 nm); the first drop's onset holds on all three meshes (Dec 6).
   - So neither strike law gives both a SiN staircase and a flat HighK ([[model-caveats]]).
 - **Why the strike curves step** ([[step-mechanism]]).
   - **Pockets in series:** each damaged spot (the stress band at y 0.45-0.72 µm, and each strike) is a partly depleted pocket of the 2DEG. The pockets sit in series and share the drain voltage.

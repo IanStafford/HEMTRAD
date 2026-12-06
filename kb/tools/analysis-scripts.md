@@ -1,7 +1,7 @@
 ---
 title: Analysis scripts
 tags: [tools, analysis]
-date: 2026-12-05
+date: 2026-12-06
 source: module docstrings and code of every tracked analysis/*.py (git ls-files analysis, 65 scripts), dashboard/webfig.py and dashboard/build_cleanup_page.py; generator rerun in a clean git archive copy (2026-11-20) and `--check` in the working tree (2026-12-04); commits 55bbe89, d6fcfbf and 643fcd4 (git show --stat); survey findings AN-KB-1, KBC-12, LAY-3, AN-KB-2, AN-4, AN-12, AN-14 ([[cleanup-plan]])
 ---
 # Analysis and plotting scripts
@@ -141,7 +141,7 @@ Model output only. Results dirs as named in each docstring; job IDs in [[fp-cont
 | `plot_fxStepSeries.py`, `plot_fxContrast.py`: corrected-geometry stepped series on three meshes; SiN vs HighK drops against strike density | `[out.png]` | the fx* remakes | `figures/rad/fpfix/step_series_fixed.png`, `contrast_density.png` | [[step-search-28v]] |
 | `plot_fxFieldScaled.py`: field-scaled strikes, rounds H and I remade; and the partial-width what-if (not a simulation) of `plot_radStepFS` | `[out prefix] [f]` (default `figures/rad/fpfix/fieldscaled`, 0.25) | fxRadStepH 52610355, fxRadStepI 52610356, fxRadStepC 52610350 | `<prefix>_fixed.png`, `<prefix>_segments_fixed.png` | [[step-search-28v]] |
 | `plot_fxFieldStrike1.py`: field-scaled strikes on a weak stress band, SiN against HighK, one panel per band scale and strike density | `[out.png]` (default `figures/rad/fpfix/fieldstrike1.png`) | fxFieldStrike1 52761027, fpFixScale28 | `figures/rad/fpfix/fieldstrike1.png` | [[step-search-28v]] |
-| `plot_fxFsMesh.py`: mesh check of the field-scaled strikes, eight panels (SiN band 2e17 N0-N3, SiN band 3e17 / trap 0.40 N0 and N1, HighK band 2e17 N0 and N1), library (10 nm) against fs5 and fs2p5 per case (SiN band 3e17 N0 has no library run), drop episodes by the table rule marked; prints the drop table. Curves not there yet are left out: since 2026-12-05 every fs5 curve is in (SiN tasks 0-5, HighK tasks 12-13); the fs2p5 curves wait for the held tasks 6-11 | `[out.png]` (default `figures/rad/fpfix/fsmesh_check.png`) | fxFsMeshLoad 54018786 (`results/20261203_fxFsMeshLoad`), fxFieldStrike1 52761027 (`results/20261125_fxFieldStrike1`), fpFixScale28 (`results/20261122_fpFixScale28`, the N0 library curves) | `figures/rad/fpfix/fsmesh_check.png` | [[step-search-28v]], [[mesh]] |
+| `plot_fxFsMesh.py`: mesh check of the field-scaled strikes, eight panels (SiN band 2e17 N0-N3, SiN band 3e17 / trap 0.40 N0 and N1, HighK band 2e17 N0 and N1), library (10 nm) against fs5 and fs2p5 per case (SiN band 3e17 N0 has no library run), drop episodes by the table rule marked; prints the drop table. Cases without a run are left out (HighK on fs2p5; SiN band 3e17 N0 on the library mesh); every fs5 and fs2p5 curve has been in since 2026-12-06 (tasks 0-13) | `[out.png]` (default `figures/rad/fpfix/fsmesh_check.png`) | fxFsMeshLoad 54018786 (`results/20261203_fxFsMeshLoad`), fxFieldStrike1 52761027 (`results/20261125_fxFieldStrike1`), fpFixScale28 (`results/20261122_fpFixScale28`, the N0 library curves) | `figures/rad/fpfix/fsmesh_check.png` | [[step-search-28v]], [[mesh]] |
 
 ## 3D, TRIM and SEE
 
