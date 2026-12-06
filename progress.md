@@ -2577,3 +2577,20 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - Time: 1.91 and 1.92 h, against 2.48 h.
   - Task 2 (HighK N1) is still running.
 - **18:10 — C5 task 2 (HighK N1, `fillIters` 3): CLOSE**, gives up at 10.6 V as before, 4.11 h against 4.20 h. All six run-time tests are now in (`kb/numerics/run-cost.md`). Waiting on Ian for the proposed defaults: C1 and C4 for new studies; where to use the lean mesh; whether to test the 7.5 µm-buffer variant. The worktree `HEMTRAD-wt/cost` can go once Ian has decided.
+- **18:30 — Ian's decisions (AskUserQuestion, all open items):**
+  - **2D run cost:**
+    - adopt C1 (`loadIterLimit` 50 + `retryDepth` 3 for load runs) and C4 (`stressAdapt` 1 for new stresses) as the defaults of new studies;
+    - the lean mesh for screening and as the 3D reference; fs5 stays the mesh for quoted numbers;
+    - **test** the 7.5 µm-buffer variant of the lean mesh;
+    - **test** a smooth max in place of the fill-only max (`Poisson.tcl:80`), as a new lever off by default, on SiN N1 and HighK N1 (lean mesh);
+    - **test** hpg-turin once (one lean SiN task).
+  - **3D sweep ([[3d-strike-sweep]]):**
+    - FANGS on HPG; send the port spec to the existing HEMTRAD-FANGS session;
+    - write the strike levers C1-C3 on branch `r3d`;
+    - copy the 2D stress onto z; 5 nm in y; Vd 0-4 V;
+    - stage 1 as listed; stage 3 only if stages 1-2 point to it;
+    - **sbatch:** batches A and B approved; ask before C, D and E.
+  - **HPG storage:** delete everything on the Dec 4 list (cores, `HEMTRAD-wt`, `sensitivityAnalysis`, the old-box stress library and mesh-check states on /blue).
+  - **Branch `explore/dam-threshold`:** push it to GitHub as an unmerged branch.
+  - **Unbiased device:** Ian confirms the irradiation bias was Vg −10 / Vd 0. The control stays as it is.
+  - **R35:** rerun the SiN stress at the R35 gate bias (Vg −5, Vd 28) on the lean mesh, then load SiN N0/N1 and compare with Vg −10.

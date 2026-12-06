@@ -114,7 +114,9 @@ All the test runs were judged with `analysis/costCompare.py`, after their logs w
 | A screening run to 6 V | | about half of the 12 V time for SiN; 15% for HighK |
 | A new 28 V stress | 19-32 h | lean mesh with `stressAdapt`: 0.5-0.75 h |
 
-## Proposed defaults (Ian decides; nothing changed yet)
+## Defaults (Ian decided on 2026-12-05)
+
+Ian's answers: adopt C1 and C4 for new studies; the lean mesh for screening and the 3D reference, fs5 for quoted numbers; test the 7.5 µm-buffer variant; test a smooth max in place of the fill-only max (HighK stops); test hpg-turin once. The list below was the proposal; items 1-5 are now the decided defaults.
 
 Each lever keeps its old behaviour as its default in `drivers/radIV.tcl`. These would be set in the study generator (`analysis/genRadStudy.py`) for new studies:
 1. **Load runs** (`stressLoad` or `stressSkip`): `loadIterLimit` 50 and `retryDepth` 3. Curves identical; HighK about 3× faster.

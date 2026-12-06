@@ -27,9 +27,9 @@ The code is described in [[drivers]], [[retry-bisection]] and [[levers]]. The HP
   - States are saved in the HPG home (`/home/ianstafford/blue/ee1/ianstafford/stress/fsmesh/`, `analysis/radparams.HOMELIB`), because the ee1 `/blue` is at quota ([[stress-library]]).
 - **The HPG main checkout stays at the pre-merge code until tasks 54018786_6-11 have all started.** A queued or held array task runs the batch script saved at submission, but `sweeps/radIV.slurm` copies the `model/` files and builds `radIV_task.tcl` from `$REPO/drivers/radIV.tcl` when the task starts. Tasks 6-11 were submitted on Dec 3 with the old `radIV.slurm`, which does not copy `biasRetry.tcl`; the merged `radIV.tcl` sources it, so after a pull they would crash at once. General rule: before a `git pull` on HPG, check for queued or held radIV.slurm tasks whose saved batch script predates a change in the files the driver needs.
 
-**Next:** when a resume variant reaches 28 V, copy its Vd028 state and release tasks 6-11; once all six have started, pull the HPG main checkout; then read fs2p5 against fs5 and the library. After that the research moves to 3D: Ian accepted the 2D results on Dec 5 and asked for a 3D strike sweep, planned in [[3d-strike-sweep]] and waiting on his decisions (Open decisions).
+**Next:** when a resume variant reaches 28 V, copy its Vd028 state and release tasks 6-11; once all six have started, pull the HPG main checkout; then read fs2p5 against fs5 and the library. After that the research moves to 3D: Ian accepted the 2D results on Dec 5 and asked for a 3D strike sweep, planned in [[3d-strike-sweep]] and approved on Dec 5 (below).
 
-**Storage (Dec 4,** [[hpg-workflow]]**):** the ee1 group's `/blue` is at its 1 TB quota (1024 G; Ian's share 13.4 GB), so nothing new can be written there. New run folders and states go to the HPG home, which had 17 of 40 GB used. Deletion candidates were put to Ian (below); nothing has been deleted.
+**Storage (Dec 4,** [[hpg-workflow]]**):** the ee1 group's `/blue` is at its 1 TB quota (1024 G; Ian's share 13.4 GB), so nothing new can be written there. New run folders and states go to the HPG home, which had 17 of 40 GB used. Ian approved the deletion list on Dec 5 (below).
 
 **Done Nov 20 to Dec 5:**
 - the FP contact fix and both damage-scale refits;
@@ -44,33 +44,19 @@ The code is described in [[drivers]], [[retry-bisection]] and [[levers]]. The HP
 
 The results are under Current answers below.
 
-## Open decisions for Ian
+## Decided by Ian on Dec 5 (evening), being carried out
 
-- **2D run cost ([[run-cost]], 2026-12-05).** Ian asked to speed up the 2D runs before the 3D work. Since the under-an-hour era (36k-point mesh), the time per Newton iteration rose 2.4-3.6× (88-103k points) and the iterations per task 1.6× (120 Vd points).
-  - **Where the time goes now:** FillStep is 61-69% of a SiN run. Failed attempts that run to `iterLimit` 300 are 70-77% of a HighK run, and 44% of fxFieldStrike1's 311 h. Rome nodes take 1.8× as long as Milan.
-  - **Tests C1-C6, run on Dec 5 (Milan, jobs 54341304-54341309):**
-    - C1 passes: `loadIterLimit` 50 with `retryDepth` 3 gives byte-identical HighK curves in 1.1-1.4 h against 3.9-4.2 h.
-    - C2 is not worth it: 4 CPUs give 1.32×.
-    - C3 passes with a known offset: the lean mesh (22,080 nodes) keeps every drop and runs a SiN load in 10-15 min against 1.6-2.7 h and a 28 V stress in 0.5-0.9 h against 19-32 h. It reads 1.6% high before the drops.
-    - C4 passes: the adaptive stress step (`stressAdapt` 1) gives the same fields within 1e-5 in 18-36% less time.
-    - C5 fails: `fillIters` 3 changes the capture after the collapse (SiN N1 drop 20% deeper).
-    - C6 fails its aim: `updateLimit` 2e-3 leaves the HighK stop at 10.6 V. The two-cycle settles just above any limit, so the stop is not a tolerance problem; the likely cause is the kink in the fill-only max.
-  - **Decisions for Ian:** adopt C1, C4 and Milan for new studies; where to use the lean mesh (screening and the 3D reference, or everywhere); whether to test the 7.5 µm-buffer variant to remove the 1.6% offset. Vd_max 6 for screening and 12 for final runs was decided on Dec 5.
-- **The 3D strike sweep plan ([[3d-strike-sweep]], 2026-12-05).** Ian accepted the 2D results on Dec 5 (SiN one drop, HighK flat, no staircase in 2D) and asked for a 3D sweep of strike location, depth and partial width, including several half-width strikes. The plan is written and waiting on his decisions:
-  - FANGS on HPG for the 3D runs, through the HEMTRAD-FANGS agent, with a port-up of the accepted model;
-  - the new strike entry and state checks in HEMTRAD (C1-C3);
-  - the 2D 28 V stress copied onto every z plane;
-  - 5 nm in y at the strikes;
-  - Vd 0-4 V;
-  - stage 1 as listed;
-  - the sbatch batches;
-  - HPG home space.
-- **The unbiased device's irradiation bias.** Ian recalls the gate at −10 V with no drain bias. The local data files hold no record of it, so it is unconfirmed. fxStrikeField28 used Vg −10 / Vd 0 for its control. In the model that bias leaves essentially no stress damage: the head-edge field is 7.8e3 V/cm on SiN, against 8.8e5 V/cm biased ([[see-plan]]).
-- **SiN stress at the R35 bias.** The strike transients seeGen1 and seeGen2 use the slide-legend gate bias for R35; the rad model still stresses both decks at Vg −10. Rerun the SiN stress at the R35 bias? Open since Oct 29 ([[see-plan]]).
-- **The unpushed branch `explore/dam-threshold`** (radEth1, job 52000451, Nov 19). It holds a threshold damage law (`damEth`, `damN0`) in 3 commits that exist only in the workstation clone `~/HEMTRAD-threshold`. The run used the old box and was never analysed. It is recorded in `sweeps/README.md` ("The radEth1 run"). The Nov 20 audit in [[cleanup-plan]] lists it as untraced; the trace is that `sweeps/README.md` entry. What to do with the branch is Ian's call.
-- **HPG storage deletions** (put to Ian on Dec 4; [[hpg-workflow]], [[stress-library]]):
-  - in the HPG home: four FLOOXS core files (5.0 GB; three in `HEMTRAD-wt/rad-model/results/20261102_seeSmoke3`, one in `sensitivityAnalysis`), the old worktrees `HEMTRAD-wt` (4.4 GB) and `sensitivityAnalysis` (1.5 GB). `HEMTRAD-wt` also holds the radEth1 run directory and, since Dec 4, the clean-up worktree `HEMTRAD-wt/cleanup` (branch `cleanup-dec03`, merged Dec 5) with its test results.
-  - on `/blue`: the old-box stress library (2.3 GB) and the old mesh-check states (1.2 GB), which load only with `fpBoxOld=1`.
+All the open decisions were put to Ian as options on 2026-12-05 and answered (progress.md, 18:30).
+- **2D run cost ([[run-cost]]).** The tests C1-C6 ran on Dec 5 (Milan, 54341304-54341309): C1 (`loadIterLimit` 50 + `retryDepth` 3) identical and HighK 3× faster; C3 (lean mesh, 22,080 nodes) keeps every drop, 1.6% high before the drops, SiN load 10-15 min, 28 V stress 0.5-0.9 h; C4 (`stressAdapt`) same fields, 18-36% faster; C2 (4 CPUs), C5 (`fillIters` 3) and C6 (`updateLimit` 2e-3) not taken. **Decided:**
+  - C1 and C4 are the defaults of new studies; Milan is the template default;
+  - the lean mesh is for screening and the 3D reference; fs5 stays the mesh for quoted numbers;
+  - **to test:** the lean mesh with the 7.5 µm buffer (to remove the offset); a smooth max in place of the fill-only max (`Poisson.tcl:80`, new lever off by default; the likely cause of the HighK stops); one lean task on hpg-turin;
+  - screening runs stop at 6 V, final runs at 12 V.
+- **3D strike sweep ([[3d-strike-sweep]]).** Approved as recommended: FANGS on HPG, port spec to the existing HEMTRAD-FANGS session; strike levers C1-C3 on branch `r3d`; the 2D stress copied onto z; 5 nm in y; Vd 0-4 V; stage 1 as listed; stage 3 only if stages 1-2 point to it. sbatch batches A and B are approved; C, D and E need Ian's approval.
+- **HPG storage:** delete everything on the Dec 4 list (four core files, `HEMTRAD-wt`, `sensitivityAnalysis`; on /blue the old-box library and mesh-check states), after checking each branch is on GitHub and each result is on the workstation.
+- **`explore/dam-threshold`** (3 commits in `~/HEMTRAD-threshold`, radEth1 52000451): push to GitHub as an unmerged branch.
+- **Unbiased device:** Ian confirms the irradiation bias Vg −10 / Vd 0. The control (fxStrikeField28) stays as it is ([[see-plan]]).
+- **R35:** rerun the SiN stress at the R35 gate bias (Vg −5, Vd 28) on the lean mesh, then SiN N0/N1 loads against Vg −10 ([[see-plan]]).
 
 ## Waiting on
 

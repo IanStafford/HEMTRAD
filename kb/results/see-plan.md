@@ -31,7 +31,7 @@ Goal (Ian, 2026-10-29): recreate in FLOOXS, as a transient, the single event see
   - Taken: (c), lever `seeWeff`, 1 µm. Every SEE run uses 1 µm except two tasks of fxStrikeField28 (52605291, 2026-11-25): 0.1 µm at y 0.2 on each deck (below). Those two runs recorded contact currents to 1 ns (`fx_sin_w0.1_y0.2_map_see.csv`, `fx_hk_w0.1_y0.2_map_see.csv`), but only their fields were analysed, so the 0.1 µm strike currents are run but not read.
 - **SRH recombination: taken** (2026-10-29; a physics change, approved). Lever `srhTau` in `model/Continuity.tcl` adds R = np/(τ(n + p)), default off. It was used once, at 1 ns (seeGen1). **Open:** it is still needed before trusting anything past ~1 ns.
 - **Target: taken** (2026-10-29): the prompt strike first, the lasting leakage step later. **Open:** the lasting step needs a damage term that seeIV doesn't have.
-- **R35 bias: taken for the strike runs** (2026-10-29): each device at its slide-legend irradiation bias, HPD at Vg −10 V and SiN at Vg −5 V, Vd 28 V (seeGen1, seeGen2). The seeMap28 maps use Vg −10 on both decks. **Open:** rerun the SiN rad-model stress at the R35 bias? The rad model stresses both decks at Vg −10 ([[rad-model]]).
+- **R35 bias: taken for the strike runs** (2026-10-29): each device at its slide-legend irradiation bias, HPD at Vg −10 V and SiN at Vg −5 V, Vd 28 V (seeGen1, seeGen2). The seeMap28 maps use Vg −10 on both decks. **Decided (Ian, 2026-12-05):** rerun the SiN rad-model stress at the R35 bias (Vg −5, Vd 28) on the lean 2D mesh and compare SiN N0/N1 with Vg −10. The rad model stresses both decks at Vg −10 ([[rad-model]]).
 - **Decay beyond ~1.3 ns: open.** A rerun of seeGen2 would need a maximum time step and would cost well over a day per task.
 
 ## The event (qualitative; numbers stay in the untracked data note)
@@ -148,7 +148,7 @@ Lateral field |Ey| on the GaN row at x 16 nm, from the snapshot potentials (`ana
 
 ### Gate-only bias, strike position and width (2026-11-25; fxStrikeField28 52605291, `figures/see/strike_field_bias.png`)
 
-Same method and settings as above (Vg −10 V, fixed contact); 7 of 8 runs finished to 1 ns, the gate-only HighK run stuck at 0.14 ns (maps to 104 ps) and was cancelled on 2026-11-25 (Ian). Lateral field on the 2DEG row.
+The gate-only bias, Vg −10 / Vd 0, is the unbiased device's irradiation bias (confirmed by Ian, 2026-12-05). Same method and settings as above (Vg −10 V, fixed contact); 7 of 8 runs finished to 1 ns, the gate-only HighK run stuck at 0.14 ns (maps to 104 ps) and was cancelled on 2026-11-25 (Ian). Lateral field on the 2DEG row.
 
 | | DC, head edge (y 0.3-0.725) | DC, gate foot (y 0.15) |
 |---|---|---|
