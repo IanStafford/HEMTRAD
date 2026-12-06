@@ -2689,7 +2689,7 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 
 ## 2026-12-06
 
-- **02:15 — fs2p5 resume variant b reached 28 V (fxFsMeshResume 54243913_1, COMPLETED after 34.9 h).** The log is clean: `RADIV DONE … (stress only)`, no `GAVE UP`; the 256 `RETRY … failed` lines are the normal bisections, and the UMFPACK lines sit inside failed retries. From 19 V on it took 1.5-2 h per volt.
+- **02:15 — fs2p5 resume variant b reached 28 V (fxFsMeshResume 54243913_1, COMPLETED after 34.9 h).** The log is clean: `RADIV DONE … (stress only)`, no `GAVE UP`; the 256 `RETRY … failed` lines are the normal bisections, and the UMFPACK lines sit inside failed retries. Near the end it took about 2 h per volt (26 V at 21:51, 27 V at 00:01, 28 V at 02:06).
   - Copied `sin_fs2p5b/fx_sin_fs2p5b_Vd028.00.str.gz` (and `.txt`) to `stress/fsmesh/sin_fs2p5/fx_sin_fs2p5_Vd028.00.str.gz`, byte-identical (`cmp`). Its meshY matches the fs2p5 line.
   - **Released fxFsMeshLoad 54018786_[6-11]** (the fs2p5 strike runs, approved Dec 3). They are queued; a background waiter reports when all six have started, and then the HPG main checkout is pulled to the merged code.
   - Variant a (54243913_0, dampValue 0.02) is still running at 19 V, about 3 h per volt. It is no longer needed for the loads; if it reaches 28 V within its 4-day limit it gives a second path to the same state (a check that the bisection path does not change the 28 V state). Left running; cancelling it needs Ian.
