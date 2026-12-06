@@ -32,6 +32,7 @@ Studies (STUDIES, in build order; each writes sweeps/params_<name>.txt; driver r
   2026-12-03     fxFsMeshStress fxFsMeshLoad
   2026-12-04     fxFsMeshResume
   2026-12-05     costIter costThreads costLeanStress costLeanLoad costFill costUpd (run-time tests, kb/numerics/run-cost.md)
+                 bufStress bufLoad turinChk r35Stress r35Load (Ian's decisions of Dec 5 evening)
 Each function's docstring says what the study is for. Results and job IDs are in progress.md and the KB
 (kb/results/damage-region-map.md, kb/results/step-search-28v.md, kb/results/fp-contact-fix.md).
 
@@ -58,7 +59,7 @@ import sys
 
 from radparams import (
     BASE_1104, B_OS17_1112, B_RADCHK2_1107, B_RADEB1_1109, B_S28_1112, B_S28_1115, DAM2_GATE, DECK_FILE, FIXLIB,
-    FSMESH, HOMELIB, C3D,
+    FSMESH, HOMELIB, C3D, C3DB, LOAD_FAST, STRESS_ADAPT,
     HPG_RESULTS, INS, LIB, LIB_MESH, LIB_SRC, LIB_STRESS_1115, LOAD28_HK_1117, LOAD28_SIN_1117, M2P5, MESHCHK,
     NB_DECKS, NB_RADFINAL8_1026, PRE, PULSED_GAUSS_1107, SEE28_1118, SIN, SKIP, STRIKES_Y, SURF, Y_ALL, Y_GATE,
     Y_GD, Y_SD, Study, by_label, fine, fpfix_state, gauss, gauss_w, join, lib_state, load_at_1117, meshchk_state,
@@ -1140,6 +1141,62 @@ def costUpd(ld):
     return [(f"cost_upd_{lab}", base[lab] + ";newtonUpdateLimit=2e-3") for lab in labs]
 
 
+# ---- follow-ups decided by Ian on 2026-12-05 (evening; progress.md 18:30). New studies use LOAD_FAST for loads and
+# STRESS_ADAPT for stresses.
+def bufStress(st):
+    """The lean mesh with the full 7.5 um buffer (radparams.C3DB): 28 V stresses of both decks, adaptive step, saved
+    every volt to HOMELIB/lean/<deck>_c3db. Tests whether the buffer causes the lean mesh's +1.6% pre-drop offset."""
+    rows = []
+    for deck in ("sin", "hk"):
+        lev = swap(by_label(st)[f"cost_lean_stress_{deck}a"], C3D, C3DB)
+        lev = swap(lev, f"stressSaveDir={HOMELIB}/lean/{deck}_c3da;stressSavePrefix=cost_{deck}_c3da",
+                   f"stressSaveDir={HOMELIB}/lean/{deck}_c3db;stressSavePrefix=buf_{deck}_c3db")
+        rows.append((f"buf_stress_{deck}", lev))
+    return rows
+
+
+BUF_CASES = ("sin_c3d_d2e17_b8e17_N1", "sin_c3d_d2e17_b8e17_N2", "sin_c3d_d3e17_b8e17_lev0.4_N1",
+             "hk_c3d_d2e17_b8e17_N1")
+
+
+def bufLoad(ld):
+    """Four fs5 cases (SiN N1, N2, 0.40 eV N1, HighK N1) on the bufStress states, with LOAD_FAST. Judged against fs5
+    and the lean mesh with analysis/costCompare.py (labels buf_<deck>_c3db_<case>)."""
+    base = by_label(ld)
+    rows = []
+    for case in BUF_CASES:
+        deck = case.split("_")[0]
+        lev = swap(base[f"cost_lean_{case}"], C3D, C3DB)
+        lev = swap(lev, f"/lean/{deck}_c3d/cost_{deck}_c3d_Vd028", f"/lean/{deck}_c3db/buf_{deck}_c3db_Vd028")
+        rows.append((f"buf_{case.replace('_c3d_', '_c3db_')}", lev + ";" + LOAD_FAST))
+    return rows
+
+
+def turinChk(ld):
+    """costLeanLoad task 1 (lean SiN N1, 13.5 min on Milan, 54341307_1) unchanged, submitted with
+    --partition=hpg-turin to time a Turin node."""
+    return [("turin_lean_sin_c3d_d2e17_b8e17_N1", by_label(ld)["cost_lean_sin_c3d_d2e17_b8e17_N1"])]
+
+
+def r35Stress(st):
+    """The SiN 28 V stress at R35's slide-legend gate bias, Vg -5 (the rad model stresses at Vg -10), on the lean
+    mesh with the adaptive step, saved every volt to HOMELIB/lean/sin_c3d_vg5."""
+    lev = swap(by_label(st)["cost_lean_stress_sina"], f"stressSaveDir={HOMELIB}/lean/sin_c3da;stressSavePrefix=cost_sin_c3da",
+               f"stressSaveDir={HOMELIB}/lean/sin_c3d_vg5;stressSavePrefix=r35_sin_c3d_vg5")
+    return [("r35_stress_sin", lev + ";Vg_stress=-5.0")]
+
+
+def r35Load(ld):
+    """SiN N0 and N1 (lean) on the Vg -5 stress, with LOAD_FAST; compare with cost_lean_sin_c3d N0/N1 (Vg -10)."""
+    base = by_label(ld)
+    rows = []
+    for n in ("N0", "N1"):
+        lev = swap(base[f"cost_lean_sin_c3d_d2e17_b8e17_{n}"], "/lean/sin_c3d/cost_sin_c3d_Vd028",
+                   "/lean/sin_c3d_vg5/r35_sin_c3d_vg5_Vd028")
+        rows.append((f"r35_lean_sin_c3d_d2e17_b8e17_{n}", lev + ";Vg_stress=-5.0;" + LOAD_FAST))
+    return rows
+
+
 # ---------------------------------------------------------------- registry, in build (and history) order
 # base sets for --show, as (name, levers)
 B1104 = ("BASE_1104", BASE_1104)
@@ -1235,6 +1292,11 @@ STUDIES = [
     Study("costLeanLoad", costLeanLoad, ("fxFsMeshLoad",), base=LOADSIN),
     Study("costFill", costFill, ("fxFsMeshLoad",), base=LOADSIN),
     Study("costUpd", costUpd, ("fxFsMeshLoad",), base=LOADSIN),
+    Study("bufStress", bufStress, ("costLeanStress",), base=BLIB),
+    Study("bufLoad", bufLoad, ("costLeanLoad",), base=LOADSIN),
+    Study("turinChk", turinChk, ("costLeanLoad",), base=LOADSIN),
+    Study("r35Stress", r35Stress, ("costLeanStress",), base=BLIB),
+    Study("r35Load", r35Load, ("costLeanLoad",), base=LOADSIN),
 ]
 if R_28V is not None:
     STUDIES += [Study("fx" + n[0].upper() + n[1:], fx28_study(n), (n,), base=LOADSIN) for n in FX28_ROUNDS]

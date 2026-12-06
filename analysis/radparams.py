@@ -153,6 +153,14 @@ HOMELIB = "/home/ianstafford/blue/ee1/ianstafford/stress"
 # as in fs5), 10 nm on to 0.90. 97 x 239 = 23.2k grid points against fs5's 103,104.
 C3D_MESH = "0.42 0.005 0.71 0.005 0.48 0.005 0.49 0.005 0.90 0.01"
 C3D = "bot2d=1.5;yCoarse=2.0;meshY={" + C3D_MESH + "}"
+# The lean mesh with the deck's full 7.5 um buffer (2026-12-05, Ian: test whether it removes the lean mesh's 1.6%
+# pre-drop offset): about 42k grid points.
+C3DB = "yCoarse=2.0;meshY={" + C3D_MESH + "}"
+# Defaults of new studies (Ian, 2026-12-05, kb/numerics/run-cost.md tests C1 and C4): runs that load a stress stop a
+# failed Newton attempt at 50 iterations and bisect at most 3 times (identical curves, HighK about 3x faster); new
+# stress solves use the adaptive drain step (same fields within 1e-5, 18-36% faster).
+LOAD_FAST = "loadIterLimit=50;retryDepth=3"
+STRESS_ADAPT = "stressAdapt=1"
 
 
 # ---- 28 V stress and library loading sets (they need lib_state and strike_mesh above)
