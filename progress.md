@@ -2612,3 +2612,14 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - **First form, 0.5·(a + b + √((a−b)² + e²) − e) with e = s·Ntrap: wrong.** It sits e/2 below the max away from the crossing. `CaptureTraps` records the solved charge, so the captured charge leaked by e/2 at every capture (about 480 per curve). At s 1e-2 the drop shrank from 283→180 to 290→245 mA/mm.
   - **Second form, now in the code:** 0.5·(a + b + √((a−b)² + (s(a+b))²)), which is exact far from the crossing and at most s·a high at it; `CaptureTraps` records the exact max. Within 0.3% of the reference at s 1e-3 (0.02% before the drop), within 3% at 1e-2. No retries, same Newton work.
   - **Next:** smoothMax (4 lean tasks: SiN N1 and HighK N1 at 1e-3 and 1e-2, `LOAD_FAST`, to 12 V). Pass: SiN close to the lean reference; HighK reaches 12 V.
+- **Submitted smoothMax 54370115** (4 tasks, Milan, Ian approved), from the new HPG worktree `HEMTRAD-wt/smooth` at 6749826.
+- **20:50 — smoothMax 54370115: the fill-only max is NOT the cause of the HighK give-ups.**
+  - HighK N1 still stops at 11.0 V at fillSmooth 1e-3 and 1e-2, the same Vd as the unsmoothed lean run (54341307_7). The curves agree within 2e-5 and 3e-4 relative.
+  - The failed attempts are the same two-cycle as before: residual alternating 5.5e5 / 1.8e5 in AlGaN Qfn, update 1.86e-3 in Nitride DevPsi. So the cycle comes from somewhere else in the equations.
+  - Candidates, not tested:
+    - a non-smooth term in the AlGaN carrier equations, e.g. a field-dependent mobility built on |grad Qfn|, which has no derivative where the field passes through zero;
+    - the abs(Doping) in the AlGaN mobility N (`AlGaN.tcl:53`).
+  - A cheap diagnosis would locate the cycling node from the `Qfn_NewtonRHSError` field at a failed attempt.
+  - SiN N1: within 0.4% at 1e-3 (CLOSE); at 1e-2 up to 3.3% at 1.2 V, and the 10 V late drop starts one step later.
+  - **Verdict:** `fillSmooth` stays off by default. HighK stops at 9-11 V remain numerical; their cause is open.
+- **r35Stress 54368307 done:** the SiN 28 V stress at Vg −5 on the lean mesh reached 28 V in 34 min (adaptive step, 56 RETRY lines). r35Load 54368309 runs on it now.
