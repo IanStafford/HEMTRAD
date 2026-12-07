@@ -36,6 +36,7 @@ Studies (STUDIES, in build order; each writes sweeps/params_<name>.txt; driver r
                  r3dMap r3dRegress (batch A of the 3D strike sweep, kb/model/3d-strike-sweep.md: the M maps on the
                  lean mesh; S0-1, the regression of branch r3d, whose load tasks 11-12 wait on task 10)
                  r3dG1 (batch B: the FLOOXS 2D part of gate G1 on the lean mesh, with the strike pair A, B)
+  2026-12-07     vdStep (the Vd-step series on the lean mesh, after the G3 gate of the 3D strike sweep)
 Each function's docstring says what the study is for. Results and job IDs are in progress.md and the KB
 (kb/results/damage-region-map.md, kb/results/step-search-28v.md, kb/results/fp-contact-fix.md).
 
@@ -1344,6 +1345,26 @@ def r3dG1(pre, ld):
     return rows
 
 
+VDSTEP_CASES = ("sin_c3d_d2e17_b8e17_N0", "sin_c3d_d2e17_b8e17_N1", "sin_c3d_d2e17_b8e17_N2",
+                "sin_c3d_d3e17_b8e17_lev0.4_N1", "hk_c3d_d2e17_b8e17_N1")
+
+
+def vdStep(ld):
+    """Vd-step series on the lean mesh (Ian approved 2026-12-07, after HEMTRAD-FANGS found locally that the 2D N1 drop
+    at Vd_step 0.05 is 287.6 -> 235.1 mA/mm against 283.1 -> 179.5 at 0.1). The costLeanLoad lines of SiN N0, N1, N2,
+    the 0.40 eV N1 and HighK N1, with every other lever unchanged (no LOAD_FAST, so they compare point for point with
+    54341307, whose first 6 V are the 0.1 V reference), at Vd_step 0.05 and 0.025 to Vd_max 6; plus SiN N1 and N2 at
+    0.05 with fillIters 2, the same number of fill passes per volt as 0.1 with 4. Question: do the onsets and drop
+    counts hold as the step shrinks, and does the collapse depth converge or follow the fill passes per volt?"""
+    base = by_label(ld)
+    rows = []
+    for dv, tag in (("0.05", "dv05"), ("0.025", "dv025")):
+        rows += [(f"vdstep_{tag}_{c}", base[f"cost_lean_{c}"] + f";Vd_step={dv};Vd_max=6.0") for c in VDSTEP_CASES]
+    rows += [(f"vdstep_dv05_fill2_{c}", base[f"cost_lean_{c}"] + ";Vd_step=0.05;Vd_max=6.0;fillIters=2")
+             for c in ("sin_c3d_d2e17_b8e17_N1", "sin_c3d_d2e17_b8e17_N2")]
+    return rows
+
+
 # ---------------------------------------------------------------- registry, in build (and history) order
 # base sets for --show, as (name, levers)
 B1104 = ("BASE_1104", BASE_1104)
@@ -1448,6 +1469,7 @@ STUDIES = [
     Study("r3dMap", r3dMap, ("costLeanLoad",), base=LOADSIN),
     Study("r3dRegress", r3dRegress, ("costLeanLoad",)),
     Study("r3dG1", r3dG1, ("fpFixPre", "costLeanLoad"), base=LOADSIN),
+    Study("vdStep", vdStep, ("costLeanLoad",), base=LOADSIN),
 ]
 if R_28V is not None:
     STUDIES += [Study("fx" + n[0].upper() + n[1:], fx28_study(n), (n,), base=LOADSIN) for n in FX28_ROUNDS]
