@@ -6,7 +6,7 @@ source: Ian 2026-12-05 ("we accept the [2D] results ... a sweep of 3d strikes to
 ---
 # 3D strike sweep (plan approved 2026-12-05; under way)
 
-**Status (2026-12-07):** S0-1, S0-2, the M maps and G1 pass (Results so far). The HEMTRAD-FANGS session (restarted Dec 7) passed S0-3 and its local gates, and batch B is running on HPG: G2a 54530403, G2b 54530404, G3ref 54530405, G3 54530406 (W 0.25) and 54530407 (W 1). Stripe currents are skipped for now (Ian, Dec 7). Stage 1 (batch C) waits for the G2/G3 results and Ian's approval. Ian's decisions are at the end.
+**Status (2026-12-07):** S0-1, S0-2, the M maps and G1 pass (Results so far). The HEMTRAD-FANGS session (restarted Dec 7) passed S0-3 and its local gates. Batch B (54530403-54530407) is done: G2a and G2b pass; G3 passes for pre-irradiation, N0 and W 1 but fails for N1 (3D collapses 34% deeper; 3D electrons run hotter from the first step), under diagnosis. Stripe currents are skipped for now (Ian, Dec 7). Stage 1 (batch C) waits for the G2/G3 results and Ian's approval. Ian's decisions are at the end.
 
 ## Why, and what 3D can show
 
@@ -281,6 +281,13 @@ After stage 1: a progress entry and a notification with f_eff, the onsets and th
   - **A+B at full width:** one collapse at 0.3-0.5 V (one pocket).
   - **½(A + B), each on its own half with no coupling:** two steps, at 0.4-0.5 V and 1.0-1.4 V. Stage 1's S1-4 tells which of these 3D gives.
   - **B′ alone:** 184 → 11 at 0.7-1.0 V; A+B′ collapses at 0.5-0.7 V.
+
+**Batch B (FANGS gates, jobs 54530403-54530407, 2026-12-07; judged on the HEMTRAD side by workflow wf_c5f080c9-ee2, four judges each re-checked by a skeptic, and separately by HEMTRAD-FANGS; outputs copied to `results/fangs_r3d/20261207_r3d*`).** All 25 tasks completed with `RADIV DONE`; the only `GAVE UP` lines are the HighK stops at 9.2 / 11.1 V that FLOOXS also has. 3D cost on c3d with STRUMPACK at 8 threads: W 0.25 about 9-10 s per Newton iteration (pre 36 min, N0 1.5 h, N1 2.1 h to 4 V, MaxRSS 16-18 GB), W 1 about 24 s (pre 1.7 h, 36 GB).
+- **G2a (FANGS 2D UMFPACK against FLOOXS 54341307): pass.** All 9 curves equal FLOOXS to the printed 7 digits (worst 1 unit in the 7th digit); same drops at the same steps, summary peaks and cuts identical, the HighK retry paths step for step. The G1 part (pre-irradiation, B, A+B, B′, A+B′; FLOOXS r3dG1 54379369) was not submitted, so that part is open.
+- **G2b (STRUMPACK against UMFPACK): pass,** identical through every collapse. STRUMPACK is not bit-reproducible run to run (fill differs), at the 1e-7 level.
+- **G3 (3D z-uniform W 0.25 against FANGS 2D): pass for pre-irradiation (worst 0.18%), N0 (0.08%) and W 1 = W 0.25 (5e-7); fail for N1.** N1 starts its drop at the same step (1.0 V) but drops deeper: 281.9 → 143.2 mA/mm at 1.0-1.3 V against 283.1 → 179.5 at 1.0-1.4 V in 2D (+34% in drop size, limit 10%); Id is up to 24% low (1.2 V) and still 1.7% low at 4 V. The z profiles are uniform to 8e-11, the damage is identical, and no solve exceeded 6 Newton iterations.
+- **The cause is systematic, not noise:** the peak electron temperature rise in 3D is 1.35-1.5× the 2D one from the first 0.1 V step in N0 and N1 (N0 at 4 V: 569 against 496 K), while Id agrees within 0.1%. A deeper collapse follows from the hotter capture. At rest (Vg = Vd = 0) the solved IonAcceptor at x 0.001 µm also differs (+1% at y 0.55, +7.6% at the FP edge). Leading hypothesis: element type. The 2D runs use triangles (`init`), the 3D slice bricks (`init quad nogas`), so the node gradients behind Te (|∇Qfn|) differ; [[3d-plan]] recorded the same Te excess after the brick fix (rod: 450 against 404 K). Test under way: FANGS 2D on rectangles (HEMTRAD-FANGS, local).
+- **Vd-step sensitivity (HEMTRAD-FANGS, local 2D N1 at Vd_step 0.05):** the drop becomes 287.6 → 235.1 mA/mm instead of 283.1 → 179.5 at 0.1 V, so the collapse depth also moves with the Vd step, by more than the 3D-2D gap. Known qualitatively ([[retry-bisection]], [[run-cost]]: post-collapse Id depends on step history); first quantified on the current model.
 
 ## First steps (done)
 
