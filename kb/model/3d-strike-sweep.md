@@ -6,7 +6,7 @@ source: Ian 2026-12-05 ("we accept the [2D] results ... a sweep of 3d strikes to
 ---
 # 3D strike sweep (plan approved 2026-12-05; under way)
 
-**Status (2026-12-07):** S0-1, S0-2, the M maps and G1 pass (Results so far). The HEMTRAD-FANGS session (restarted Dec 7) passed S0-3 and its local gates. Batch B (54530403-54530407) is done: G2a and G2b pass; G3 passes for pre-irradiation, N0 and W 1 but fails for N1 (3D collapses 34% deeper; 3D electrons run hotter from the first step), under diagnosis. Stripe currents are skipped for now (Ian, Dec 7). Stage 1 (batch C) waits for the G2/G3 results and Ian's approval. Ian's decisions are at the end.
+**Status (2026-12-07):** S0-1, S0-2, S0-3, the M maps, G1, G2a (with the G1 cases) and G2b pass. G3: the 3D slice equals FANGS 2D on rectangles to the printed digit, so the 3D code is right; against the triangle references it fails for N1 because of the element type (Results so far). **Ian (Dec 7): the 3D sweep is read against FANGS 2D on rectangles.** The Vd-step series showed that the collapse depth is set by p = Vd_step / fillIters; **Ian chose a p-convergence series** (FLOOXS pConv 54551690 on triangles, FANGS on rectangles) and **holds stage 1** until it is read. Stripe currents are skipped for now (Ian, Dec 7). Stage 1 (batch C) waits for the G2/G3 results and Ian's approval. Ian's decisions are at the end.
 
 ## Why, and what 3D can show
 
