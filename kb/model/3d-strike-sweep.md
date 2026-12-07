@@ -231,6 +231,7 @@ After stage 1: a progress entry and a notification with f_eff, the onsets and th
 10. **HPG home space:** the 3D runs write there. The Dec 4 deletion list would free about 9 GB, including the merged clean-up worktree in `HEMTRAD-wt`.
 
 **Settled on 2026-12-05 (evening), after the code was written ([[fangs-port-spec]] section 12):**
+- **Ian (2026-12-07):** skip the stripe currents for now. FANGS exposes only contact currents, so G2/G3 and stage 1 use the contact current and z profiles; stripes are reconsidered if stage 1 shows a staircase. The port runs in the HEMTRAD-FANGS session (restarted Dec 7).
 - **Ian:** M1's y 0.70 and 0.725 run on the fs5 SiN state; M2 runs at both 8e17 and 2.4e18 (2.4e18 matches the standard strike's depth integral); stripe currents cut at y 0.80 only; radIV jobs may run on Milan or Turin.
 - **Lead's defaults (engineering):**
   - state checks: an unset lever counts as the deck's default, old files are checked on `occSafe`/`meshY`, and `meshY` is compared entry by entry; no mirror terms at the walls (as specified);
