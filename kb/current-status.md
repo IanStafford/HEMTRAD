@@ -72,6 +72,7 @@ All the open decisions were put to Ian as options on 2026-12-05 and answered (pr
 
 - **Ian: reset of the laptop clone** after the Nov 19 history purge (`git fetch origin && git reset --hard origin/main`). It is not logged as done.
 - **A comprehensive measured dataset** (same-device pre/post). After it: a final summary of what in the rad model is empirical and what is fitted.
+- **Ian: two runs for the SISPAD 2027 methods paper, not yet approved** (2026-12-07): 3D stage 1 (batch C, [[3d-strike-sweep]]) and a fixed-contact exponent scan (`damM` 2 / 4 / 6 on the lean mesh; every fixed-contact study so far uses `damM` 4, [[damage-model]]). The paper plan (literature gaps, outline, figure list, abstract draft) is a private file outside the repo, `~/HEMT-paper-draft/sispad2027/plan.md`; the two-page abstract is due 2027-04-05 and the four-page paper 2027-06-01.
 
 ## Current answers
 
