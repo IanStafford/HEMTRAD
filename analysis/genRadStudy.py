@@ -36,7 +36,8 @@ Studies (STUDIES, in build order; each writes sweeps/params_<name>.txt; driver r
                  r3dMap r3dRegress (batch A of the 3D strike sweep, kb/model/3d-strike-sweep.md: the M maps on the
                  lean mesh; S0-1, the regression of branch r3d, whose load tasks 11-12 wait on task 10)
                  r3dG1 (batch B: the FLOOXS 2D part of gate G1 on the lean mesh, with the strike pair A, B)
-  2026-12-07     vdStep (the Vd-step series on the lean mesh, after the G3 gate of the 3D strike sweep)
+  2026-12-07     vdStep (the Vd-step series on the lean mesh, after the G3 gate of the 3D strike sweep), pConv (option A:
+                 the p-convergence series, p = Vd_step / fillIters)
 Each function's docstring says what the study is for. Results and job IDs are in progress.md and the KB
 (kb/results/damage-region-map.md, kb/results/step-search-28v.md, kb/results/fp-contact-fix.md).
 
@@ -1365,6 +1366,31 @@ def vdStep(ld):
     return rows
 
 
+def pConv(ld, g1):
+    """p-convergence series (option A, Ian approved 2026-12-07), after vdStep showed that the SiN collapse depth is set by
+    p = Vd_step / fillIters, the drain voltage added per fill pass. FLOOXS 2D on the lean mesh (triangles), to 4 V,
+    changing only Vd_step, Vd_max and (for the equal-p check) fillIters:
+      N1, N2 and the 0.40 eV N1 (costLeanLoad lines) at Vd_step 0.0125 and 0.00625 (p 0.003125 and 0.0015625);
+      strike B (r3dG1's B line, LOAD_FAST as there) at Vd_step 0.05, 0.025 and 0.00625 (p 0.025 exists in r3dG1);
+      the accepted 28 V stress-only model on the lean mesh (costLeanLoad's N0 line with damPeak 6e17, no strike) at
+          Vd_step 0.1, 0.025 and 0.00625;
+      N1 and N2 at Vd_step 0.1 with fillIters 16 (p 0.00625, as vdStep's 0.025/4): the equal-p check with a 4x larger
+          contact step.
+    The FANGS 2D runs on rectangles of the same cases are submitted by HEMTRAD-FANGS."""
+    base, b1 = by_label(ld), by_label(g1)
+    cases = (("N1", base["cost_lean_sin_c3d_d2e17_b8e17_N1"]), ("N2", base["cost_lean_sin_c3d_d2e17_b8e17_N2"]),
+             ("lev0.4_N1", base["cost_lean_sin_c3d_d3e17_b8e17_lev0.4_N1"]))
+    rows = []
+    for dv in ("0.0125", "0.00625"):
+        rows += [(f"pconv_dv{dv}_f4_sin_c3d_{c}", lev + f";Vd_step={dv};Vd_max=4.0") for c, lev in cases]
+    bl = b1["r3dg1_sin_c3d_B_y0.600_b3.2e18"]
+    rows += [(f"pconv_dv{dv}_f4_sin_c3d_B", bl + f";Vd_step={dv};Vd_max=4.0") for dv in ("0.05", "0.025", "0.00625")]
+    band = base["cost_lean_sin_c3d_d2e17_b8e17_N0"] + ";damPeak=6e17"
+    rows += [(f"pconv_dv{dv}_f4_sin_c3d_band6e17", band + f";Vd_step={dv};Vd_max=4.0") for dv in ("0.1", "0.025", "0.00625")]
+    rows += [(f"pconv_dv0.1_f16_sin_c3d_{c}", lev + ";Vd_step=0.1;Vd_max=4.0;fillIters=16") for c, lev in cases[:2]]
+    return rows
+
+
 # ---------------------------------------------------------------- registry, in build (and history) order
 # base sets for --show, as (name, levers)
 B1104 = ("BASE_1104", BASE_1104)
@@ -1470,6 +1496,7 @@ STUDIES = [
     Study("r3dRegress", r3dRegress, ("costLeanLoad",)),
     Study("r3dG1", r3dG1, ("fpFixPre", "costLeanLoad"), base=LOADSIN),
     Study("vdStep", vdStep, ("costLeanLoad",), base=LOADSIN),
+    Study("pConv", pConv, ("costLeanLoad", "r3dG1"), base=LOADSIN),
 ]
 if R_28V is not None:
     STUDIES += [Study("fx" + n[0].upper() + n[1:], fx28_study(n), (n,), base=LOADSIN) for n in FX28_ROUNDS]
