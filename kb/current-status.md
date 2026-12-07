@@ -16,6 +16,14 @@ The code is described in [[drivers]], [[retry-bisection]] and [[levers]]. The HP
 
 **Geometry: every current result uses the fixed FP contact** (2026-11-20, deck lever `fpBoxOld`, default 0). The old box held the drain half of the T-gate head at the FP's 0 V, so during the stress the head's drain edge sat near 0 V instead of −10 V. With the fixed box the damage scales were refit: 1.5e18 instead of 7e18 at the 17.66 V stress, and 6e17 instead of 1.5e18 at 28 V (`R_28V` 0.4, `analysis/radparams.py`). Every current result after the Nov 11 model (the A1 list of [[fpfix-rerun-list]]) was rerun and its figures remade (`figures/rad/fpfix/`, commit 55bbe89). Pre-irradiation curves moved by at most 1.2% (Vth −2.997 → −2.998 V). Results that were not rerun keep their old-box numbers and say so: placed damage with no stress solve, the pulsedIV era, 3D, the superseded explorations (radExp1-3, rad28strike, round E's 30 V rows) and the branch-only radEth1 ([[fp-contact-fix]], [[fpfix-rerun-list]]).
 
+## Read first (current work)
+
+The notes for the work in progress; CLAUDE.md points here instead of naming them, so update this list when the study changes.
+- **Current study, the 3D strike sweep:** [[3d-strike-sweep]] (plan, gates, results so far, Ian's decisions), [[fangs-port-spec]] (what the HEMTRAD-FANGS session builds and runs).
+- **The model in use** (accepted for 2D on 2026-12-05): [[rad-model]], [[damage-model]], [[levers]], [[trap-model]], [[fp-contact-fix]].
+- **2D background the 3D work builds on:** [[step-search-28v]] (the strike studies and the mesh check), [[step-mechanism]] (why the curves step), [[run-cost]] (lean mesh and run defaults).
+- **Running jobs:** [[sweep-pattern]], [[hpg-workflow]], [[stress-library]].
+
 ## Now
 
 **On HPG (2026-12-07):** no FLOOXS jobs; FANGS batch B 54530403-54530407 is running (3D strike sweep, below). Done since Dec 3:

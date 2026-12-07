@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-FLOOXS (Tcl) TCAD model of an AlGaN/GaN HEMT (HighK/HfO2-passivated, T-gate + field plate). Layout: `model/` (model + device decks), `drivers/` (Tcl drivers), `sweeps/` (SLURM templates + params), `analysis/` (Python), `data/` (measured inputs), `bin/` (workflow helpers), `figures/` (outputs), `dashboard/`, `kb/`, `archive/` (superseded; static-mobility era also on branch `static-mobility`), `results/` (gitignored). See `README.md` and `kb/workflow/repo-locations.md`.
+FLOOXS (Tcl) TCAD model of an AlGaN/GaN HEMT (HighK/HfO2-passivated, T-gate + field plate). Layout: `model/` (model + device decks), `drivers/` (Tcl drivers), `sweeps/` (SLURM templates + params), `analysis/` (Python), `data/` (the HfO2 calibration curve and model-side inputs), `bin/` (workflow helpers), `figures/` (outputs), `dashboard/`, `kb/`, `archive/` (superseded; static-mobility era also on branch `static-mobility`), `results/` (gitignored). See `README.md` and `kb/workflow/repo-locations.md`.
 
 **Context:** model the **radiation-induced current collapse** seen on a pulsed curve tracer: at Vgs = −2 V, Id–Vd runs normally, then drops ~1000× at a small Vd (~0.4–0.5 V), then creeps up slightly with Vd (the creep is physical). The deck is calibrated against a measured HfO2 transfer curve with the field-dependent mobility.
 
@@ -95,9 +95,7 @@ Read first:
 
 | For | Notes |
 |---|---|
-| where the work stands | `current-status.md`, `project-goal.md` |
-| the model in use now | `results/rad-model.md`, `model/damage-model.md`, `model/levers.md`, `model/trap-model.md`, `results/fp-contact-fix.md` |
-| the current study | `results/step-search-28v.md`, `results/step-mechanism.md` |
+| where the work stands, the current study and the model in use | `current-status.md` (its "Read first" list names the notes for the current work), `project-goal.md` |
 | running jobs | `workflow/sweep-pattern.md`, `workflow/hpg-workflow.md`, `workflow/stress-library.md`, `tools/drivers.md` |
 | FLOOXS behaviour that bites | `numerics/flooxs-gotchas.md` |
 
