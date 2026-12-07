@@ -64,9 +64,9 @@ source: module docstrings and code of every tracked analysis/*.py (git ls-files 
 | `make_gif.py`: GIF from `Vd_*.png` frames, shared palette, last frame held | `<frames_dir> <out.gif> [ms_per_frame [hold_last_ms]]` (default 350, 2000) | frames of `plot_posVd` or `plot_posOnset` | `out.gif` | [[position-maps]] |
 | `plot_lateIdVd.py`: latest deep collapses vs trap-free | none | `results/20261002_onsetField3` | `figures/lateOnset_IdVd.png` | [[late-onset-search]] |
 | `plot_curveTracer.py`: Id-Vd at other Vg, one folder per Vg | `[run_dir]` (default `results/20261003_curveTracer`, job 44573629) | the run, plus reference curves from onsetField1 and onsetField3 | `figures/Vg_<Vg>V/curveTracer_Vg<Vg>V.png` and copies of the CSVs | [[gate-bias]] |
-| `plot_sensitivity.py`: one-at-a-time trap-lever sensitivity | `[run_dir]` (default `results/20261017_sensitivity`) | a `sweeps/pulsedIV_sensitivity.slurm` run | `figures/sensitivity_metrics.csv`, `sensitivity.png`, `sensitivity_IdVd.png` | [[trap-sensitivity]] |
+| `plot_sensitivity.py`: one-at-a-time trap-lever sensitivity | `[run_dir]` (default `results/20261017_sensitivity`) | a `archive/sweeps/pulsedIV_sensitivity.slurm` run | `figures/sensitivity_metrics.csv`, `sensitivity.png`, `sensitivity_IdVd.png` | [[trap-sensitivity]] |
 | `plot_vgOnset.py`: collapse onset vs gate bias | `<out.png> "<title>" label=csv ...` | pulsedIV CSVs | `out.png`; prints the onset per curve | [[vg-dependence]] |
-| `plot_deckVg1.py`: HighK vs SiN Id-Vd at Vg +1 per trap position | `[run_dir]` (default `results/20261021_deckVg1`, job 47062225) | a `sweeps/pulsedIV_deckVg1.slurm` run | `figures/deckVg1_IdVd.png` | [[highk-vs-sin]] |
+| `plot_deckVg1.py`: HighK vs SiN Id-Vd at Vg +1 per trap position | `[run_dir]` (default `results/20261021_deckVg1`, job 47062225) | a `archive/sweeps/pulsedIV_deckVg1.slurm` run | `figures/deckVg1_IdVd.png` | [[highk-vs-sin]] |
 
 GIF recipe: `python3 analysis/plot_posVd.py <run> <tag>_gif $(python3 -c "print(','.join(f'{0.1*k:.1f}' for k in range(1,31)))")`, then `python3 analysis/make_gif.py figures/<tag>_gif_frames figures/<tag>.gif`.
 

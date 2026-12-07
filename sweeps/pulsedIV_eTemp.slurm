@@ -1,6 +1,6 @@
 #!/bin/bash
 # Electron energy balance (ETemp.tcl, eTemp lever) tests, 2026-10-08.
-# One line per task in $PARAMS (default params_eTemp1.txt):
+# One line per task in $PARAMS (default ../archive/sweeps/params_eTemp1.txt, archived 2026-12-07):
 #   tag|eTemp|etTau|etMob|etStats|trapEn|trapPeak|trapLevel|hotTau|hotEb|trapMeanY|Vg|Vd_max|teProfile[|extra]
 # etStats '-' = keep the model default (0 since 2026-10-13).
 # extra (optional): more lever settings, ';'-separated, e.g. 'etThermoJ 0;etThermoE 1'
@@ -20,7 +20,7 @@
 set -euo pipefail
 
 REPO=${REPO:-/home/ianstafford/blue/ee1/ianstafford/HEMTRAD}   # override (--export) to run from an HPG worktree
-PARAMS=${PARAMS:-params_eTemp1.txt}
+PARAMS=${PARAMS:-../archive/sweeps/params_eTemp1.txt}
 RUN=${RUN:-20261008_eTemp1}
 LINE=$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" "$REPO/sweeps/$PARAMS")
 IFS="|" read -r TAG ETEMP ETTAU ETMOB ETSTATS TRAPEN TRAPPEAK TRAPLEVEL HOTTAU HOTEB TRAPMEANY VG VDMAX TEPROF EXTRA <<< "$LINE"

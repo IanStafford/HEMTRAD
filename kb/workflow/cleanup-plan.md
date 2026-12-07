@@ -278,12 +278,12 @@ Severity: H high, M medium, L low. Effort: S/M/L. Verdict: ✓ confirmed, ~ conf
 | KB-GEN-1 | H | S | ~ | Severity medium. The KB uses 'radFine' for two studies: Oct 24 (job 47562303, 8 tasks, m4 damPeak 4-7.5e18, surfCharge -1.2e12; | `kb/results/rad-model.md:41, kb/results/rad-model.md:76 (+3)` |
 | GEN-1 | M | L | ~ | Same description and proposal, but the generator writes 55 committed params files (788 lines), not 57; | `analysis/genRadStudy.py` |
 | GEN-10 | M | S | ✓ | The module docstring is out of date. It describes 'the 2026-11 damage-region and Vth studies', but the script also writes the stress library (stressLib, stressLibResume, meshChkStress, meshChkStress2p5), the SEE maps and rounds A- | `analysis/genRadStudy.py:1, analysis/genRadStudy.py:723 (+2)` |
-| GEN-11 | M | M | ~ | Keep a study registry (name -> params file, RUN dir(s), job IDs with task ranges, driver radIV/seeIV, mem/time, status done/cancelled/superseded/composite, purpose) in a module with no side effects on import. | `sweeps/params_radExp1b.txt, sweeps/params_radStepDiag5.txt (+3)` |
+| GEN-11 | M | M | ~ | Keep a study registry (name -> params file, RUN dir(s), job IDs with task ranges, driver radIV/seeIV, mem/time, status done/cancelled/superseded/composite, purpose) in a module with no side effects on import. | `archive/sweeps/params_radExp1b.txt, archive/sweeps/params_radStepDiag5.txt (+3)` |
 | GEN-4 | M | S | ✓ | Several base sets are named as if they were 'the final' model, but each belongs to a different date. | `analysis/genRadStudy.py:172, analysis/genRadStudy.py:237 (+6)` |
 | GEN-5 | M | S | ✓ | Shared lever strings are copied as literals instead of being defined once. | `analysis/genRadStudy.py:7, analysis/genRadStudy.py:33 (+6)` |
 | GEN-6 | M | M | ~ | As described, except: g2() generalises gcase() only when a mesh is given. | `analysis/genRadStudy.py:19, analysis/genRadStudy.py:70 (+11)` |
 | GEN-7 | M | M | ✓ | Derived studies get their data by re-reading files the script wrote earlier in the same run (8 reads). | `analysis/genRadStudy.py:300, analysis/genRadStudy.py:369 (+6)` |
-| GEN-9 | M | S | ✓ | The radMulti random strike sets come from `random.Random(seed).sample(POOL, 5)`. | `analysis/genRadStudy.py:196, sweeps/params_radMulti.txt` |
+| GEN-9 | M | S | ✓ | The radMulti random strike sets come from `random.Random(seed).sample(POOL, 5)`. | `analysis/genRadStudy.py:196, archive/sweeps/params_radMulti.txt` |
 | KB-GEN-2 | M | S | ~ | As described, with the evidence fixed to radIV.slurm:34 (`LINE=$(sed -n ... | `kb/tools/analysis-scripts.md, kb/workflow/sweep-pattern.md:9 (+3)` |
 | KB-GEN-3 | M | M | ~ | kb/model/levers.md has no entry for 31 of the 86 lever names the generated params use, including the core radIV levers (radState, damPeak, damM, damYmin/damYmax, damXmax, dam2*, dam3Peak, occSafe, doIdVg, Vg_out, stressStep, mobMu | `kb/model/levers.md:45` |
 | GEN-12 | L | S | ✓ | Label conventions are mixed. The deck tag is 'hk' in write()/writex() but 'highk' in the nb_ labels of radChk, radEB1 and radExp3. | `analysis/genRadStudy.py:37, analysis/genRadStudy.py:287 (+4)` |
@@ -322,8 +322,8 @@ Severity: H high, M medium, L low. Effort: S/M/L. Verdict: ✓ confirmed, ~ conf
 | ID | Sev | Eff | ✓ | Finding | Files |
 |---|---|---|---|---|---|
 | LAY-1 | H | S | ✓ | README.md has not changed since 2026-10-13 (git log 503f5ab), so it predates the whole rad era. | `README.md:11, README.md:12 (+5)` |
-| LAY-2 | H | M | ✓ | The params files are treated as the record of what each HPG job ran, but nothing maps a params file to its run directories, job IDs or git commit. | `sweeps/params_radFine.txt, sweeps/params_radExp1b.txt (+5)` |
-| LAY-10 | M | S | ~ | Repoint as follows: 10.0 -> kb/results/collapse-classification.md; | `sweeps/pulsedIV_onsetField3Ramp.slurm:4, sweeps/pulsedIV_onsetField3Retry.slurm:3 (+11)` |
+| LAY-2 | H | M | ✓ | The params files are treated as the record of what each HPG job ran, but nothing maps a params file to its run directories, job IDs or git commit. | `archive/sweeps/params_radFine.txt, archive/sweeps/params_radExp1b.txt (+5)` |
+| LAY-10 | M | S | ~ | Repoint as follows: 10.0 -> kb/results/collapse-classification.md; | `archive/sweeps/pulsedIV_onsetField3Ramp.slurm:4, archive/sweeps/pulsedIV_onsetField3Retry.slurm:3 (+11)` |
 | LAY-11 | M | S | ✓ | The CLAUDE.md §7 KB map, which every session reads, leaves out 12 of the 54 tracked KB notes. | `CLAUDE.md:93, CLAUDE.md:98` |
 | LAY-21 | M | M | ~ | Same target layout and order with these fixes. | `sweeps/, figures/ (+3)` |
 | LAY-3 | M | S | ✓ | About 45 of the rad-era params files are generated, not hand-written. | `analysis/genRadStudy.py:1, analysis/genRadStudy.py:19 (+1)` |
@@ -336,7 +336,7 @@ Severity: H high, M medium, L low. Effort: S/M/L. Verdict: ✓ confirmed, ~ conf
 | LAY-13 | L | S | ✓ | The README and repo-locations describe data/ as 'measured inputs', but data/ also holds model outputs: data/rad3d_fangs/ (its own README says 'Model output only') and TRIM-derived tracks in data/trim/*.json. | `README.md:16, kb/workflow/repo-locations.md:14 (+3)` |
 | LAY-14 | L | S | ~ | Move figures.ipynb to archive/static_mobility/figures.ipynb and update its 5 referencing files (README.md, kb/index.md, kb/tools/notebook.md, kb/workflow/repo-locations.md, archive/static_mobility/README.md). | `figures.ipynb` |
 | LAY-15 | L | S | ✓ | Three dashboard pages are tracked, but kb/workflow/dashboard.md documents only two. | `kb/workflow/dashboard.md:9, dashboard/rad-week.html (+2)` |
-| LAY-16 | L | S | ✓ | Params names use several schemes at once. | `sweeps/params_onsetField3Ramp.txt, sweeps/params_onsetField3Retry.txt (+4)` |
+| LAY-16 | L | S | ✓ | Params names use several schemes at once. | `archive/sweeps/params_onsetField3Ramp.txt, archive/sweeps/params_onsetField3Retry.txt (+4)` |
 | LAY-17 | L | S | ~ | Optional, low value. Add .gitattributes with `model/GaN_modelfile_masterD -text`, `model/Metal.tcl -text` and `model/Continuity.tcl -text` to document the intent and block renormalisation (behaviour-preserving; | `model/GaN_modelfile_masterD, model/Metal.tcl (+1)` |
 | LAY-18 | L | S | ✓ | All three archive subfolders have a README, which is good. | `README.md:20, archive/fangs-hpg-tests/README.md (+1)` |
 | LAY-19 | L | S | ~ | Add a branch column to the sweeps index for the 11 branch-only params files (fieldCap on both branches; | `sweeps/` |
@@ -388,7 +388,7 @@ Severity: H high, M medium, L low. Effort: S/M/L. Verdict: ✓ confirmed, ~ conf
 | KBC-16 | M | S | ✓ | project-goal.md is the first 'Start here' note. | `kb/project-goal.md:13, CLAUDE.md:5 (+2)` |
 | KBC-17 | M | S | ✓ | trim.md still calls the ion line a placeholder, with the real ion 'pending (2026-10-21)', and its 'Use in the model' section proposes a TRIM TrapConc proc after a mesh refinement. | `kb/tools/trim.md:33, kb/tools/trim.md:39 (+4)` |
 | KBC-19 | M | M | ✓ | Several FLOOXS behaviours that cost jobs are recorded only in code comments or results notes, not in flooxs-gotchas: `struct infile` clears the contact setup, so the contact lines must be re-issued; | `kb/numerics/flooxs-gotchas.md:23, kb/flooxs/flooxs-expressions.md:13 (+5)` |
-| KBC-21 | M | S | ✓ | The glossary stops at the field era. It has no entries for terms used across many notes: FANGS / flooxs-pyplot / HEMTRAD-FANGS (5 notes), HPD (4), strike (15), pocket (4), stress library, library mesh, m10/m5fix/m2p5, pre/nb/biase | `kb/glossary.md, sweeps/params_radEB1.txt (+3)` |
+| KBC-21 | M | S | ✓ | The glossary stops at the field era. It has no entries for terms used across many notes: FANGS / flooxs-pyplot / HEMTRAD-FANGS (5 notes), HPD (4), strike (15), pocket (4), stress library, library mesh, m10/m5fix/m2p5, pre/nb/biase | `kb/glossary.md, archive/sweeps/params_radEB1.txt (+3)` |
 | KBC-6 | M | S | ✓ | repo-locations states that HEMTRAD, its worktrees and its results live on the home path while only FANGS is on /blue, and that 'writing /blue/ee1/... | `kb/workflow/repo-locations.md:24, kb/workflow/hpg-workflow.md:22 (+4)` |
 | KBC-7 | M | S | ✓ | hpg-workflow describes an older bin/hpg_reconnect.sh: `ssh -fN hpg` in a detached tmux window, or in its own session `hpg-auth` when no tmux server is running. | `kb/workflow/hpg-workflow.md:13, bin/hpg_reconnect.sh:5 (+2)` |
 | KBC-8 | M | S | ✓ | Which energy-balance mode is 'standard' is muddled. | `kb/model/energy-balance.md:9, kb/model/energy-balance.md:25 (+4)` |

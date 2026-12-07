@@ -2,7 +2,7 @@
 title: Stress library (saved off-state stress states)
 tags: [workflow, radiation, stress]
 date: 2026-12-05
-source: drivers/radIV.tcl (SaveAtBias, StructIn, StressInfo, CheckFpBox, the stress branch); analysis/radparams.py (LIB, FIXLIB, HOMELIB, FSMESH) and analysis/genRadStudy.py (fxFsMeshStress, fxFsMeshLoad, fxFsMeshResume); sweeps/params_stressLib.txt, params_stressLibResume.txt, params_meshChkStress*.txt, params_fpFix*.txt, params_fxMeshStressM10.txt, params_fxFsMesh*.txt; progress.md 2026-11-14 to 2026-12-06
+source: drivers/radIV.tcl (SaveAtBias, StructIn, StressInfo, CheckFpBox, the stress branch); analysis/radparams.py (LIB, FIXLIB, HOMELIB, FSMESH) and analysis/genRadStudy.py (fxFsMeshStress, fxFsMeshLoad, fxFsMeshResume); archive/sweeps/params_stressLib.txt, params_stressLibResume.txt, params_meshChkStress*.txt, params_fpFix*.txt, params_fxMeshStressM10.txt, params_fxFsMesh*.txt; progress.md 2026-11-14 to 2026-12-06
 ---
 # Stress library
 

@@ -5,7 +5,7 @@ date: 2026-10-03
 ---
 # Curve tracer at Vg = −1 and 0 V
 
-Job 44573629 (`sweeps/pulsedIV_curveTracer.slurm`, `analysis/plot_curveTracer.py` → `figures/Vg_-1V/`, `figures/Vg_0V/`; Vg −2 stays the default in `figures/`). Vd 0–4 V.
+Job 44573629 (`archive/sweeps/pulsedIV_curveTracer.slurm`, `analysis/plot_curveTracer.py` → `figures/Vg_-1V/`, `figures/Vg_0V/`; Vg −2 stays the default in `figures/`). Vd 0–4 V.
 
 | Device | Vg −2 | Vg −1 | Vg 0 |
 |---|---|---|---|

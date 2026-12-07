@@ -29,7 +29,7 @@ source: drivers/radIV.tcl (developed on explore/rad-model, merged to main 2026-1
 - **The hand-placed second SiN site (dam3, Oct 26):** dropped on Nov 11. Its drops are mesh-sensitive (radEB2 50470082).
 - **The n·E access-region damage (Oct 25):** dropped on Oct 26. Its band is larger in HighK, the wrong deck direction.
 - **Under-gate acceptors 1.5e17 (radFinal5):** 5e17 from radFinal8 on.
-- **The Nov 11 model (17.66 V stress, `sweeps/params_radFinal12.txt`):** replaced by the 28 V stress on Nov 12. Its old-box curve (radEB1, damPeak 7e18) was the reference in the old-box step figures. On the fixed contact it needs damPeak 1.5e18 (fpFixScaleEB1 52223190, in the box above).
+- **The Nov 11 model (17.66 V stress, `archive/sweeps/params_radFinal12.txt`):** replaced by the 28 V stress on Nov 12. Its old-box curve (radEB1, damPeak 7e18) was the reference in the old-box step figures. On the fixed contact it needs damPeak 1.5e18 (fpFixScaleEB1 52223190, in the box above).
 - **Open points settled later:** "the final set is unchanged pending Ian's decision" (Nov 5) and "the final model stays at 0.5 unless Ian decides otherwise" (Nov 9) were settled on Nov 11. "Running (radExp2)" (Nov 12) now has its result.
 
 Below: the goal, the driver and tools, then the record of each step in date order, with numbers as found at the time. **Every run in these dated sections used the old FP contact box (the pre-fix box).** Of them, the Nov 11 model, the 28 V refit (rad28fit) and the Nov 12-14 checks (radHV, radStrike2, radStrikeN) were remade on the fixed contact ([[fp-contact-fix]], [[fpfix-rerun-list]]); the rest are history and were not rerun.
@@ -62,7 +62,7 @@ Result: Vth within 0.03 V, Id–Vd at Vg +1 within ~4%, gm ~25% high.
 3. **n·E damage in the gate–drain access region:** N = dam2Peak·(n·E_lat / peak) for y 0.125–3.0. This gives a Ron-like loss that is largest at low Vd and recovers toward 10 V, in both decks (radNE2: HighK 0.78 → 0.94 at 3e20).
 4. **Gate–drain leakage:** a lumped `Rgd` (post-processing in `IdExt`), not physical.
 
-## Consolidated run: radFinal (job 47693156, `sweeps/params_radFinal.txt`; 2026-10-25, history)
+## Consolidated run: radFinal (job 47693156, `archive/sweeps/params_radFinal.txt`; 2026-10-25, history)
 All 8 tasks COMPLETED, no GAVE UP. Figure: `figures/radFinal_model.png` (model only; the overlay with measured curves is kept untracked on the workstation, `data/rad_y2/radFinal_overlay.png`). Plot script: `analysis/plot_radFinal.py`.
 
 Ratios to each deck's pre run, Id(Vg +1) at Vd 1 / 2 / 4 / 6 / 10 V, and low-field Id(Vg −1.4, Vd 0.1):
@@ -87,7 +87,7 @@ Ratios to each deck's pre run, Id(Vg +1) at Vd 1 / 2 / 4 / 6 / 10 V, and low-fie
 
 ## What each run showed (2026-10-23 to 10-25)
 
-The radFine row is the Oct 24 study (job 47562303). `sweeps/params_radFine.txt` now holds a different study with the same name (Nov 5, job 49735196); the Oct 24 file is only in git history (commit 0fbf0ce).
+The radFine row is the Oct 24 study (job 47562303). `archive/sweeps/params_radFine.txt` now holds a different study with the same name (Nov 5, job 49735196); the Oct 24 file is only in git history (commit 0fbf0ce).
 
 | Run (job) | Finding |
 |---|---|
@@ -161,7 +161,7 @@ The optional third site `dam3Peak/dam3Ymin/dam3Ymax` (uniform, default off) puts
 - **HighK p7e18 + 4e18:** the same uniform site collapses HighK too (0.63 → 0.39 near 6 V). So the second site is device-specific (a random strike location in that SiN device) and can't be derived from the deck. It's a fitting choice, documented as such. The leakage stepping during irradiation supports event-like damage.
 
 ## Consolidated final model (2026-10-27, radFinal8 job 47887339, history)
-One parameter set for every device (`sweeps/params_radFinal8.txt`; pre from radFinal 47693156):
+One parameter set for every device (`archive/sweeps/params_radFinal8.txt`; pre from radFinal 47693156):
 - **pre:** polCharge 1e13, phiB 2.94, mobNref 1e18, vsat 1.75e7, mumax 2100.
 - **post (all devices):**
   - surfCharge −4e11;
@@ -254,7 +254,7 @@ Reachable size is a separate question: [[rad-literature]] finds no Vth data near
 
 Related: [[damage-region-map]], [[ron-increase]].
 
-**Correction 2026-11-05 (radFine Nov 5, job 49735196, the study now in `sweeps/params_radFine.txt`): the two steps of the final SiN curve above are mesh artifacts.** With 10 nm from y 0.3 to 1.6 µm, the same parameter set gives 118 / 211 / 340 / 451 mA/mm at Vd 0.5 / 1 / 2 / 4 V, then a smooth rise to 473 at 10 V, with no step larger than 1 mA/mm. The standard mesh gave steps near 4.5 and 5.8 V and 377 at 10 V. Below the steps, the two meshes agree within 1%, so the low-Vd loss, the Vth shift and the SiN vs HighK difference stand; the late collapse does not. The model doesn't currently reproduce the measured steps. The final set was left unchanged pending Ian's decision; he settled it on Nov 11 (hotEb 1.0, no second site, below). At the time radFinal8's other curves and the 28 V set had not been rechecked on a fine mesh; the 28 V refit of Nov 12-15 ran on 10 nm. See [[damage-region-map]].
+**Correction 2026-11-05 (radFine Nov 5, job 49735196, the study now in `archive/sweeps/params_radFine.txt`): the two steps of the final SiN curve above are mesh artifacts.** With 10 nm from y 0.3 to 1.6 µm, the same parameter set gives 118 / 211 / 340 / 451 mA/mm at Vd 0.5 / 1 / 2 / 4 V, then a smooth rise to 473 at 10 V, with no step larger than 1 mA/mm. The standard mesh gave steps near 4.5 and 5.8 V and 377 at 10 V. Below the steps, the two meshes agree within 1%, so the low-Vd loss, the Vth shift and the SiN vs HighK difference stand; the late collapse does not. The model doesn't currently reproduce the measured steps. The final set was left unchanged pending Ian's decision; he settled it on Nov 11 (hotEb 1.0, no second site, below). At the time radFinal8's other curves and the 28 V set had not been rechecked on a fine mesh; the 28 V refit of Nov 12-15 ran on 10 nm. See [[damage-region-map]].
 
 ## Capture barrier 1.0 eV in the final set (radEB1, job 50411481, 2026-11-09, history)
 
@@ -275,7 +275,7 @@ Related: [[damage-region-map]], [[ron-increase]].
 
 ## Final model of 2026-11-11 (Ian; history: replaced by the 28 V stress on Nov 12)
 
-The radFinal8 parameter set with the hot-electron capture barrier at **1.0 eV** (was 0.5), a nominal **10 nm** mesh from y 0.3 to 2.0 µm (`meshY`; the deck lines DrainT and rightFP sit inside that patch, so the real spacing is 10-16 nm over y 0.5-0.65 and ~20 nm at y 0.8, and the radEB2 '5 nm check' refined only the ends: [[mesh]]), Vd step 0.1 V, and **no hand-placed second SiN site**. Stress at **Vd 17 V** nominal (`Vd_stress=17.0`; earlier runs stopped there because of the old occupancy overflow, and with `occSafe` the driver would otherwise go on to its 28 V target). In practice radEB1 took its field at 17.66 V (found 2026-11-13, below). Parameters `sweeps/params_radFinal12.txt`; results are radChk 49552956 (pre), radEB1 50411481 (nb, biased) and radEB2 50470082 (5 nm check). Figure `figures/rad/radFinalEB_IdVd.png`.
+The radFinal8 parameter set with the hot-electron capture barrier at **1.0 eV** (was 0.5), a nominal **10 nm** mesh from y 0.3 to 2.0 µm (`meshY`; the deck lines DrainT and rightFP sit inside that patch, so the real spacing is 10-16 nm over y 0.5-0.65 and ~20 nm at y 0.8, and the radEB2 '5 nm check' refined only the ends: [[mesh]]), Vd step 0.1 V, and **no hand-placed second SiN site**. Stress at **Vd 17 V** nominal (`Vd_stress=17.0`; earlier runs stopped there because of the old occupancy overflow, and with `occSafe` the driver would otherwise go on to its 28 V target). In practice radEB1 took its field at 17.66 V (found 2026-11-13, below). Parameters `archive/sweeps/params_radFinal12.txt`; results are radChk 49552956 (pre), radEB1 50411481 (nb, biased) and radEB2 50470082 (5 nm check). Figure `figures/rad/radFinalEB_IdVd.png`.
 - Vth +0.21 V on every irradiated device. Non-biased: 0.93–0.95 of pre, gm −1%.
 - HighK biased: 342 / 951 mA/mm at 1 / 10 V (0.93 / 0.92 of pre), no collapse, gm −2%.
 - SiN biased: 306 at 1 V (0.83), 374 → 255 mA/mm at 1.6–1.8 V, partial recovery to about 390 at 6 V, a dip near 7–8 V, 370 at 10 V (0.36). gm −6%.

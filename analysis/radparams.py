@@ -495,8 +495,14 @@ Study.__doc__ = """One params file. build(*parent_rows) returns its rows; parent
 it reuses; base is (name, levers) for --show; driver is the DRV the file is submitted with."""
 
 
+# Params files of finished pre-fix studies were moved to archive/sweeps/ on 2026-12-07 (kept viewable, out of the
+# working space). A study whose file is there is checked against that copy; new files are written to sweeps/.
+ARCHIVE_SWEEPS = "archive/sweeps"
+
+
 def params_path(name):
-    return f"sweeps/params_{name}.txt"
+    arch = f"{ARCHIVE_SWEEPS}/params_{name}.txt"
+    return arch if os.path.exists(arch) else f"sweeps/params_{name}.txt"
 
 
 def text_of(rows):
@@ -504,7 +510,7 @@ def text_of(rows):
 
 
 def study_name(arg):
-    """'radStepA', 'params_radStepA.txt' and 'sweeps/params_radStepA.txt' all name radStepA."""
+    """'radStepA', 'params_radStepA.txt' and 'sweeps/params_radStepA.txt' all name radStepA (also under archive/sweeps/)."""
     n = os.path.basename(arg)
     n = n[len("params_"):] if n.startswith("params_") else n
     return n[:-len(".txt")] if n.endswith(".txt") else n
@@ -535,13 +541,14 @@ def build(studies):
 
 
 def tracked_params():
-    """Paths under sweeps/ in the git index, or None when the current directory is not the top of a git
+    """Paths under sweeps/ and archive/sweeps/ in the git index, or None when the current directory is not the top of a git
     work tree (then every existing params file counts as tracked)."""
     try:
         top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True)
         if os.path.realpath(top.stdout.strip()) != os.path.realpath(os.getcwd()):
             return None
-        out = subprocess.run(["git", "ls-files", "-z", "--", "sweeps"], capture_output=True, text=True, check=True)
+        out = subprocess.run(["git", "ls-files", "-z", "--", "sweeps", ARCHIVE_SWEEPS], capture_output=True, text=True,
+                             check=True)
     except (OSError, subprocess.CalledProcessError):
         return None
     return {p for p in out.stdout.split("\0") if p}

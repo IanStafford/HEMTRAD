@@ -1,4 +1,4 @@
-"""One-at-a-time trap-model sensitivity (sweeps/pulsedIV_sensitivity.slurm).
+"""One-at-a-time trap-model sensitivity (archive/sweeps/pulsedIV_sensitivity.slurm).
 
 Each task changes one lever from the baseline (late set at y = 1.0 um). For every
 lever: collapse onset (classify_collapse in analysis/common.py, the rule of analyze_onset.py and

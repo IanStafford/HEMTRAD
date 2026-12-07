@@ -1,4 +1,4 @@
-"""HighK vs SiN deck with traps at Vg +1 V, Vd 0-10 V (sweeps/pulsedIV_deckVg1.slurm).
+"""HighK vs SiN deck with traps at Vg +1 V, Vd 0-10 V (archive/sweeps/pulsedIV_deckVg1.slurm).
 
 usage: python3 analysis/plot_deckVg1.py [run_dir]
   default run_dir results/20261021_deckVg1

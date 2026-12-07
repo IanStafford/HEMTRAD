@@ -5,7 +5,7 @@ date: 2026-10-01
 ---
 # Run F trap map with the calibrated field mobility
 
-Job 44342967 (51 tasks, `sweeps/pulsedIV_trapMapF_field.slurm`), `results/20261001_trapMapF_field/`: 5 depths (0–15 nm) × 10 positions (−0.4 … 2.4 µm), Vd 0–3 V, Run F levers, `mobModel field`. No crashes; 3 source-side tasks gave up after their collapse. Figures `figures/trapMapF_field_tp4e+18_tl0.55.png`, `figures/mobCompare_F_{3d,compare}.png`.
+Job 44342967 (51 tasks, `archive/sweeps/pulsedIV_trapMapF_field.slurm`), `results/20261001_trapMapF_field/`: 5 depths (0–15 nm) × 10 positions (−0.4 … 2.4 µm), Vd 0–3 V, Run F levers, `mobModel field`. No crashes; 3 source-side tasks gave up after their collapse. Figures `figures/trapMapF_field_tp4e+18_tl0.55.png`, `figures/mobCompare_F_{3d,compare}.png`.
 
 | | static (archived 10f) | field |
 |---|---|---|

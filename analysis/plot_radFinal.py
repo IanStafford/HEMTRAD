@@ -1,4 +1,4 @@
-"""Consolidated pre/post-irradiation model (sweeps/params_radFinal.txt, job 47693156).
+"""Consolidated pre/post-irradiation model (archive/sweeps/params_radFinal.txt, job 47693156).
 
 usage: python3 analysis/plot_radFinal.py [run_dir] [--pre pre_run_dir] [--targets t.csv] [--out fig.png] [--damPeak 5e18|""]
   e.g. radFinal8: python3 analysis/plot_radFinal.py results/20261026_radFinal8 --pre results/20261025_radFinal --damPeak "" --out figures/radFinal8_model.png

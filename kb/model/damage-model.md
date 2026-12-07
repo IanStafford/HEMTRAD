@@ -65,6 +65,6 @@ TrapN is the sum of the terms below. F is the field picked by `damField`, and mi
 | 9, `damRod` | y 0.8, σ 40 nm, 3e18, z 0 to 0.125 / 0.25 / 0.5 | rad3dRod | [[3d-plan]] |
 | `trackFieldM` | | no committed params file | |
 
-The two radFine studies share a name: the Oct 24 one (job 47562303, field damage via damList, m 4 at 4e18-7.5e18) lives only in git history at commit 0fbf0ce; `sweeps/params_radFine.txt` now holds the Nov 5 damSites study (job 49735196).
+The two radFine studies share a name: the Oct 24 one (job 47562303, field damage via damList, m 4 at 4e18-7.5e18) lives only in git history at commit 0fbf0ce; `archive/sweeps/params_radFine.txt` now holds the Nov 5 damSites study (job 49735196).
 
 Related: [[levers]], [[stress-library]], [[trap-model]], [[rad-model]], [[fp-contact-fix]].

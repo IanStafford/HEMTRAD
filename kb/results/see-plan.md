@@ -120,7 +120,7 @@ Same strikes as seeGen1, aimed at 10 ns. Both tasks accepted one bad step (HighK
 
 ### seeMap28 (job 51945449, 2026-11-19; fixed-contact rerun fxSeeMap28 52357004): 28 V off-state, SiN vs HighK
 
-- **Setup:** both decks at Vg −10 / Vd 28 V, unirradiated, strike at y 0.2 µm, τ 2 ps, W_eff 1 µm, to 1 ns. Maps at DC and 3, 6, 12, 30, 100 and 300 ps and 1 ns (`sweeps/params_seeMap28.txt`, 2 tasks, 2-day limit). Figures `figures/see/map28_holeJ.png` and `map28_elecJ.png` (`analysis/plot_seeMaps.py`, one row per deck).
+- **Setup:** both decks at Vg −10 / Vd 28 V, unirradiated, strike at y 0.2 µm, τ 2 ps, W_eff 1 µm, to 1 ns. Maps at DC and 3, 6, 12, 30, 100 and 300 ps and 1 ns (`archive/sweeps/params_seeMap28.txt`, 2 tasks, 2-day limit). Figures `figures/see/map28_holeJ.png` and `map28_elecJ.png` (`analysis/plot_seeMaps.py`, one row per deck).
 - **Result: SiN and HighK are nearly identical.**
   - Holes run down the track (~1e6 A/cm² at 6-12 ps) and out through the p-type buffer to the substrate contact: 0.34 mA/µm from 100 ps on in both decks. None reach the gate.
   - The drain current at 1 ns is 1.9-2.0 mA/µm in both (1.91 SiN, 1.96 HighK).

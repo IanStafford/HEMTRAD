@@ -4,8 +4,8 @@
 #   label|lever=value;lever=value;...
 # DRV (env, default radIV) picks drivers/$DRV.tcl, e.g. DRV=seeIV.
 # Submit from the repo root, e.g.
-#   RUN=20261023_radCal1 PARAMS=params_radCal1.txt; mkdir -p results/$RUN
-#   sbatch --array=0-7%8 --export=ALL,RUN=$RUN,PARAMS=$PARAMS \
+#   RUN=20261205_r3dG1 PARAMS=params_r3dG1.txt; mkdir -p results/$RUN   (archived files: PARAMS=../archive/sweeps/params_<name>.txt)
+#   sbatch --array=0-5%6 --export=ALL,RUN=$RUN,PARAMS=$PARAMS \
 #          --output=results/$RUN/slurm_%A_%a.out --error=results/$RUN/slurm_%A_%a.err sweeps/radIV.slurm
 #
 #SBATCH --job-name=radIV

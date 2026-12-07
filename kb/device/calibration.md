@@ -2,7 +2,7 @@
 title: Calibration
 tags: [device, results]
 date: 2026-12-04
-source: drivers/calibIdVg.tcl, drivers/radIV.tcl, sweeps/params_radCal1.txt, sweeps/params_radMap1.txt, sweeps/params_fpFixPre.txt, progress.md 2026-10-01, 2026-10-23, 2026-11-21 and 2026-11-24; commits 559567c, 964c267, 7e28150
+source: drivers/calibIdVg.tcl, drivers/radIV.tcl, archive/sweeps/params_radCal1.txt, archive/sweeps/params_radMap1.txt, sweeps/params_fpFixPre.txt, progress.md 2026-10-01, 2026-10-23, 2026-11-21 and 2026-11-24; commits 559567c, 964c267, 7e28150
 ---
 # Calibration
 
@@ -43,7 +43,7 @@ Kept unmodified: best in the required range and at Vg −2 V where all trap stud
 
 The rad devices are a different device set, measured at low Vd. At Vd 0.1 V the Oct 1 deck had a clearly higher on-resistance than these devices, so the deck was recalibrated against their pre-irradiation curves. The measured curves are kept untracked (`data/rad_y2/`; the repo is public), so this section gives model values and qualitative fit quality only.
 
-**Lever block** (as in every rad params file, e.g. `sweeps/params_radMap1.txt`):
+**Lever block** (as in every rad params file, e.g. `archive/sweeps/params_radMap1.txt`):
 
 `polCharge=1.0e13;phiB=2.94;mobNref=1e18;mobVsat=1.75e7;mobMumax=2100`
 

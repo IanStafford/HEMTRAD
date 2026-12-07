@@ -6,7 +6,7 @@ date: 2026-10-17
 # Trap-model sensitivity, one lever at a time
 
 Ian asked to see how each trap-model lever acts on its own, with the Gaussian and its placement fixed.
-- **Job:** 46462234 (`sweeps/pulsedIV_sensitivity.slurm`, `sweeps/params_sensitivity.txt`), 34 tasks, all reached 4 V, no give-ups, 19–40 min each.
+- **Job:** 46462234 (`archive/sweeps/pulsedIV_sensitivity.slurm`, `archive/sweeps/params_sensitivity.txt`), 34 tasks, all reached 4 V, no give-ups, 19–40 min each.
 - **Analysis:** `analysis/plot_sensitivity.py` → `figures/sensitivity.png` (onset, deepest drop and drop at 4 V, Id just before the onset vs trap-free), `figures/sensitivity_IdVd.png`, `figures/sensitivity_metrics.csv`.
 - **Baseline:** the late set at y = 1.0 µm ([[late-onset-search]]):
   - Gaussian (fixed): 5e18 cm⁻³, σ 40 nm, x 0.

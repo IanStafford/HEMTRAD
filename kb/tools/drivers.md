@@ -2,7 +2,7 @@
 title: Drivers
 tags: [tools, driver]
 date: 2026-12-05
-source: drivers/*.tcl, drivers/biasRetry.tcl, drivers/trim/, model/rfdevice*.tcl, sweeps/radIV.slurm, sweeps/fieldPlate.slurm, sweeps/pulsedIV_*.slurm, archive/energy_balance/eTempDebug.slurm, progress.md
+source: drivers/*.tcl, drivers/biasRetry.tcl, drivers/trim/, model/rfdevice*.tcl, sweeps/radIV.slurm, archive/sweeps/fieldPlate.slurm, sweeps/pulsedIV_*.slurm, archive/energy_balance/eTempDebug.slurm, progress.md
 ---
 # Drivers (Tcl decks that run a measurement, in `drivers/`)
 
@@ -65,7 +65,7 @@ Trap-free transfer curve for [[calibration]] against `data/rfDeviceHFO2_Experime
 
 ## `drivers/fieldPlate.tcl`
 
-Trap-free HighK vs SiN field check (2026-10-16), a port of `archive/static_mobility/fieldPlateTest.tcl` with the field mobility. Vg ramps to -2 V, then Vd 0.5-20 V in 0.5 V steps with bisection. Levers: `deviceDeck`, `tag` (highk), `mobModel`, `eTemp`, `dampValue` 0.05, `retryDepth` 5, and `hotEb` 1.0 / `hotTau` 1e-14 for the local-field Te column only (`trapEn` forced 0). Writes `fp_<tag>.csv` (Vd, Id mA/mm, peak |∇Qfn| in the channel, its position, Te) and, at Vd 3 / 10 / 20 V, `cutE_<tag>_<Vd>.txt` and `cutPsi_<tag>_<Vd>.txt` along the 2DEG (x 0.016 µm). Logs `RETRY`, `FP Vd=…`, `FP GAVE UP at Vd=…`, `FP DONE tag=…`. Template `sweeps/fieldPlate.slurm` (task 0 HighK, task 1 SiN); job 46241088 gave `figures/fieldPlateFM_sweep.csv` and `figures/fieldPlateFM_cuts.csv`. It ran with the pre-2026-11-20 FP contact box ([[fp-contact-fix]]). Result: [[highk-vs-sin]].
+Trap-free HighK vs SiN field check (2026-10-16), a port of `archive/static_mobility/fieldPlateTest.tcl` with the field mobility. Vg ramps to -2 V, then Vd 0.5-20 V in 0.5 V steps with bisection. Levers: `deviceDeck`, `tag` (highk), `mobModel`, `eTemp`, `dampValue` 0.05, `retryDepth` 5, and `hotEb` 1.0 / `hotTau` 1e-14 for the local-field Te column only (`trapEn` forced 0). Writes `fp_<tag>.csv` (Vd, Id mA/mm, peak |∇Qfn| in the channel, its position, Te) and, at Vd 3 / 10 / 20 V, `cutE_<tag>_<Vd>.txt` and `cutPsi_<tag>_<Vd>.txt` along the 2DEG (x 0.016 µm). Logs `RETRY`, `FP Vd=…`, `FP GAVE UP at Vd=…`, `FP DONE tag=…`. Template `archive/sweeps/fieldPlate.slurm` (task 0 HighK, task 1 SiN); job 46241088 gave `figures/fieldPlateFM_sweep.csv` and `figures/fieldPlateFM_cuts.csv`. It ran with the pre-2026-11-20 FP contact box ([[fp-contact-fix]]). Result: [[highk-vs-sin]].
 
 ## `drivers/render3d_build.tcl`
 
