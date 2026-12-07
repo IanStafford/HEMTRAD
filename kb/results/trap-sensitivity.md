@@ -1,7 +1,7 @@
 ---
 title: Trap-model sensitivity (one lever at a time)
 tags: [results, model]
-date: 2026-10-17
+date: 2026-12-07
 ---
 # Trap-model sensitivity, one lever at a time
 
@@ -34,6 +34,6 @@ Ian asked to see how each trap-model lever acts on its own, with the Gaussian an
 - **There is a threshold.** Below a critical capture strength the collapse disappears, or turns medium (2–20×) and late: level ≤ 0.25 eV, `hotEb` ≤ 0.75, `hotTau` ≤ 7e-15, `hotMu` ≤ 450, `hotVsat` ≤ 1.5e7. The baseline sits just above it. That is why it collapses late (2.3 V) and why it recovers.
 - **Depth and recovery are linked.** Sets just over the threshold collapse 1e2–1e4× and then recover strongly with Vd. Stronger sets go to ≤ 1e-5 mA/mm and stay there with a slight creep. The measured ~1000× drop with creep sits between the two.
 - **No single lever gives the measured onset (0.4–0.5 V, ~1000×) from this baseline.** `trapLevel` 0.50 collapses at 0.4 V, but 7e8× deep and from a current already sagged to 37% of trap-free.
-- `fillIters` 4 vs 8 agree within one step. Here the fill per Vd point is close to converged, unlike the virtual-gate FN capture ([[vg-dependence]]).
+- `fillIters` 4 vs 8 agree within one step. Here the fill per Vd point is close to converged, unlike the virtual-gate FN capture ([[vg-dependence]]). This holds for this pulsedIV late set only: in the rad model (radIV, 28 V stress damage) the collapse depth depends on the drain voltage added per fill pass, `Vd_step`/`fillIters`, and fewer passes per volt give a deeper drop (vdStep 54545785, 2026-12-07; [[run-cost]]).
 
 Related: [[levers]], [[hot-electron-capture]], [[trap-model]], [[collapse-classification]].
