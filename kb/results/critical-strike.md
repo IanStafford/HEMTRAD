@@ -14,4 +14,4 @@ Static-mobility era ([[static-era-lessons]]). `archive/static_mobility/critical_
 | 4e18/0.35 | 2.67 | 53 | ≈1 | 1.3e5 |
 | 4e18/0.55, 8e18/0.35 | 3.01 | 60 | ≈1 | 1.15e5 |
 
-**Big caveat — 2D vs 3D:** 2D makes each blob span the whole width. A real cascade is ~0.16 µm wide along the width; current flows around it → only ~0.5–4.8% of the width damaged (a few-% Id loss). Device-level collapse would need overlapping cascades (Φ ≳ 4e9 cm⁻²). Whether the runaway ignites around a 0.16 µm patch needs a 3D run ([[3d-plan]]).
+**Big caveat — 2D vs 3D:** 2D makes each blob span the whole width. A real cascade is ~0.16 µm wide along the width; current flows around it → only ~0.5–4.8% of the width damaged (a few-% Id loss). Device-level collapse would need overlapping cascades (Φ ≳ 4e9 cm⁻²). Whether the runaway ignites around a 0.16 µm patch needs a 3D run ([[3d-plan]]; under way as [[3d-strike-sweep]], 2026-12-07).

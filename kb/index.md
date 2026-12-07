@@ -1,7 +1,7 @@
 ---
 title: HEMTRAD knowledge base
 tags: [moc]
-date: 2026-12-04
+date: 2026-12-07
 ---
 # HEMTRAD knowledge base
 
@@ -30,7 +30,7 @@ Second brain for the FLOOXS model of radiation effects in an AlGaN/GaN HEMT (HfO
 - [[model-caveats]] — what the model leaves out or gets wrong, including what was and was not rerun on the fixed FP contact
 - [[3d-plan]] — 3D slice of the gate width: FLOOXS support, phases, the brick-gradient fix, results (Nov 12-18; parked, old FP box)
 - [[3d-strike-sweep]] — plan for the 3D strike sweep (Dec 5): partial-width, location, depth and multiple half-width strikes on FANGS, validation gates, cost, Ian's decisions
-- [[fangs-port-spec]] — what the HEMTRAD-FANGS agent builds so FANGS runs the accepted 2D model in 3D (Dec 5): every lever with its value and source, the c3d mesh and z rule, the C1 strike entry, the FP box, the 2D-to-3D stress copy, the bias protocol, the output file contract (IdVd, stripes, z profiles), HPG-home runs, gates S0-3 / G2a / G2b / G3 and the lean-mesh FLOOXS references (54341307); 9 open points for Ian
+- [[fangs-port-spec]] — what the HEMTRAD-FANGS agent builds so FANGS runs the accepted 2D model in 3D (Dec 5): every lever with its value and source, the c3d mesh and z rule, the C1 strike entry, the FP box, the 2D-to-3D stress copy, the bias protocol, the output file contract (IdVd, z profiles; stripe currents skipped for now, Ian Dec 7), HPG-home runs, gates S0-3 / G2a / G2b / G3 and the lean-mesh FLOOXS references (54341307); its open points settled on Dec 5
 
 ## FLOOXS (the simulator, `~/flooxs`)
 - [[flooxs-overview]] — what FLOOXS is, source layout
@@ -49,8 +49,8 @@ Second brain for the FLOOXS model of radiation effects in an AlGaN/GaN HEMT (HfO
 
 ## Workflow and tools
 - [[hpg-workflow]] — HiPerGator connection, environment, SLURM rules, storage (the ee1 `/blue` at its 1 TB quota since 2026-11-30)
-- [[sweep-pattern]] — params.txt / task dirs / checks / rsync (index of every params file: `sweeps/README.md`)
-- [[stress-library]] — saved off-state stress states: the fixed-box library and mesh states, the fsmesh states in the HPG home, the old-box library (`fpBoxOld=1` only); save, load, resume, the `fpBox` stamp
+- [[sweep-pattern]] — params.txt / task dirs / checks / rsync (index of the current params files: `sweeps/README.md`; pre-fix files and one-shot templates: `archive/sweeps/README.md`)
+- [[stress-library]] — saved off-state stress states: the fixed-box library and mesh states, the fsmesh states in the HPG home, the old-box library (`fpBoxOld=1` only; deleted from HPG Dec 5, copy on the workstation); save, load, resume, the `fpBox` stamp
 - [[local-runs]] — running FLOOXS on the workstation
 - [[git-conventions]] — what to commit, CRLF files, archiving
 - [[dashboard]] — the work-log artifact and the "wrap up for the day" procedure

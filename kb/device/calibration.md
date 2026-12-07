@@ -1,7 +1,7 @@
 ---
 title: Calibration
 tags: [device, results]
-date: 2026-12-04
+date: 2026-12-07
 source: drivers/calibIdVg.tcl, drivers/radIV.tcl, archive/sweeps/params_radCal1.txt, archive/sweeps/params_radMap1.txt, sweeps/params_fpFixPre.txt, progress.md 2026-10-01, 2026-10-23, 2026-11-21 and 2026-11-24; commits 559567c, 964c267, 7e28150
 ---
 # Calibration
@@ -20,7 +20,7 @@ The deck has two calibrations, one per measured device set. Both use `mobModel f
 
 **Driver:** `drivers/calibIdVg.tcl` (trap-free, Vd ramp then Vg +1 → −4 V; levers `Vd_cal`, `Rs_contact`/`Rd_contact` lumped series resistance via SolveRc, `deviceDeck`). Scored by `analysis/calib_score.py` (aligns by a rigid Vg shift = ΔphiB), plotted by `analysis/plot_calib.py` → `figures/calib_IdVg.png`.
 
-**Result: the existing deck with `mobModel field` is the calibration; no parameters changed.** Id within ±2.4% from Vg −2.6 to +1 V (rms 1.9% to 0 V); −2 V: −1.5%; 0 V: 649 vs 634; +1 V: 802 vs 810. Threshold region ±15% (model turns on slightly steeper). Static mobility: 10% rms, wrong shape. These numbers are with the old FP contact box; with the fixed box (2026-11-24, last section) the rms is 2.6-2.7% and the parameters stay.
+**Result: the existing deck with `mobModel field` is the calibration; no parameters changed.** Id within −2.0 to +2.4% from Vg −2.4 to +1 V (+3.8% at −2.6 V; rms 1.9% to 0 V); −2 V: −1.5%; 0 V: 649 vs 634; +1 V: 802 vs 810. Threshold region ±15% (model turns on slightly steeper). Static mobility: 10% rms, wrong shape. These numbers are with the old FP contact box; with the fixed box (2026-11-24, last section) the rms is 2.6-2.7% and the parameters stay.
 
 **Known miss — gm above +0.5 V** (88 vs 160 mS/mm at +1 V) while Id still matches: the source access region (2DEG ~5e12) and the strip under the T-gate head quasi-saturate (access-resistance gm roll-off, Palacios et al. TED 2006). Every physically motivated fix traded the turn-on / −2 V region for forward gm:
 
@@ -48,9 +48,9 @@ The rad devices are a different device set, measured at low Vd. At Vd 0.1 V the 
 `polCharge=1.0e13;phiB=2.94;mobNref=1e18;mobVsat=1.75e7;mobMumax=2100`
 
 **Rounds** (driver `drivers/radIV.tcl` with `radState pre`, template `sweeps/radIV.slurm`):
-- Round 1 (job 47311016, `params_radCal1.txt`): `polCharge` 7/8/9/10e12 × `mobNref` 1e17/1e18, with `phiB` pre-shifted about 0.43 V per 1e12. Vth fits in every variant; the low-Vd transfer currents fit at 9e12 / 1e18, but Id–Vd at Vg +1 saturates too high.
-- Round 2 (job 47324103, `params_radCal2.txt`): `polCharge` 9 / 9.5 / 10e12 × `mobVsat` 1.5 / 2.0 / 2.5e7. Best: 1e13 with 2e7.
-- Round 3 (job 47327599, `params_radCal3.txt`): `polCharge` 1e13 with `mobVsat` 1.75e7 (with and without `mobMumax` 2100) and 2.0e7 with `mobMumax` 2100, plus a SiN-deck pre run. Adopted: task `p10_vs1.75_mu2100`.
+- Round 1 (job 47311016, `archive/sweeps/params_radCal1.txt`): `polCharge` 7/8/9/10e12 × `mobNref` 1e17/1e18, with `phiB` pre-shifted about 0.43 V per 1e12. Vth fits in every variant; the low-Vd transfer currents fit at 9e12 / 1e18, but Id–Vd at Vg +1 saturates too high.
+- Round 2 (job 47324103, `archive/sweeps/params_radCal2.txt`): `polCharge` 9 / 9.5 / 10e12 × `mobVsat` 1.5 / 2.0 / 2.5e7. Best: 1e13 with 2e7.
+- Round 3 (job 47327599, `archive/sweeps/params_radCal3.txt`): `polCharge` 1e13 with `mobVsat` 1.75e7 (with and without `mobMumax` 2100) and 2.0e7 with `mobMumax` 2100, plus a SiN-deck pre run. Adopted: task `p10_vs1.75_mu2100`.
 
 **Fit (qualitative):** Vth and the Id–Vd shape at Vg +1 V fit; the peak gm is still too high (the model turns on too steeply, as in the Oct 1 fit). Fit details are in [[rad-model]]. Model values: Vth −3.00 V, with the HighK and SiN pre curves within 1% of each other (radFinal, job 47693156, old FP contact box).
 

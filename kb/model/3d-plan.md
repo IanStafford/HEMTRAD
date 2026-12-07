@@ -1,7 +1,7 @@
 ---
 title: Plan for a 3D device
 tags: [model, plan, flooxs]
-date: 2026-11-12
+date: 2026-12-07
 ---
 # Plan for a 3D device
 
@@ -46,6 +46,8 @@ By symmetry that's a periodic row of tracks spaced 2W apart along the width. The
 - large W approaches the undamaged device;
 - the curve in between measures current spreading directly, against the parallel-column estimate.
 
+> **Superseded (2026-12-05):** the phases and fallbacks below are the Nov 12 plan. The 3D work now follows [[3d-strike-sweep]]: FANGS (tree fangs-3af77fc, brick fix, STRUMPACK) on HPG for 3D, stock FLOOXS for 2D, z-limited `damGauss`/`damGaussF` entries (C1) in place of Phase 3's damSites z limits, and the 2D 28 V stress copied onto every z plane in place of a 3D stress.
+
 ## Phases
 
 **Phase 0: does it build? (local, small, one FLOOXS run at a time)**
@@ -79,7 +81,7 @@ By symmetry that's a periodic row of tracks spaced 2W apart along the width. The
 ## Fallbacks
 
 - **If bricks fail:** TetGen tets (plain `init`), or a mesh imported through `gmsh_read=`/`tdr=`. Both have unverified units or element mapping.
-- **If size defeats UMFPACK:** ILU/BiCGSTAB, a thinner slice, or only the y range around the gate and damage. The flooxs-pyplot port (FANGS) has STRUMPACK and threaded assembly; that would be Ian's call, since it's a separate private project.
+- **If size defeats UMFPACK:** ILU/BiCGSTAB, a thinner slice, or only the y range around the gate and damage. The flooxs-pyplot port (FANGS) has STRUMPACK and threaded assembly; that would be Ian's call, since it's a separate private project. (Ian chose FANGS on HPG on 2026-12-05.)
 - **If the interface panics:** move the material boundary where three meet, or simplify the T-gate/field-plate geometry for the 3D deck only.
 
 Related: [[critical-strike]], [[damage-region-map]], [[mesh]], [[flooxs-overview]], [[flooxs-solver]].
@@ -116,7 +118,7 @@ Related: [[critical-strike]], [[damage-region-map]], [[mesh]], [[flooxs-overview
 - ILU+GMRES gives nonsense (3080 mA/mm at 0.75 V) and is not used.
 - 11 z lines (187k points) with BiCGSTAB: 373.60 mA/mm at 1 V, identical to 3 lines; 4 points in 2h25, 4.4 GB.
 - UMFPACK at 5 z lines fails with "ERROR: out of memory" at 4.4 GB even with 128 GB allocated (job 51061333): the 32-bit index limit of the `di` interface, not RAM. Above about 50k points BiCGSTAB is the solver.
-- First tracks (rad3dTrack1 51061334, SiN, core sigma 30 nm): about 1-1.5 h per Vd point; results pending.
+- First tracks (rad3dTrack1 51061334, SiN, core sigma 30 nm): about 1-1.5 h per Vd point; not valid (run on stock FLOOXS before the brick fix, see below).
 
 **3D stress field is wrong (2026-11-17, local test on the 3D deck, W 0.25, 3 z lines, 3 V stress):** `Estress = abs(dot(DevPsi, y*1e-4))` gives a GaN peak of 5.5e7 V/cm at 1, 2 and 3 V alike (about 9.5e6 at the source end, smooth along y, identical at z 0 / 0.125 / 0.25), while `sqrt(dot(DevPsi,DevPsi))` peaks at 1.0e6 in the same state; a component can't exceed the magnitude. So the lateral-field expression, valid in 2D, is not the lateral field on the 3D brick mesh, and stress-placed damage (`damField lat`) can't be used in 3D until it is fixed. The rad3dRod 3D with-stress tasks (4-5) stay held. Track-only 3D runs (stressSkip) are unaffected. stressSaveEvery / stressResume now work on the 3D deck (resumed 2 -> 3 V matches the uninterrupted ramp).
 

@@ -1,7 +1,7 @@
 ---
 title: Gate-bias dependence of the onset (Oct 15 exploration)
 tags: [results, physics, open]
-date: 2026-10-15
+date: 2026-12-07
 ---
 # Onset vs Vg: measured later at more positive Vg
 
@@ -13,7 +13,7 @@ date: 2026-10-15
 - **Gate-edge traps with the energy balance** (y 0.2 / 0.3 µm, 4e18 / 5e18, job 46052606): **all collapse at 0.3–0.4 V at Vg −2, −1 and 0** (4e18 → ~1e-4 mA/mm, 5e18 → ~1e-6; 4e18 at 0.4 V, 5e18 at 0.3 V, identical at every Vg; one task, y 0.2 4e18 Vg −1, hit the 6 h limit at Vd 1.4 V). The lower gate-edge Te at higher Vg is offset by the larger current. So within the present hot-electron model **no trap position gives a later onset at higher Vg**.
 
 ## B. Field-driven models (exploratory worktrees, not in main)
-Branches `explore/field-capture` and `explore/gate-injection` (workstation `~/HEMTRAD-wt/`, HPG `…/ianstafford/HEMTRAD-wt/`). New levers, default off (`capMode hot`): `capMode field|gate`, `capField lat|tot|qfn`, `capForm pf|fn`, `capBeta`, `capF0`, `capFth`, `injLen`; plus a `fieldProfile` dump in `drivers/pulsedIV.tcl`. The field lowers the capture barrier, entered as an equivalent TeTrap so `IonizedAcceptor`, `FillStep` and the Te ramp are unchanged. pf = capBeta·√F (Poole–Frenkel), fn = kT·capF0·(1/capFth − 1/F) ≥ 0 (tunnelling rate ∝ exp(−F0/F)).
+Branches `explore/field-capture` and `explore/gate-injection` (on GitHub; workstation worktrees `~/HEMTRAD-wt/field-capture` and `~/HEMTRAD-wt/gate-injection`; the HPG worktrees were deleted on 2026-12-05 and their run dirs copied to `~/hpg-archive/2026-12-05/HEMTRAD-wt/` on the workstation). New levers, default off (`capMode hot`): `capMode field|gate`, `capField lat|tot|qfn`, `capForm pf|fn`, `capBeta`, `capF0`, `capFth`, `injLen`; plus a `fieldProfile` dump in `drivers/pulsedIV.tcl`. The field lowers the capture barrier, entered as an equivalent TeTrap so `IonizedAcceptor`, `FillStep` and the Te ramp are unchanged. pf = capBeta·√F (Poole–Frenkel), fn = kT·capF0·(1/capFth − 1/F) ≥ 0 (tunnelling rate ∝ exp(−F0/F)).
 - **Gate-edge field** (peak |∂ψ/∂y| near the AlGaN top at y ≈ 0.14 µm, trap-free): 2.9e5 / 1.2e5 / 4e4 V/cm at rest for Vg −2/−1/0; +~6e3 V/cm per 0.1 V of Vd at −2 and −1. Mid-barrier: 1.35e5 / 5.8e4 / 1.6e4.
 - **Poole–Frenkel (√F), local field or gate injection** (jobs 46040980, 46042673): either nothing to 2 V or traps full at rest (Id 1e-8 / 1e-4 / 1 mA/mm at Vg −2/−1/0 from Vd = 0). √F is too soft to make a ~10% field rise switch the traps.
 - **Gate injection, FN** (supply set by the gate-edge field, decaying along the surface with injLen; jobs 46046389, 46048098): right Vg ordering, but **no sharp collapse**. Charge at y 1 µm does not raise the gate-edge field, so there is no runaway.

@@ -1,7 +1,7 @@
 ---
 title: Where 2D run time goes
 tags: [numerics, cost, solver, hpg]
-date: 2026-12-06
+date: 2026-12-07
 source: workflow wf_18f7084b-168 (4 read-only investigations of 3,882 HPG SLURM logs and sacct since 2026-09-01, a synthesis, a red-team recount); node partitions checked with sinfo 2026-12-05
 ---
 # Where 2D run time goes (2026-12-05)
@@ -42,8 +42,8 @@ FLOOXS refactorises every iteration. It already reuses the symbolic analysis.
 
 **What drives it, largest first:**
 1. **Points in the mesh.** The cost per iteration rises about as N^1.45 on the same nodes: 1.5 s at 36k, 2.2 s at 47k, 5.4 s at 88k, 9.5 s at 160k (Rome).
-2. **Node type.** Milan (partition `hpg-milan`, 64 cores, e.g. c0709a-c0711a) runs the same work in 0.56× the time of Rome (`hpg-default`), with identical Newton tables: clean-up task 4 took 6,815 s on Rome (54247315_4) against 3,822 s on Milan (54300382_4). `sweeps/radIV.slurm` sets no partition, so a task lands on either.
-3. **FillStep:** four extra solves per Vd point (`fillIters` 4, `drivers/radIV.tcl:210`). This is the capture ratchet that makes the collapse.
+2. **Node type.** Milan (partition `hpg-milan`, 64 cores, e.g. c0709a-c0711a) runs the same work in 0.56× the time of Rome (`hpg-default`), with identical Newton tables: clean-up task 4 took 6,815 s on Rome (54247315_4) against 3,822 s on Milan (54300382_4). `sweeps/radIV.slurm` asks for `--partition=hpg-milan,hpg-turin` (Ian, 2026-12-05), so a task never lands on Rome unless `sbatch --partition` overrides it.
+3. **FillStep:** four extra solves per Vd point (`fillIters` 4, `drivers/radIV.tcl:236`). This is the capture ratchet that makes the collapse.
 4. **Failed attempts run to `Math iterLimit 300`** (`model/rfdevice.tcl:22`).
    - **Load runs.** Every one of the 251 attempts that hit 300 is a two-cycle that settles by iteration 2-15, with an update just above `updateLimit` 1e-3 (median 1.15e-3). The largest update is always Nitride DevPsi and the largest residual AlGaN Qfn. No converged Id-Vd solve in 48,315 took more than 22 iterations.
    - **Bisection works at once or not at all.** In the 53 tasks that did not give up, all 107 rescues came at the first halving. One give-up task needed two levels. The rest fail every level down to `retryDepth` 8.
@@ -88,7 +88,7 @@ C3 is the same work as steps S0-4 and G1 of [[3d-strike-sweep]]. If it passes, 2
 
 **Lean mesh, measured:** 22,080 nodes against fs5's 97,502 (local build, 2026-12-05). A 2 V stress on it took about 2 min locally.
 
-**Turin:** HPG also has `hpg-turin` (hpg4 GPU nodes, 96 cores). None of our jobs has run there, so its speed is unknown. With no partition set, a job could land on Rome, Milan or Turin.
+**Turin:** `hpg-turin` (hpg4 GPU nodes, 96 cores, L4). turinChk 54368310 (lean SiN N1) was byte-identical to Milan 54341307_1, in 11.2 min against 13.5 min; converged-solve time 0.82× Milan's (621 s against 761 s, the same 619 solves). Since 2026-12-05 `sweeps/radIV.slurm` asks for `hpg-milan,hpg-turin`, and a task starts on whichever has room first.
 
 ## Results (2026-12-05, all on Milan, from the worktree `HEMTRAD-wt/cost` at d6633ff)
 
@@ -118,12 +118,12 @@ All the test runs were judged with `analysis/costCompare.py`, after their logs w
 
 ## Defaults (Ian decided on 2026-12-05)
 
-Ian's answers: adopt C1 and C4 for new studies; the lean mesh for screening and the 3D reference, fs5 for quoted numbers; test the 7.5 µm-buffer variant; test a smooth max in place of the fill-only max (HighK stops); test hpg-turin once. The list below was the proposal; items 1-5 are now the decided defaults.
+Ian's answers: adopt C1 and C4 for new studies; the lean mesh for screening and the 3D reference, fs5 for quoted numbers; test the 7.5 µm-buffer variant; test a smooth max in place of the fill-only max (HighK stops); test hpg-turin once (done: turinChk 54368310, see Turin above). The list below was the proposal; items 1-5 are now the decided defaults.
 
 Each lever keeps its old behaviour as its default in `drivers/radIV.tcl`. These would be set in the study generator (`analysis/genRadStudy.py`) for new studies:
 1. **Load runs** (`stressLoad` or `stressSkip`): `loadIterLimit` 50 and `retryDepth` 3. Curves identical; HighK about 3× faster.
 2. **New stresses:** `stressAdapt` 1.
-3. **Nodes:** `hpg-milan` (already the template default since d6633ff).
+3. **Nodes:** `hpg-milan` or `hpg-turin` (template default `--partition=hpg-milan,hpg-turin` since Ian's 2026-12-05 answer; Milan only from d6633ff until then).
 4. **Mesh:** the lean mesh (`C3D` in `analysis/radparams.py`) for screening and as the 2D reference of the 3D sweep. fs5 stays the mesh for quoted numbers unless Ian accepts the 1.6% offset. **The 7.5 µm buffer does not remove the offset** (bufStress 54368306 / bufLoad 54368308, `C3DB`, 41,200 nodes): SiN N1 +1.29% against the lean +1.32% before the drops, HighK +1.54% against +1.52%, the same drops, at about twice the lean cost. The offset must come from `yCoarse` 2 or from 5 nm only over y 0.42-0.71; a `yCoarse` 1 variant would tell (not run).
 5. **Vd range:** 6 V for screening, 12 V for final runs (Ian, 2026-12-05).
 6. **Unchanged:** 1 CPU per task, `fillIters` 4, `updateLimit` 1e-3, `Vd_step` 0.1.

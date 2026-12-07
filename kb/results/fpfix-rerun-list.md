@@ -55,7 +55,7 @@ Only the calibration check has been run (status 2026-12-04, from progress.md). T
 | Calibration (Oct 1, Id-Vg at Vd 10 V, trap-free) | `figures/calib_IdVg.png` and the `calib_IdVg_*.csv` | Rerun the HfO2 transfer curve with the fixed box | Done Nov 24 (559567c; `figures/calib_IdVg_fpfix.png`, [[calibration]]): rms 1.8 → 2.6%; no refit (Ian). fpFixPre already checked the rad-era Id-Vg at Vd 0.1 (within 1.2%) |
 | Vg +1 V, no stress field (hand sites, Gaussian traps, deck comparison) | `figures/rad/radMap1.png`, `radMap1_curves.png`, `radMesh_curves.png`, `placement_{4e18,8e18,w0.1}.png`, `gauss_mesh.png`, `gaussFine_decks.png`, `figures/deckVg1_IdVd.png` | One damSites case and one deckVg1 trap case at Vg +1. The pre and nb curves already moved under 1% | Not run |
 | Vg 0 | `figures/Vg_0V/` | Expected unchanged: gate and FP both at 0 V | Not run; fpFixPre found Id-Vd at Vg 0 identical to the printed digits |
-| 3D track-only (Vg +1, no stress) | `figures/rad3d/rad3d_fix.png`, `half3d_render.png` | Rerun one full-width and one half-width track on the fixed 3D deck. The 3D-vs-2D match should hold, because both decks had the same box | Not run |
+| 3D track-only (Vg +1, no stress) | `figures/rad3d/rad3d_fix.png`, `half3d_render.png` | Rerun one full-width and one half-width track on the fixed 3D deck. The 3D-vs-2D match should hold, because both decks had the same box | Not run as a track-only check; the fixed-box 3D deck is in use in the 3D strike sweep (FANGS G3 54530406-54530407, submitted 2026-12-07, [[3d-strike-sweep]]) |
 
 ## C. Unaffected
 

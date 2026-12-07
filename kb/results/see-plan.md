@@ -2,7 +2,7 @@
 title: "Single-event transient (ion strike): method and results"
 tags: [results, radiation, transient]
 date: 2026-12-04
-source: progress.md 2026-10-29 to 2026-11-25; drivers/seeIV.tcl; sweeps/params_see*.txt, params_fxSeeMap28.txt, params_fxStrikeField28.txt; deposited-charge unit check 2026-12-03
+source: progress.md 2026-10-29 to 2026-11-25; drivers/seeIV.tcl; archive/sweeps/params_see*.txt, sweeps/params_fxSeeMap28.txt, params_fxStrikeField28.txt; deposited-charge unit check 2026-12-03
 ---
 # Single-event transient (ion strike): method and results
 
@@ -142,8 +142,8 @@ Lateral field |Ey| on the GaN row at x 16 nm, from the snapshot potentials (`ana
 
 - The strike adds 11% (SiN) and 19% (HighK) to the head-edge field for a few ps, then the plasma screens it away within about 30 ps. The high field moves to the drain end and stays there to 1 ns (the end of the run), with nearly the same size on both decks.
 - The head-edge DC field ratio to the fourth power is (8.82/7.01)^4 = 2.5 between the fixed and old contact on SiN: the same factor by which the 28 V damage scale was refit (1.5e18 → about 6e17). HighK: 4.3. SiN/HighK: 9.0 with the fixed contact (15 with the old).
-- The gate-foot peak (y 0.15) was as high as the head-edge peak with the old contact (7.4e5) and is 3.7e5 with the fix, so (foot/head)^4 is 3% on SiN and 23% on HighK. The `damYmin` 0.30 cutoff that keeps stress damage off the gate foot was a fitting choice; it may matter much less now. Not tested.
-- **Caveats.** The strike is a 1 µm slab (`seeWeff`), so it screens the field over the whole simulated width, which a real track (about 0.1 µm wide) would not. No traps or damage in these runs. Only one strike position here (fxStrikeField28, next section, adds y 0.53 and 0.8 and a 0.1 µm width); no fully unbiased (Vg 0 / Vd 0) strike has been run, since the gate-only control there keeps Vg −10 V. The mesh is not refined at y 3.2 or at the head edge, so peak values there are approximate.
+- The gate-foot peak (y 0.15) was as high as the head-edge peak with the old contact (7.4e5) and is 3.7e5 with the fix, so (foot/head)^4 is 3% on SiN and 23% on HighK. The `damYmin` 0.30 cutoff that keeps stress damage off the gate foot was a fitting choice. With the fixed contact it no longer matters: moving it to y 0.0 changes the stress-only curves by 0.1-0.7 mA/mm rms on both decks (fxNoCut28 52605290, [[fp-contact-fix]]).
+- **Caveats.** The strike is a 1 µm slab (`seeWeff`), so it screens the field over the whole simulated width, which a real track (about 0.1 µm wide) would not. No traps or damage in these runs. Only one strike position here (fxStrikeField28, next section, adds y 0.53 and 0.8 and a 0.1 µm width); no Vg 0 / Vd 0 strike has been run; none is needed, since the unbiased device was irradiated at Vg −10 / Vd 0 (Ian, 2026-12-05), the gate-only bias of fxStrikeField28 (next section). The mesh is not refined at y 3.2 or at the head edge, so peak values there are approximate.
 - If damage follows field to the fourth power times time, the drain end would outweigh the gate edge (E^4 about a third of the head peak, but lasting ~1 ns against ~10 ps). The present model takes the pre-strike DC field only.
 
 ### Gate-only bias, strike position and width (2026-11-25; fxStrikeField28 52605291, `figures/see/strike_field_bias.png`)

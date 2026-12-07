@@ -12,7 +12,7 @@ source: model/Poisson.tcl, model/GaN_modelfile_masterD
 **Hot-electron capture:** the trap level is lowered by `hotEb·(1 − T/TeTrap)` — see [[hot-electron-capture]].
 
 **Trap memory** (data fields made in `Initialize`: `TrapFrozen`, `FrozenFlag`, `TeTrap`):
-- When not frozen, charge = `max(TrapFrozen, live)`, written `0.5*(a+b+abs(a-b))`.
+- When not frozen, charge = `max(TrapFrozen, live)`, written `0.5*(a+b+abs(a-b))` (the `fillSmooth` lever smooths it; tested 2026-12-05, off).
 - `CaptureTraps` — store the present charge in `TrapFrozen`: traps fill but never empty (fill-only sweep; deep traps emit on s–100 s scales, slower than a pulsed sweep).
 - `FreezeTraps` — hold the charge fixed via `FrozenFlag`.
 - `ThawTraps` — back to live Fermi occupancy with cold electrons.

@@ -1,7 +1,7 @@
 ---
 title: Field-driven trapping (candidates)
 tags: [physics, open]
-date: 2026-10-03
+date: 2026-12-07
 ---
 # Field-driven trapping mechanisms (not in the model)
 
@@ -20,6 +20,6 @@ Field-driven trapping: electrons reach traps by tunnelling/injection set by the 
 
 Caution: the measured collapse is at Vd 0.4–0.5 V, Vdg ≈ 2.5 V, far below typical injection voltages — the collapse may be largely set before the sweep (radiation-created charge or curve-tracer pulses).
 
-**Proposed tests (awaiting Ian):** (c) off-state pre-stress (no physics change; `drivers/radIV.tcl`'s stress stage does this now, the old `stressFreeze.tcl` is in `archive/static_mobility/`) first; (a) a Poole–Frenkel capture option; (b) field-filled surface traps via `insTrapSign`/`surfCharge`. Measurement: onset vs Vg on the curve tracer.
+**Proposed tests (2026-10-03; (a) ran on 2026-10-15, [[vg-dependence]]; (c) became the radIV stress stage):** (c) off-state pre-stress (no physics change; `drivers/radIV.tcl`'s stress stage does this now, the old `stressFreeze.tcl` is in `archive/static_mobility/`) first; (a) a Poole–Frenkel capture option; (b) field-filled surface traps via `insTrapSign`/`surfCharge`. Measurement: onset vs Vg on the curve tracer.
 
 **2026-10-15:** measured onset reported **later at higher Vg**, the field-driven signature. Tests (Poole–Frenkel, Fowler–Nordheim gate injection, virtual-gate surface sheet) in exploratory worktrees: [[vg-dependence]].

@@ -1,7 +1,7 @@
 ---
 title: Clean-up plan and KB audit (2026-11-20)
 tags: [workflow, plan, cleanup]
-date: 2026-12-05
+date: 2026-12-07
 source: survey workflow wf_fb7accb6-e0e (seven readers, each finding re-checked by an independent verifier); progress.md 2026-11-20; status from progress.md 2026-12-03 to 2026-12-05 and the merge 45b9c31 (git diff 643fcd4 c8e83aa)
 ---
 # Clean-up plan and KB audit (2026-11-20)
@@ -42,8 +42,8 @@ Published page: https://claude.ai/artifact/QTDF84jNysUWQcsTfsswKp (rebuild with 
   - Dec 4, 2 h limit: baseline (main) 54247315 radIV / 54247316 seeIV / 54247317 pulsedIV against the branch 54247318 / 54247319 / 54247320. seeIV and pulsedIV: 32 PASS. radIV tasks 0-2 (pre, both decks, `fpBoxOld=1`), 6 (give-up test, `IDVD GAVE UP at Vd=2.75` on purpose), 7 (damList) and 8-9 (3D HighK and Nitride) PASS. Tasks 3-5 (short SiN and HighK stresses, retry test) were cut by the 2 h limit (3 and 5 on both sides; 4 only on the branch, whose node ran four tasks, while the baseline's task 4 finished in 1 h 54 min), with the logs identical up to the cut.
   - Dec 5, tasks 3-5 again with 6 h: baseline 54300382 (`20261205_cleanupBase35`) against the branch 54300383 (`20261205_cleanupNew35`). All COMPLETED in 1.0-1.8 h with `RADIV DONE`: 22 PASS, 0 FAIL. Task 3 has four `UMFPACK ... ERROR: out of memory` / `Error in UMFPACK numeric factorization` lines, each inside a failed retry step (caught, `RETRY ... failed`, `device restore`, bisection goes on), identical on both sides at a peak RSS of 4.0 of 8 GB: the normal 2D retry path, not RAM and not a crash ([[sweep-pattern]]).
   - So every test of the three sets is byte-identical to the end. The CRLF model files were not touched.
-- **After the merge:** the HPG main checkout stayed at the pre-merge code (643fcd4) until the held fxFsMeshLoad tasks 54018786_6-11 had started (pulled to 568500a on 2026-12-06), because they ran the `radIV.slurm` saved at their submission (Dec 3), which does not copy `biasRetry.tcl` ([[sweep-pattern]]). The HPG worktree `HEMTRAD-wt/cleanup` (branch `cleanup-dec03`) still holds the test results; whether to remove it is one of Ian's storage decisions ([[hpg-workflow]]).
-- **The six items left open on 2026-11-20 are done** (Dec 3-4): the radEth1 run is recorded in `sweeps/README.md` (its params file is only on the unpushed branch `explore/dam-threshold`; what to do with that branch is Ian's decision); testRegister covers rounds A-K and fxFieldStrike1; [[local-runs]] states the scratch-folder exception to `CLAUDE.md` §0 for local radIV / seeIV runs; `radPlot1` is a simulated curve ([[static-era-lessons]]); see-plan has the deposited-charge unit check; 3d-plan has the on-axis density.
+- **After the merge:** the HPG main checkout stayed at the pre-merge code (643fcd4) until the held fxFsMeshLoad tasks 54018786_6-11 had started (pulled to 568500a on 2026-12-06), because they ran the `radIV.slurm` saved at their submission (Dec 3), which does not copy `biasRetry.tcl` ([[sweep-pattern]]). The HPG worktree `HEMTRAD-wt/cleanup` was deleted on 2026-12-05 (Ian), after its run dirs were copied to `~/hpg-archive/2026-12-05/` ([[hpg-workflow]]).
+- **The six items left open on 2026-11-20 are done** (Dec 3-4): the radEth1 run is recorded in `archive/sweeps/README.md` (its params file is only on branch `explore/dam-threshold`, pushed to GitHub unmerged on 2026-12-05, 8e9c84a); testRegister covers rounds A-K and fxFieldStrike1; [[local-runs]] states the scratch-folder exception to `CLAUDE.md` §0 for local radIV / seeIV runs; `radPlot1` is a simulated curve ([[static-era-lessons]]); see-plan has the deposited-charge unit check; 3d-plan has the on-axis density.
 - **Still open:** only low-severity appendix items that were never tracked one by one, e.g. `vdc_sin.log` still at the repo root (LAY-8), no `.gitattributes` for the CRLF files (LAY-17, optional), the whitespace-only commit (MOD-19).
 
 ## 1. Decisions for Ian (before any clean-up)

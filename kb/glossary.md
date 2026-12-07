@@ -1,7 +1,7 @@
 ---
 title: Glossary
 tags: [reference]
-date: 2026-12-05
+date: 2026-12-07
 ---
 # Glossary
 
@@ -11,7 +11,7 @@ date: 2026-12-05
 - **HPD** — the HfO2-passivated device of the measured rad set, which the HighK deck stands in for ([[rad-model]]). In the decks `HPD_Thick` (0.1 µm) is the HighK layer over the T-gate head.
 - **fpBox / `fpBoxOld`** — the FP contact box. `fpBoxOld` 0 (default since 2026-11-20) builds a box matching the FP metal; 1 rebuilds the old box, which also covered the drain half of the T-gate head. radIV writes `fpBox=fixed|old` into each saved state's settings file and refuses to load a state whose box differs from the run's ([[fp-contact-fix]]).
 - **HPG** — HiPerGator, UF's cluster ([[hpg-workflow]]). **ee1-b** — the group's burst QOS (~171 CPUs).
-- **FANGS / flooxs-pyplot** — Ian's private port of FLOOXS (repo `flooxs-pyplot`, called FANGS): matplotlib plot windows, a regression suite, the STRUMPACK solver and threaded assembly ([[repo-locations]], [[flooxs-pyplot-regression]]). **HEMTRAD-FANGS** is a separate private copy of this model on FANGS (`~/HEMTRAD-FANGS`). It ran the 3D brick-gradient probe and the FANGS 3D reruns ([[3d-plan]]).
+- **FANGS / flooxs-pyplot** — Ian's private port of FLOOXS (repo `flooxs-pyplot`, called FANGS): matplotlib plot windows, a regression suite, the STRUMPACK solver and threaded assembly ([[repo-locations]], [[flooxs-pyplot-regression]]). **HEMTRAD-FANGS** is a separate private copy of this model on FANGS (`~/HEMTRAD-FANGS`). It ran the 3D brick-gradient probe and the FANGS 3D reruns ([[3d-plan]]), and since 2026-12-07 the FANGS port of the 3D strike sweep (S0-3 passed, batch B 54530403-54530407; [[fangs-port-spec]]).
 - **RETRY / Reach / Ramp** — a bias step that fails is undone (`device store` / `device restore`) and bisected; each bisection logs a `RETRY … failed` line. `Reach` and `Ramp` are the procs that do it in radIV and seeIV, shared in `drivers/biasRetry.tcl` since 2026-12-05; pulsedIV and fieldPlate have their own copies ([[retry-bisection]]).
 
 ## Pulsed-IV era (Sep 23 – Oct 23)
@@ -40,7 +40,7 @@ Rad-era runs submitted after the fix (2026-11-20 afternoon, commit 591715e) use 
 - **Pocket** — a damaged, partly depleted stretch of the 2DEG: the stress band (y 0.45-0.72 µm) or one strike. Pockets sit in series and share the drain voltage. A pocket switches once about 0.5 V sits across it (0.46-0.60 V at 13 first switches on the fixed contact, 0.46-0.59 V on the old box): the barrier traps over its drain flank fill with hot electrons and Id drops ([[step-mechanism]]).
 - **Row A** — the plain-strike series of the Nov 18 deliverable: 6e18 strikes, trap level 0.30 eV, damage scale 1.5e18 on the old box (6e17 on the fixed contact; the labels keep p1.5). Its steps are not mesh-robust on either geometry ([[step-search-28v]]).
 - **Band b** — field-scaled strikes (m 4) in the band where SiN's stress field exceeds HighK's: base densities 2e18 / 6e17 / 2e17 at y 0.65 / 0.6 / 0.55 µm (round I; on the fixed contact the runs use 0.4 times these, 8e17 / 2.4e17 / 8e16, under the same labels). Band a is 3e18 / 1e18 / 3e17 ([[step-search-28v]]).
-- **Stress library** — off-state stress states (Vg −10 V) saved per deck at every volt of the drain ramp, loaded with `stressLoad` so strike runs skip the stress solve; the strike rounds load the 28 V state. Old-box library: `/blue/ee1/ianstafford/stress/<deck>_Vg-10/` (1 V steps to 84 V). Fixed-box library: `/blue/ee1/ianstafford/stress/fpfix/` (to 28 V, fpFixStress 52134552) ([[stress-library]]).
+- **Stress library** — off-state stress states (Vg −10 V) saved per deck at every volt of the drain ramp, loaded with `stressLoad` so strike runs skip the stress solve; the strike rounds load the 28 V state. Old-box library (1 V steps to 84 V): deleted from `/blue/ee1/ianstafford/stress/<deck>_Vg-10/` on 2026-12-05, copy in `~/hpg-archive/2026-12-05/blue_stress/` on the workstation. Fixed-box library: `/blue/ee1/ianstafford/stress/fpfix/` (to 28 V, fpFixStress 52134552) ([[stress-library]]).
 - **Library mesh** — the mesh of the library states, which every load inherits: 520 y lines, 15 nm at y 0.8, 5 nm over y 0.96-2.56 ([[mesh]]).
 - **m10 / m5fix / m2p5** — the mesh-check meshes: 10 nm uniform over y 0.3-2.6; the library mesh with a true 5 nm over y 0.64-2.56 (554 y lines); the same at 2.5 nm (947 y lines, computed) ([[mesh]]).
 - **Nov 11 model** — the final rad model as of 2026-11-11: hotEb 1.0 eV, `meshY` {0.3 0.01 2.0 0.01}, stress at 17 V nominal (`archive/sweeps/params_radFinal12.txt`), taken at 17.66 V in radEB1 50411481. The reference curve in the step figures. Rerun with the fixed FP box (fpFixEB1 52134554), where the same curves need damage scale 1.5e18 instead of 7e18 (fpFixScaleEB1 52223190) ([[rad-model]], [[fp-contact-fix]]).

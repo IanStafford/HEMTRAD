@@ -1,12 +1,12 @@
 ---
 title: FANGS port spec for the 3D strike sweep
 tags: [model, plan, 3d, fangs, spec]
-date: 2026-12-06
+date: 2026-12-07
 source: kb/model/3d-strike-sweep.md (plan, approved by Ian 2026-12-05); drivers/radIV.tcl, drivers/biasRetry.tcl, model/*.tcl, analysis/radparams.py, analysis/genRadStudy.py, sweeps/params_costLeanLoad.txt and params_costLeanStress.txt, all at 277f30a; results/20261205_costLeanLoad (job 54341307) and 20261205_costLeanStress (54341306) on the workstation; ~/HEMTRAD-FANGS kb/ and progress.md (read only, to 5ac617e); FLOOXS ~/flooxs/src (field/Utils/dvpram.cc, field/PermStore/Tensor.cc)
 ---
 # FANGS port spec for the 3D strike sweep
 
-**What this is.** The list of what the HEMTRAD-FANGS agent builds so that FANGS runs the accepted 2D model in a 3D slice, as step "HEMTRAD-FANGS" of [[3d-strike-sweep]] asks. It gives every setting with its value and where that value comes from in this repo, the mesh, the strike format, the stress transfer, the bias protocol, the output files, and the gates FANGS must pass. Written 2026-12-05; nothing has been built yet. The points Ian still has to decide are at the end, each with options.
+**What this is.** The list of what the HEMTRAD-FANGS agent builds so that FANGS runs the accepted 2D model in a 3D slice, as step "HEMTRAD-FANGS" of [[3d-strike-sweep]] asks. It gives every setting with its value and where that value comes from in this repo, the mesh, the strike format, the stress transfer, the bias protocol, the output files, and the gates FANGS must pass. Written 2026-12-05. Built by HEMTRAD-FANGS on 2026-12-07 (4eb8d58, c990e84, 5155144): S0-3 passes and batch B (54530403-54530407) is running. The stripe output (section 8, decisions 1-2, the stripe checks in G2a/G3) was dropped by Ian on 2026-12-07. The points Ian still has to decide are at the end, each with options.
 
 **Line numbers** refer to commit 277f30a, the base of branch `r3d`. origin/main has since moved on: 6749826 added the `fillSmooth` lever to `model/Poisson.tcl` (default off, section 2), which shifts the Poisson.tcl line numbers on main. Branch `r3d` is changing `drivers/radIV.tcl` (C1 strike entries, C2 state checks), so its line numbers will shift; the C1 definition below is the plan's and matches the r3d comments.
 
@@ -36,9 +36,9 @@ From `~/HEMTRAD-FANGS/kb` and `progress.md` (last entry 2026-11-20, commit 5ac61
 | Field-scaled strikes `damGaussF` / `gaussFieldMF`, and `useTraps` counting `damGaussF` | e99e44d, e6f4609 | 5 |
 | The fixed FP contact box | 591715e | 4 |
 | `loadIterLimit` (the Newton limit of load runs) | d6633ff | 7 |
-| The C1 strike entry with z limits and its own depth width | r3d (in progress) | 5 |
+| The C1 strike entry with z limits and its own depth width | r3d, merged c7e7486 | 5 |
 | A converter from a FLOOXS `.str.gz` to the `stress_load` `.npz`, with the state checks | new | 6 |
-| Stripe currents, z profiles, VTK at chosen Vd | new | 8 |
+| Stripe currents (skipped, Ian 2026-12-07), z profiles, VTK at chosen Vd | new | 8 |
 
 Optional, for parity only: `gaussFieldM` (27e94a5; no planned case uses it). Not needed: `stressAdapt` and `newtonUpdateLimit` (no stress solve in FANGS; `updateLimit` stays 1e-3), `vdCuts` (the z profiles replace it), the stress-library levers, `damList`.
 
@@ -111,7 +111,7 @@ Written with the code's own forms: (q/ref)^m is `exp(m*log(q/ref+1e-30))` (`radI
 - FLOOXS's line rule grades between lines with a ratio of at most 1.5 (`dvpram`, `field/Utils/dvpram.cc`; `TensorProduct::LineExpand`, `field/PermStore/Tensor.cc:247-313`);
 - between two refined lines more than 4 × 15 nm apart, a midway line with half their gap as spacing, so the spacing grades up and back down instead of staying at 15 nm. Without it, edges at 0.25 and 0.75 in W 1 would give 46 planes instead of 25.
 
-**The z levers are generated on the HEMTRAD side** by `radparams.c3d3(W, edges)` on branch r3d (in progress), which also gives the planes (`c3d3_planes`): `W3d`, `zSpac0`, `zSpac1`, `meshZ`, plus the x/y string `C3D_XY3` (`bot3d=1.5;yCoarse=2.0;meshY={…}`). FANGS takes these levers from the case tables and must build the z lines FLOOXS builds from them.
+**The z levers are generated on the HEMTRAD side** by `radparams.c3d3(W, edges)` on main (branch r3d, merged c7e7486), which also gives the planes (`c3d3_planes`): `W3d`, `zSpac0`, `zSpac1`, `meshZ`, plus the x/y string `C3D_XY3` (`bot3d=1.5;yCoarse=2.0;meshY={…}`). FANGS takes these levers from the case tables and must build the z lines FLOOXS builds from them.
 
 A Python transcription of those two routines gives the plan's plane counts for one edge at W/2:
 
@@ -133,7 +133,7 @@ S0-2 (local, HEMTRAD side) confirms these on a real FLOOXS build. The FANGS mesh
 
 ## 4. Fixed FP contact box
 
-FANGS `model/device.py` still builds the old box ([[3d-strike-sweep]]).
+FANGS now builds the fixed box (`fp_box`, 2026-12-07; S0-3 contact nodes 168 = 168; [[3d-strike-sweep]]).
 
 - **Fixed box** (`rfdevice.tcl:148-156`, `rfdevice3d.tcl:139-147`): x from −0.571 to −0.299 µm, y from 0.284 to 0.726 µm, with buf = 0.001 µm (xTopFP − buf to xBotFP + buf, yLeftFP − buf to yRightFP + buf). This is the FP metal itself (x −0.57..−0.30, y 0.285..0.725).
 - **Old box:** xhi −0.15, yhi 0.886 (`rfdevice.tcl:150-151`). The T-gate head spans x −0.20..−0.05 and y up to 0.485, so the old box caught only its upper part: the head's top (x −0.20, y 0.285..0.485) and the upper drain wall (x −0.20..−0.15, y 0.485). So the head's drain corner sat near the FP potential (0 V) during the stress ([[fp-contact-fix]]).
@@ -271,7 +271,7 @@ Every file goes in the task folder, prefixed by the label (= tag). Values have a
 - one row per converged Vd point, starting with the Vd 0 row with Te 300.0;
 - in 3D, Id is divided by W3d.
 
-**`<label>_stripes.csv`:**
+**`<label>_stripes.csv`** (not built: stripes skipped by Ian on 2026-12-07; kept as the spec if they come back):
 - **Header line:** `# z_edges_um: z0 z1 … zK` (space-separated, z0 = 0, zK = W).
 - **Rows:** `Vd, I_1, …, I_K`, one per IdVd row, at the same Vd values.
 - **I_k** is the electron current through stripe k of the plane y = y_cut. It is summed over the semiconductor depth from the discretised fluxes of the y-directed edges that cross y_cut, with y_j < y_cut ≤ y_j+1. Units: mA per mm of total slice width (current × 1e6 / W). The sign is positive in the direction of the drain current.
@@ -326,7 +326,7 @@ Every file goes in the task folder, prefixed by the label (= tag). Values have a
 - **Every 3D job script sets `ulimit -c 0`.** A core from a 32-160 GB task would fill the home quota.
 - **SLURM:**
   - `--account=ee1 --qos=ee1-b`; check `squeue -A ee1` first;
-  - partition `hpg-milan` unless its queue is long (same rule as `sweeps/radIV.slurm`);
+  - partition `hpg-milan,hpg-turin` (as `sweeps/radIV.slurm` since 2026-12-05);
   - STRUMPACK at 8 threads;
   - resource asks from the plan's cost table: W 0.25 at 8 CPU, 32 GB, 12 h; W 1 at 8 CPU, 64 GB, 24 h; W 2-4 at 8 CPU, 96 GB, 2 d.
 - **No checkpoints inside a 3D Id-Vd.** A task that hits its limit is lost.
@@ -382,7 +382,7 @@ The GaN peaks sit at the AlGaN/GaN interface (x 0.015 µm). All are model output
 
 ## 12. Settled points (2026-12-05)
 
-Ian chose item 1 (a), the stripe cut at y 0.80 only. The other items are engineering choices; the lead took the default (a) for each. The FANGS side still builds each as a run setting, so a later change only sets a value.
+**Ian (2026-12-07): skip the stripe currents for now; items 1-2 are not built.** Earlier: Ian chose item 1 (a), the stripe cut at y 0.80 only. The other items are engineering choices; the lead took the default (a) for each. The FANGS side still builds each as a run setting, so a later change only sets a value.
 
 1. **Stripe cut y.**
    - (a) **y 0.80 µm (default):** 0.15 µm past the furthest planned strike (y 0.65 + 2σ ≈ 0.71) and just past the FP edge (0.725). The cut crosses the edges between the y lines 0.7985 and 0.8141 (16 nm).

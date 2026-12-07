@@ -40,12 +40,12 @@ The current files and the rules (never edit a params file after its job ran, nev
 
 **Generated files for a driver other than radIV:** `params_radGauss.txt` and `params_radGauss2.txt` are pulsedIV.tcl lines (run with `DRV=pulsedIV`), and `params_seeMap28.txt` is for seeIV. Before the stage-2 rewrite, the `analysis/genRadStudy.py` docstring named only seeMap28 as an exception, and its list of the files it writes left out `params_fpFixEB1p.txt` (it writes 61 files, the list had 60).
 
-**Run dirs with no params file in `sweeps/`:**
+**Run dirs with no params file in `sweeps/` or here:**
 - September and early October static-mobility runs (`20260924_lateOnset`, `20260925_lateOnsetB`, `20260925_lateOnsetC`, `20260925_lateOnsetD`, `20260925_lateOnsetE`, `20260925_lateOnsetF`, `20260925_lateOnsetG`, `20260925_lateOnsetH`, `20260925_lateOnsetI`, `20260925_trapPlacement`, `20260926_trapConcLevel`, `20260926_trapConcLevelRetry`, `20260926_trapMap`, `20260926_trapMapRetry`, `20260927_trapCone`, `20260927_trapConeCollapse`, `20260927_trapMapSets`, `20260927_trapMapSetsRetry`, `20260928_critBand`, `20261001_trapDeep`, `20261001_trapSiN`, `20261001_trapSiN_F`, `20261001_trapXYMap`, `20261001_trapXYMap0`): their params files are in `archive/static_mobility/` (README there).
 - `20261016_fieldPlate`: `fieldPlate.slurm` takes no params file (its two decks are hard-coded).
 - `eTemp_logs` (main, `field-capture` and `gate-injection` checkouts) and `20261003_posMapLM_logs`: SLURM logs only.
 - `20261002_onsetField2_cancelled`, `20261013_iterLimit_invalid`, gi: `20261015_gateInj_failed`: renamed outputs of the cancelled, invalid or failed first runs listed above.
-- `20261119_radEth1` (job 52000451): its params file exists only on the unpushed branch `explore/dam-threshold` (see the index and "The radEth1 run" below), not in this checkout's `sweeps/`.
+- `20261119_radEth1` (job 52000451): its params file exists only on branch `explore/dam-threshold` (on GitHub, unmerged, since 2026-12-05) (see the index and "The radEth1 run" below), not in this checkout's `sweeps/`.
 
 **The radEth1 run (job 52000451, 2026-11-19; traced 2026-12-03).** A test of a threshold damage law that never reached `main`.
 - **What it was.** Ian asked on Nov 18 for a threshold option on the field-enhanced stress damage: N = min(damMax, damN0 + damPeak·max(0, (E − damEth)/damEref)^damM) for the first damage site, with the power law kept as the default. Commit `0fd1a98` (Nov 19 12:24) on branch `explore/dam-threshold` adds the radIV levers `damEth` (V/cm, "" = off) and `damN0` (cm⁻³), a `levers.md` entry, a genRadStudy block and `params_radEth1.txt`. Two later commits on the branch (`07c1795`, `8e9c84a`) are the `progress.md` entries for the submission and for a local smoke run that passed (TrapN checked node by node against the law; damEth 0 identical to the power law).
@@ -65,7 +65,7 @@ Moved to `archive/energy_balance/` in clean-up stage 4 with `drivers/eTempDebug_
 
 ## Index
 
-One row per file in `sweeps/` (and per params file that exists only on an `explore/*` branch), in order of first use.
+One row per file in this folder (and per params file that exists only on an `explore/*` branch), in order of first use.
 
 - **Template, driver:** `radIV.slurm` alone means `DRV` unset (drivers/radIV.tcl). "own template" means the one-shot `pulsedIV_<study>.slurm` of the same name.
 - **Run dirs** are under `results/` of the HPG main checkout (`/home/ianstafford/blue/ee1/ianstafford/HEMTRAD`; rsynced copies under `results/` on the workstation), except: `rm:` the `HEMTRAD-wt/rad-model` worktree, `fc:` `HEMTRAD-wt/field-capture`, `gi:` `HEMTRAD-wt/gate-injection`, `dt:` `HEMTRAD-wt/dam-threshold` (a clone from a git bundle, not a worktree), `cl:` `HEMTRAD-wt/cleanup` (the worktree of branch `cleanup-dec03`). These HPG worktrees and the clone were deleted on 2026-12-05 (Ian); their run dirs are on the workstation, in `~/HEMTRAD-wt/<name>/results/` or, for the ones that were only on HPG, in `~/hpg-archive/2026-12-05/HEMTRAD-wt/<name>/results/` (core files dropped). New tests run from the HPG worktree `HEMTRAD-wt/dec5`. "(states on /blue)" means the saved stress states are in the stress library (`kb/workflow/stress-library.md`); "(states in the HPG home)" means they are under `/home/ianstafford/blue/ee1/ianstafford/stress/` (`analysis/radparams.HOMELIB`), because the ee1 `/blue` has been at its 1 TB quota since 2026-11-30.
@@ -222,7 +222,7 @@ One row per file in `sweeps/` (and per params file that exists only on an `explo
 | `params_seeMap28.txt` | `radIV.slurm`, DRV=seeIV | `20261118_seeMap28` | 51945449 | `233a6f1` 11-18 | genRadStudy | see-plan | done |
 | `params_stressLibResume.txt` | `radIV.slurm` | `20261119_stressLibResume` (states on /blue) | 51998839 | `287e7a7` 11-19 | genRadStudy | stress-library | done (SiN library to 84 V) |
 | `params_radStepDiag.txt` | `radIV.slurm` | `20261119_radStepDiag` | 51998840 | `287e7a7` 11-19 | genRadStudy | step-mechanism | done |
-| `params_radEth1.txt` | `radIV.slurm` (branch) | dt: `20261119_radEth1` | 52000451 | `0fd1a98` 11-19 (unpushed) | genRadStudy (on the branch) | - (none; see "The radEth1 run") | branch-only (`explore/dam-threshold`, workstation clone `~/HEMTRAD-threshold` only); ran, never analysed; old FP box |
+| `params_radEth1.txt` | `radIV.slurm` (branch) | dt: `20261119_radEth1` | 52000451 | `0fd1a98` 11-19 (on GitHub since 12-05, unmerged) | genRadStudy (on the branch) | - (none; see "The radEth1 run") | branch-only (`explore/dam-threshold`, on GitHub unmerged since 2026-12-05, and the workstation clone `~/HEMTRAD-threshold`); ran, never analysed; old FP box |
 | `params_radStepM.txt` | `radIV.slurm` | `20261119_radStepM` | 52044406 | `23c1936` 11-19 | genRadStudy | step-search-28v | done |
 | `params_meshChkStress2p5.txt` | `radIV.slurm` | `20261119_meshChkStress2p5` | 52044407 | `23c1936` 11-19 | genRadStudy | step-search-28v | cancelled at Vd 20 (old FP contact box) |
 | `params_radStepM2.txt` | `radIV.slurm` | `20261120_radStepM2` | 52072550 | `294c57a` 11-19 | genRadStudy | step-search-28v | done |

@@ -1,12 +1,12 @@
 ---
 title: 3D strike sweep (plan)
 tags: [model, plan, 3d, strikes]
-date: 2026-12-06
+date: 2026-12-07
 source: Ian 2026-12-05 ("we accept the [2D] results ... a sweep of 3d strikes to find locations, depth, etc. maybe multiple 1/2 width strikes"); drafted by workflow wf_26bee5ca-f48 (4 read-only surveys, 2 drafts, a merge, a red-team review), checked by wf_12b8a894-68e (facts, feasibility, science and rules) and corrected
 ---
 # 3D strike sweep (plan approved 2026-12-05; under way)
 
-**Status:** approved by Ian on 2026-12-05 and under way: S0-1, S0-2, the M maps and G1 have run (Results so far); G2a/G2b/G3 and stage 1 wait for the FANGS port. Ian's decisions are at the end.
+**Status (2026-12-07):** S0-1, S0-2, the M maps and G1 pass (Results so far). The HEMTRAD-FANGS session (restarted Dec 7) passed S0-3 and its local gates, and batch B is running on HPG: G2a 54530403, G2b 54530404, G3ref 54530405, G3 54530406 (W 0.25) and 54530407 (W 1). Stripe currents are skipped for now (Ian, Dec 7). Stage 1 (batch C) waits for the G2/G3 results and Ian's approval. Ian's decisions are at the end.
 
 ## Why, and what 3D can show
 
@@ -23,7 +23,7 @@ A 2D strike spans the whole gate width. The 3D question is what happens when a s
 **Measure.** A partial drop is hard to see in the total current, because the undamaged part of the width keeps rising through the drop. On the accepted 5 nm curves, the parallel-column estimate gives only a 23 mA/mm drop at f 0.5, and at f 0.25 the drop falls below the 8 mA/mm rule. The 3D runs are therefore judged by three things:
 - **The effective switched fraction** f_eff(Vd) = (Id_N0 − Id_3D) / (Id_N0 − Id_full). Id_N0 is the band with no strike and Id_full the full-width strike, both on the same mesh and stress. It is used only where the denominator is at least 20 mA/mm.
 - **The onset Vd.**
-- **The current per z stripe:** Jn,y integrated over depth at a y cut in the drift, for each z. It shows directly whether the struck stripe drops and whether its neighbour takes over. It is the main reading for the multi-strike cases.
+- **The current per z stripe:** Jn,y integrated over depth at a y cut in the drift, for each z. It shows directly whether the struck stripe drops and whether its neighbour takes over. Skipped for now (Ian, 2026-12-07: FANGS exposes only contact currents); the multi-strike cases are read from the contact current, f_eff and the z profiles, and stripes are reconsidered if stage 1 shows a staircase.
 
 **What each picture predicts.** The 2D mechanism: a damaged pocket switches once about 0.5 V sits across it ([[step-mechanism]]).
 
@@ -70,22 +70,22 @@ A 2D strike spans the whole gate width. The 3D question is what happens when a s
 ## Code changes (all new options off by default)
 
 **HEMTRAD** (branch `r3d`, merged after the regression):
-- **C1, strike entry** (`StrikeSum`, `drivers/radIV.tcl:559`).
+- **C1, strike entry** (`StrikeSum`, `drivers/radIV.tcl:781`).
   - `damGauss` / `damGaussF` entries take either the old `{y x σ N}` or `{y x σ N zlo zhi σz σx}`.
   - **z profile:** ½[erf((z−zlo)/(√2 σz)) − erf((z−zhi)/(√2 σz))].
   - **Walls:** a limit on or beyond a side wall (zlo ≤ 0 or zhi ≥ W, or written `*`) is not an edge, because the wall mirrors the strike. Its erf term is set to ∓1, so the strike is at full strength up to the wall, and z 0..W is exactly 1. Away from the walls the profile integrates to zhi − zlo, and two strikes that touch sum to 1.
   - **Spot:** zlo = zhi = z0 is a single ion-track-like column, exp(−(z−z0)²/(2σz²)).
   - **Depth:** σx is a separate depth width.
   - **2D:** only the 4-element form (or `*` limits) is allowed, and it builds the same sel string as today.
-  - Also drop `damRod` from `NeedsStressField` (`:457`). damRod is never field-scaled, and only `stressSkip` reads that check, so no result changes.
-- **C2, state checks** (`StateStamp` / `CheckStateInfo`, `:304-331`).
-  - Today only the stress Vd and Vg, the deck and the FP box are compared. `meshY` is recorded but not compared.
+  - Also drop `damRod` from `NeedsStressField` (`:550`). damRod is never field-scaled, and only `stressSkip` reads that check, so no result changes.
+- **C2, state checks** (`StateStamp` / `CheckStateInfo`, `:356-396`).
+  - Before C2 only the stress Vd and Vg, the deck and the FP box were compared, and `meshY` was recorded but not compared (done, c7e7486).
   - Also compare `meshY`, `occSafe`, `deviceDim`, `bot2d`/`bot3d`, `yCoarse`, `passMat`, `W3d`, `meshZ` and `zSpac0`/`zSpac1`, skipping any key a file lacks.
   - `rfdevice3d.tcl` also checks `passMat`, as `rfdevice.tcl` does.
 - **C3, `analysis/rad3d.py`:** f_eff, onset, the parallel-column curve, stripe currents, z profiles and figures; plus the c3d mesh strings in `analysis/radparams.py`.
 
 **HEMTRAD-FANGS** (private, done by its agent; the port spec is sent from here: [[fangs-port-spec]]):
-- **Geometry:** the fixed FP box (FANGS `model/device.py` still has the old one).
+- **Geometry:** the fixed FP box (FANGS `fp_box` lever, built 2026-12-07 in HEMTRAD-FANGS 4eb8d58; fixed-box pre curves match fpFixPre to 1.4e-7).
 - **Strikes:** field-scaled `damGaussF` strikes in the C1 format.
 - **The accepted model's levers:**
   - the calibration (`radparams.CAL`);
@@ -98,7 +98,7 @@ A 2D strike spans the whole gate width. The 3D question is what happens when a s
   - surfCharge −4e11.
 - **Stress:** a converter from the plain-text FLOOXS `.str` to its `stress_load` `.npz`.
 - **Mesh:** the c3d lines.
-- **Outputs:** current per z stripe; z profiles (2DEG n, trap fill at x 0.008 µm, Te, Ey); VTK at chosen Vd.
+- **Outputs:** z profiles (2DEG n, trap fill at x 0.008 µm, Te, Ey); VTK at chosen Vd (current per z stripe dropped 2026-12-07).
 - **Where runs write:** an HPG-home project copy, because `/blue` is full. The 3D job script sets `ulimit -c 0`: a core from a 32-160 GB task would fill the home quota.
 - **Regression:** FANGS's own 2D comparison against FLOOXS on the accepted cases.
 
@@ -134,7 +134,7 @@ f is the struck fraction of the width, starting at the z = 0 wall. The 0.40 eV c
 | S1-1 | N1, z 0..W/2 | 0.25 | H1-H3 at small W | N0, N1 |
 | S1-2 | N1, z 0..W/2 | 1 | W trend | N0, N1 |
 | S1-3 | N1 at 0.40 eV (band 3e17), z 0..W/2 | 1 | does half a full collapse collapse? | N0, N1 at 0.40 eV |
-| S1-4 | A over z 0..W/2, B over W/2..W | 1 | staircase (H4), read from the stripe currents | A, B alone |
+| S1-4 | A over z 0..W/2, B over W/2..W | 1 | staircase (H4), read from the contact current and z profiles (stripes skipped, Dec 7) | A, B alone |
 | S1-5 | A and B both over z 0..W/2 | 1 | H4 control: one stripe, two strikes | A+B |
 
 After stage 1: a progress entry and a notification with f_eff, the onsets and the stripe currents. Ian then picks from stage 2.
@@ -148,7 +148,7 @@ After stage 1: a progress entry and a notification with f_eff, the onsets and th
 | S2-3 | half-width strikes at the M positions that drop at full width (head drain edge 0.485, 0.60, 0.65), each at its M3 density | 1 | **location** |
 | S2-4 | depth x0 0, 0.016 and 0.03 µm with σx 0.01 µm | 1 | **depth** |
 | S2-5 | S1-4 at W 2 (or ≥ 2 λ_z) | 2 | staircase at larger W |
-| S2-6 | three strikes, one third of the width each, read from the stripe currents | 1.5 | three steps? |
+| S2-6 | three strikes, one third of the width each, read from the contact current and z profiles (stripes skipped, Dec 7) | 1.5 | three steps? |
 | S2-7 | the conclusion case with the z spacing halved | as the case | z convergence; runs before any conclusion. y convergence rests on the 2D mesh check |
 | S2-8 | HighK N1, z 0..W/2 | 1 | does HighK stay flat? |
 
@@ -204,7 +204,7 @@ After stage 1: a progress entry and a notification with f_eff, the onsets and th
 - **This note** becomes the results note as the stages finish.
 - **Figures** in `figures/rad3d/`: f_eff against W and f, stripe currents, z profiles, the two-strike curves, the y and depth map, renders.
 - **Run records:**
-  - `sweeps/params_r3d2d_*.txt` for the 2D runs;
+  - `sweeps/params_r3dRegress.txt`, `params_r3dMap.txt`, `params_r3dG1.txt` (and `params_costLeanLoad.txt` / `params_costLeanStress.txt`) for the 2D runs;
   - FANGS tables stay private and are cited by commit and job ID;
   - `progress.md` entries by case ID.
 - **Measured comparisons** stay in untracked notes.
@@ -282,10 +282,8 @@ After stage 1: a progress entry and a notification with f_eff, the onsets and th
   - **½(A + B), each on its own half with no coupling:** two steps, at 0.4-0.5 V and 1.0-1.4 V. Stage 1's S1-4 tells which of these 3D gives.
   - **B′ alone:** 184 → 11 at 0.7-1.0 V; A+B′ collapses at 0.5-0.7 V.
 
-## First steps after approval
+## First steps (done)
 
-1. Branch `r3d`. Write C1-C3, check the sel strings in 2D and 3D, and run S0-2 locally. Commit and push.
-2. Send the port spec ([[fangs-port-spec]]) to the HEMTRAD-FANGS agent.
-3. Run S0-3 with that agent, then submit batch A.
+Branch r3d written and merged (c7e7486, Dec 5); batch A Dec 5; port spec sent (to HEMTRAD-FANGS on Dec 7); S0-3 passed Dec 7; batch B submitted Dec 7.
 
 Related: [[fangs-port-spec]] (what FANGS must build, levers, output contract, gates), [[3d-plan]] (FLOOXS 3D support, the brick-gradient fix, the Nov 12-18 runs), [[step-search-28v]], [[step-mechanism]], [[damage-region-map]], [[critical-strike]], [[damage-model]], [[levers]], [[mesh]], [[flooxs-builds]], [[stress-library]], [[hpg-workflow]].

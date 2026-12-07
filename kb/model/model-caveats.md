@@ -1,7 +1,7 @@
 ---
 title: Model caveats
 tags: [model, caveat]
-date: 2026-12-06
+date: 2026-12-07
 ---
 # Known model caveats
 
@@ -32,7 +32,7 @@ date: 2026-12-06
 - **Gate–drain leakage** is a lumped `Rgd` added in post-processing (Id_ext = Id + (Vd − Vg)/Rgd), not a physical path ([[rad-model]]).
 - **Strike steps are mesh-sensitive** ([[mesh]], [[step-search-28v]]; fixed contact, 28 V scale 6e17). The stress-only curve has one drop at 1.6-2.0 V on the library, 10 nm, 5 nm and 2.5 nm meshes (397-398 → 261-266 mA/mm). With plain strikes, trap 0.40 eV / 7e18 gives 1 / 2 / 3 drops for 1 / 2 / 3 strikes on 5 nm and 2.5 nm, but 2 / 2 / 3 on 10 nm and 3 / 2 / 3 on the library (where the 2- and 3-strike runs stopped at 3.5 and 5.9 V); trap 0.30 / 8e18 gives 1 / 2 / 3 at 2.5 nm and 2 / 3 / 3 at 5 nm and 10 nm (`analysis/plot_fxMeshSeries.py`, `figures/rad/fpfix/mesh_series_fixed.png`). The field-scaled single-strike cases with two SiN drops (the data-pack model, [[rad-model]]) were checked on fs5, a true 5 nm at their strikes (fxFsMeshStress 54018785, fxFsMeshLoad 54018786; library mesh 10 nm there): the first SiN drop holds, the single-strike second drop does not (the library's 328 → 231 mA/mm at 6.8-8.0 V is gone on fs5), and HighK stays flat. On fs2p5 (2.5 nm, 2026-12-06) the first drop keeps its onset, no second drop of 8 mA/mm or more remains, and the partial 1-strike drop shrinks 131 → 105 → 90 mA/mm from the library mesh to 5 to 2.5 nm.
 - **Strike law and deck contrast:** on the fixed contact, plain strikes dense enough to step SiN (from 5e18) also make HighK drop; field-scaled strikes keep HighK flat but give SiN one drop whatever the strike count (two only with one dense strike on the library mesh, a mesh artifact gone on 2.5 nm; [[step-search-28v]]). Neither law gives both a SiN staircase with strike count and a flat HighK.
-- **2D full-width strikes:** in 2D each trap blob or strike spans the whole 200 µm gate width, while a real track is about 0.16 µm wide ([[critical-strike]]). With the brick-gradient fix, a full-width rod in a 3D slice (W 0.25 µm) matches 2D within 1.5% up to 6 V (3D/2D Id 0.986-1.002); that check ran with the old FP box (Vg +1, no stress) and was not rerun. Whether one strike can switch a large part of the width is open ([[3d-plan]]).
+- **2D full-width strikes:** in 2D each trap blob or strike spans the whole 200 µm gate width, while a real track is about 0.16 µm wide ([[critical-strike]]). With the brick-gradient fix, a full-width rod in a 3D slice (W 0.25 µm) matches 2D within 1.5% up to 6 V (3D/2D Id 0.986-1.002); that check ran with the old FP box (Vg +1, no stress) and was not rerun. Whether one strike can switch a large part of the width is open; the 3D strike sweep tests it ([[3d-strike-sweep]]).
 - **3D needs the brick fix:** stock FLOOXS computes wrong gradients on brick meshes. The fix is in a patched copy (`~/flooxs-brickfix`) and in a FANGS pull request (not merged), not in HPG's stock FLOOXS ([[flooxs-builds]], [[3d-plan]]).
 
 Related: [[levers]], [[current-status]].

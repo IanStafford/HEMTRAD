@@ -1,7 +1,7 @@
 ---
 title: Damage model (radIV damage laws)
 tags: [model, radiation, damage]
-date: 2026-12-06
+date: 2026-12-07
 source: drivers/radIV.tcl (StressFields, DamageIn), model/GaN_modelfile_masterD (TrapConc_field), model/Poisson.tcl, sweeps/params_*.txt, analysis/radparams.py (rescale_damage, R_NOV11, R_28V), progress.md
 ---
 # Damage model (`drivers/radIV.tcl`)
@@ -34,8 +34,8 @@ TrapN is the sum of the terms below. F is the field picked by `damField`, and mi
 3. **Third site** (`dam3Peak > 0`). A uniform dam3Peak for 0 ≤ x ≤ damXmax and dam3Ymin ≤ y ≤ dam3Ymax (default 1.0 to 1.6). Not capped.
 4. **Insulator damage** (`damInsPeak > 0`). N_ins = min(damMax, damInsPeak·(F_i/damInsEref)^damInsM) for damInsXmin ≤ x < 0 (default -0.05) and damYmin ≤ y ≤ damYmax. F_i is Estress with `damInsField lat` and EstressT otherwise (default `tot`). The charge sign is `insTrapSign`, -1 by default when damInsPeak > 0.
 5. **`damSites`.** Each `{ymin ymax xmin xmax N}` adds a uniform N inside its box. The sites are summed one at a time into the data field SiteSum, because FLOOXS's parser has a fixed buffer. Not field dependent, not capped.
-6. **`damGauss`.** Each `{y x sigma N}` adds N·exp(-((y-y₀)² + (x-x₀)²)/(2σ²)) for x ≥ 0. With `gaussFieldM` m ≠ 0 the summed strikes are multiplied by (F/damEref)^m and capped at damMax, so a strike leaves dense damage only where the field was high during the biased irradiation ([[rad-literature-steps]]).
-7. **`damGaussF`.** The same `{y x sigma N}` form, always multiplied by (F/damEref)^gaussFieldMF (default 4) and capped at damMax. It can run next to an unscaled damGauss list.
+6. **`damGauss`.** Each `{y x sigma N}` adds N·exp(-((y-y₀)² + (x-x₀)²)/(2σ²)) for x ≥ 0. With `gaussFieldM` m ≠ 0 the summed strikes are multiplied by (F/damEref)^m and capped at damMax, so a strike leaves dense damage only where the field was high during the biased irradiation ([[rad-literature-steps]]). Since 2026-12-05 (C1, merged c7e7486) an entry may also be `{y x sigma N zlo zhi sigmaz sigmax}`: a z-limited strike (erf z profile, own depth width σx; in 2D only `* *` limits); details in [[levers]] and [[3d-strike-sweep]].
+7. **`damGaussF`.** The same 4- or 8-element entries, always multiplied by (F/damEref)^gaussFieldMF (default 4) and capped at damMax. It can run next to an unscaled damGauss list.
 8. **`damTube`** (3D). Each `{y z sigma xmin xmax N}` adds N·exp(-((y-y₀)² + (z-z₀)²)/(2σ²)) for xmin ≤ x ≤ xmax: a column along the depth. With `trackFieldM` m ≠ 0 the sum is multiplied by (F/damEref)^m and capped at damMax.
 9. **`damRod`** (3D). Each `{y x sigma zmin zmax N}` adds N·exp(-((y-y₀)² + (x-x₀)²)/(2σ²)) for x ≥ 0 and zmin ≤ z ≤ zmax: a track along the gate width. A rod over the whole slice (zmin 0, zmax W3d) is the 2D damGauss site. Not field-scaled; trackFieldM acts on damTube only.
 

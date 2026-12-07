@@ -1,6 +1,7 @@
 ---
 title: Git conventions
 tags: [workflow]
+date: 2026-12-07
 ---
 # Git conventions
 
@@ -29,8 +30,8 @@ Afterwards `file <name>` must still say `with CRLF line terminators`.
 
 ## Branches and archive
 - `main` is the working branch. `static-mobility` (d2eda77) freezes the pre-2026-10-01 tree.
-- `explore/rad-model` was merged into `main` on 2026-11-04. `explore/field-capture` and `explore/gate-injection` are unmerged exploration branches with worktrees in `~/HEMTRAD-wt/` ([[repo-locations]], [[vg-dependence]]).
-- Superseded work goes to `archive/<name>/` with a README: `archive/static_mobility/` (HEMTRAD static era), `archive/fangs-hpg-tests/` and `archive/fangs-hpg-first-run/` (FANGS HPG campaigns).
+- `explore/rad-model` was merged into `main` on 2026-11-04. `explore/field-capture` and `explore/gate-injection` are unmerged exploration branches with worktrees in `~/HEMTRAD-wt/` ([[repo-locations]], [[vg-dependence]]). `explore/dam-threshold` (the radEth1 threshold option) is on GitHub, unmerged, since 2026-12-05 (8e9c84a; workstation clone `~/HEMTRAD-threshold`). `cleanup-dec03` (the code clean-up, merged 2026-12-05 in 45b9c31) and `r3d` (the 3D strike-sweep code, merged in c7e7486; workstation worktree `~/HEMTRAD-r3d`) are merged.
+- Superseded work goes to `archive/<name>/` with a README: `archive/static_mobility/` (HEMTRAD static era), `archive/fangs-hpg-tests/` and `archive/fangs-hpg-first-run/` (FANGS HPG campaigns), `archive/energy_balance/`, `archive/trim_smoke/` and `archive/analysis_dayfigs/` (2026-11-21), and `archive/sweeps/` (pre-fix params files and one-shot templates, 2026-12-07).
 - Commit messages name the runs or lever values and end with the Co-Authored-By / Claude-Session lines from the session's attribution reminder.
 
 Related: [[repo-locations]], [[sweep-pattern]].

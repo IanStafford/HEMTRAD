@@ -7,7 +7,7 @@ fx remakes (they vary the mesh or write field cuts, which these columns do not s
 rows as before the 2026-12-03 extension; damGaussF strikes (rounds K, fx-K, FS1) are counted with the damGauss ones.
 
 usage: python3 analysis/testRegister.py <out.json> [--no-hpg]
-Reads sweeps/params_<run>.txt, local results/<dir>/task_*/ (rsync them first), and job states from HPG (sacct over
+Reads the params files (sweeps/ or archive/sweeps/, via radparams.params_path), local results/<dir>/task_*/ (rsync them first), and job states from HPG (sacct over
 ssh) unless --no-hpg.
 """
 import glob
@@ -19,6 +19,7 @@ import sys
 import numpy as np
 
 from common import DROP_MIN_FIG, drop_values, read_csv
+from radparams import params_path
 
 # round, params file, results dir, purpose, [(job id, first task, last task)]
 ROUNDS = [
@@ -75,7 +76,7 @@ _FX = [("S", "fxRad28strikeL", "20261124_fxRad28strikeL", "52610347"),
 _PURPOSE = {r[0]: r[3] for r in ROUNDS}
 ROUNDS += [(f"fx-{rnd}", pf, rdir, f"Fixed-box remake of round {rnd} (field-dependent damage x0.4, plain strikes unchanged"
             f"{'; the 30 V cases not remade' if rnd == 'E' else ''}): {_PURPOSE[rnd]}",
-            [(job, 0, sum(1 for _ in open(f"sweeps/params_{pf}.txt")) - 1)]) for rnd, pf, rdir, job in _FX]
+            [(job, 0, sum(1 for _ in open(params_path(pf))) - 1)]) for rnd, pf, rdir, job in _FX]
 ROUNDS.append(
     ("FS1", "fxFieldStrike1", "20261125_fxFieldStrike1",
      "Fixed box: weak stress band 2e17/3e17/4.5e17 (trap 0.30 eV; 3e17 also 0.40) plus 1-3 field-scaled strikes (damGaussF, m 4, sigma 30 nm, near y 0.5-0.65 um) at 2e17/4e17/8e17; both decks",
@@ -191,7 +192,7 @@ def main(out, *flags):
     st = {} if "--no-hpg" in flags else states(jobs)
     rows = []
     for rnd, pf, rdir, purpose, ranges in ROUNDS:
-        lines = open(f"sweeps/params_{pf}.txt").read().splitlines()
+        lines = open(params_path(pf)).read().splitlines()
         for t, line in enumerate(lines):
             lab, kv = parse_line(line)
             job = next((j for j, a, b in ranges if a <= t <= b), None)
