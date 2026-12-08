@@ -2879,3 +2879,15 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
     - SiN B 8% low at m = 2 (1.23e19) and 14% high at m = 6 (1.52e19); the peak position inside the strike moves with m.
     - HighK B 5.48e18 / 1.20e18, so SiN/HighK = 2.2 / 12.7.
   - First look (Id at 4 V): m = 2 HighK band + B 413 mA/mm, against 765 at m = 4 (to be read). A checked read (analyst + skeptic, figure `figures/rad/fpfix/convexp.png`) is running.
+- **11:59 — Checked read of convExp 54642442** (analyst, then a skeptic who recomputed every number; figure `figures/rad/fpfix/convexp.png`, `analysis/plot_convExp.py`). All results are T, p 0.0016, Vg +1.
+  - **The contrast holds at m = 2, 4 and 6:**
+    - SiN band + B collapses at each m. Fall 103.7 / 92.4 / 73.8 mA/mm at onset 0.438 / 0.394 / 0.331 V; depth 2.84 / 3.30 / 4.65 decades (upper bounds); 99.6-100% loss at 2 V.
+    - HighK band + B never drops (DD 0, no hyst hit on either grid). Loss at 2 V is 36.5 / 9.1 / 6.4%.
+  - **HighK at m = 2 is a hot, gradual loss, not a collapse:** a knee at 1.25-1.5 V, Te 735 K at 2 V, 53.6% loss at 4 V. It is the only hot HighK curve so far, untested in p and on rectangles.
+  - **The refit was only partly held:**
+    - the SiN band GaN peak held within 0.1%;
+    - strike B's GaN peak missed by −8.4% / +13.8% (log-convexity of max G·E^m; exact bases would be about 7.14e18 / 1.37e18);
+    - the AlGaN barrier peaks moved −20% / +34%.
+  - So the SiN onset and depth trends with m are confounded with the refit.
+  - Band alone: a smooth loss with no drop on both decks at every m (SiN 10.8 / 8.7 / 7.9% at 2 V).
+  - KB updated: damage-model, highk-vs-sin, p-convergence §7, current-status, analysis-scripts.

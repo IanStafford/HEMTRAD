@@ -81,10 +81,34 @@ The two radFine studies share a name: the Oct 24 one (job 47562303, field damage
   - band 6.03e17 at m = 2 and 6.63e16 at m = 6;
   - B 6.54e18 at m = 2 and 1.56e18 at m = 6.
 - **HighK** then gets (E_HighK/E_SiN)^m times SiN. The SiN/HighK peak ratio at m = 2 / 4 / 6 is 3.0 / 9.0 / 26.9 for the band and 2.3 / 5.2 / 11.9 for B.
-- **The runs:** convExp 54642442, 8 tasks.
+- **The runs:** convExp 54642442, 8 tasks, all clean.
   - Triangles, p 0.0016, to 4 V, Vg +1.
   - Per m: SiN and HighK band + B, and each band alone.
   - The m = 4 rows are pConv 8, convBatch 17 and costLeanLoad 0 / 6.
-  - Running; results go in [[p-convergence]] and [[highk-vs-sin]].
+  - Figure: `figures/rad/fpfix/convexp.png` (`analysis/plot_convExp.py`).
+  - Checked read on 2026-12-08: an analyst, then a skeptic who recomputed every number.
+- **What the refit actually held** (placed peaks from the run summaries):
+  - **SiN band GaN peak:** within 0.1%.
+  - **SiN strike B GaN peak:** −8.4% at m = 2 and +13.8% at m = 6. The strike Gaussian is centred at the AlGaN top, so the GaN peak at x ≈ 0.016 µm sits where the Gaussian factor is about 0.87. The refit read that attenuation as field. The maximum of G·(E/5e5)^m is log-convex in m, so the miss follows from the formula (predicted 0.919 / 1.139 of plan, got 0.916 / 1.138). Bases that hold it exactly: about 7.14e18 at m = 2 and 1.37e18 at m = 6.
+  - **AlGaN barrier peaks were not held:** SiN band + B −20% at m = 2 and +34% at m = 6; band alone −25% and +32%. The integrated AlGaN damage moves −13% and +26%; the integrated GaN damage stays within +4-6%. One base cannot hold the GaN and AlGaN peaks together.
+  - **Realised SiN/HighK peak ratios** at m = 2 / 4 / 6: band 3.0 / 9.0 / 26.9, B 2.24 / 5.21 / 12.7.
+- **Results** (T, p 0.0016, Vg +1; DD = drawdown, the largest fall from the running maximum):
+
+  | | m = 2 | m = 4 | m = 6 |
+  |---|---|---|---|
+  | SiN band + B: fall (DD), onset | 103.7 mA/mm at 0.438 V | 92.4 at 0.394 V | 73.8 at 0.331 V |
+  | SiN band + B: depth (upper bound), loss at 2 V | 2.84 dec, 99.6% | 3.30 dec, 99.8% | 4.65 dec, 100.0% |
+  | HighK band + B: drop; loss at 1 / 2 / 4 V | none; 18.7 / 36.5 / 53.6% | none; 9.4 / 9.1 / 13.9% | none; 6.6 / 6.4 / 6.7% |
+  | HighK band + B: peak Te at 2 / 4 V | 735 / 1286 K | 371 / 528 K | 372 / 498 K |
+  | Band only, loss at 2 V: SiN / HighK | 10.8 / 8.6% (no drop) | 8.7 / 5.7% | 7.9 / 5.0% |
+
+- **The contrast holds at m = 2, 4 and 6:** SiN band + B collapses abruptly (one fall, 1-2 native steps wide), and HighK band + B never drops. HighK has DD 0, no negative step and no hyst hit on either grid. Three points do not establish every m from 2 to 6.
+- **The HighK m = 2 curve is a hot, gradual loss, not a collapse:**
+  - It runs at about 0.90 of the m = 4 curve to 1 V. Then a knee at 1.25-1.5 V: the slope falls 161 → 33 mA/mm/V while Te rises 347 → 438 K. It saturates near 380-413 mA/mm.
+  - It resembles the SiN stress-only 6e17 smooth loss (pConv 11): within 0.4% to 1 V, at most 3.7% at 1.5 V.
+  - It is the only hot HighK curve so far. Its p and element-type dependence is untested; a small rectangle dip near the knee cannot be excluded (inference).
+  - A regular ripple with a period of 4 native steps (amplitude about 0.07 mA/mm) runs over 1.9-3.5 V. pConv 11 has the same ripple.
+- **The SiN trends with m are confounded:** onset earlier and fall deeper as m rises. The B miss (−8% / +14%) and the AlGaN shift (−20% / +34%) point the same way, so these runs cannot separate the shape of the law from the refit. The m = 2 vs m = 4 depth gap (0.45 dec) is about one halving of p at m = 4 (0.34 dec) and well inside the T-R gap.
+- **Quoting:** after a full fall, the current is quoted only to 2 V ([[p-convergence]] §10). Onset and fall size are converged for B at m = 4; at m = 2 and 6 that is an inference.
 
 Related: [[levers]], [[stress-library]], [[trap-model]], [[rad-model]], [[fp-contact-fix]].

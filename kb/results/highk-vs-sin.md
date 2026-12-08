@@ -26,6 +26,7 @@ date: 2026-12-08
 - **Placed damage and the exponent (2026-12-08):**
   - On the lean mesh at m = 4 the SiN/HighK placed-damage peak ratio is 9.0 for the band and 5.2 for strike B.
   - With converged sweeps HighK stays flat with B, B′ and the 0.40 eV strike ([[p-convergence]]).
-  - The exponent scan m = 2 / 6, with SiN peaks held, runs as convExp 54642442 ([[damage-model]]).
+  - **Exponent scan** (convExp 54642442, T, p 0.0016; [[damage-model]]): the contrast holds at m = 2, 4 and 6. SiN band + B collapses; HighK band + B never drops.
+  - At m = 2 the SiN/HighK peak ratio falls to 3.0 (band) and 2.2 (B). HighK then loses 36.5% at 2 V through a hot, gradual knee (Te 735 K), which is untested in p and on rectangles.
 
 Related: [[rad-model]], [[step-search-28v]], [[fp-contact-fix]], [[trap-sensitivity]], [[gate-bias]].

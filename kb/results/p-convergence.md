@@ -397,6 +397,9 @@ Loss is measured against HighK pre (r3dG1 task 1): 376.2 / 615.3 / 888.7 mA/mm a
   - 0.40 eV strike: 88.5 at 0.450 V, 0.71 dec (pConv 5); on R 102.7 and 1.31 dec.
 
   So the SiN vs HighK contrast holds at the converged protocol on both element types.
+- **Against the damage-law exponent** (convExp 54642442, T, p 0.0016, with the SiN placed peaks refitted at each m; details in [[damage-model]], "Exponent scan"): SiN band + B collapses and HighK band + B never drops at m = 2, 4 and 6.
+  - At m = 2, HighK loses 36.5% at 2 V and 53.6% at 4 V. The loss is gradual, through a hot knee at 1.25-1.5 V (Te 735 K at 2 V).
+  - That curve is the only hot HighK case. Its p and element-type dependence is untested.
 
 ## 8. Damage-scale scan
 

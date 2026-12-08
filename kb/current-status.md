@@ -27,7 +27,15 @@ The notes for the work in progress; CLAUDE.md points here instead of naming them
 
 ## Now
 
-**On HPG (2026-12-08, about 10:25): four jobs queued (convChk, r3dChkQ and the two stage-1 jobs), pending on priority, nothing running yet.** Ian approved all of them on Dec 8 (decisions A-C, below).
+**On HPG (2026-12-08):** four jobs submitted on Dec 8 under decisions A-C (below):
+- convChk, r3dChkQ and stage-1 W 1 were running by 10:43;
+- stage-1 W 0.25 was queued.
+
+**Exponent scan, done Dec 8 (convExp 54642442; Ian's SISPAD decision; [[damage-model]], "Exponent scan"):**
+- Ran on triangles at p 0.0016. The SiN placed peaks were refitted at each m: the band held exactly, strike B missed by −8% / +14%, and the AlGaN peaks were not held.
+- The contrast holds at m = 2, 4 and 6: SiN band + B collapses (onset 0.44 / 0.39 / 0.33 V), and HighK band + B never drops.
+- At m = 2, HighK loses 36.5% at 2 V through a hot, gradual knee. That curve is untested in p and on rectangles.
+- Figure: `figures/rad/fpfix/convexp.png`.
 - **convChk 54639674:** FLOOXS T, 14 tasks, `sweeps/params_convChk.txt` (ddd2913), `results/20261208_convChk`. Tasks 0-2 the T scale check; 3-5 Vg −2 V at 0.025 V steps (p 0.00625); 6-8 Vg −2 V at 0.00625 V steps (p 0.0016); 9-13 the Vg −2 V references. The first submit, 54639305, failed at once on a wrong PARAMS path; nothing ran.
 - **r3dChkQ 54639706:** FANGS 2D R, 17 tasks, `fangs-r3d/runs/20261208_r3dChkQ`, labels `q_` + the FLOOXS label. Tasks 0-5 the R scale check; 6-16 the same cases as convChk 3-13.
 - **Stage 1 (FANGS 3D, [[3d-strike-sweep]]):** `params/r3dS1.csv`, STRUMPACK, 8 CPU, LOAD_FAST, fill_iters 4, Vd 0-2 V at Vg +1, a 15 nm z line at W/2, zprof at y 0.55 as in G3.
