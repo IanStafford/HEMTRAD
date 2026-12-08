@@ -2957,3 +2957,8 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - FANGS r3dFolQ 54680074: R, 3 tasks (convFol rows 0-2 with init_2d quad), `fangs-r3d/runs/20261208_r3dFolQ`. Ian confirmed it in the FANGS session, which diffed each task against its r3dChkQ source.
   - Stage 1 is still running at about 3.8 h, with no retries.
   - Waiting on convFol, r3dFolQ and stage 1.
+- **14:21 — KB updated from the checked read** (workflow wf_5946ce54-923: three writers and a checker; 1c15abd).
+  - Notes: p-convergence §7, §8, §11 and a new §12 (Vg −2 V); current-status; rad-model; step-search-28v; 3d-strike-sweep; damage-model; highk-vs-sin; model-caveats; analysis-scripts; run-cost (measured small-p 2D wall times); index; vg-dependence.
+  - **Observation for Ian:** at the converged protocol B still collapses earlier at more positive Vg (onset 0.394 V at Vg +1 against 0.450 V at Vg −2; T, p 0.0016). That is the opposite of the measured trend ([[vg-dependence]]). Two biases only; no decision asked.
+  - The private paper plan has its Vg −2 V and scale-check slots drafted.
+  - Waiting on convFol 54680029, r3dFolQ 54680074 and stage 1.
