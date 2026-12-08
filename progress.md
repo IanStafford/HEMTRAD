@@ -2933,3 +2933,17 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
     - The 4-step ripple halves in Vd period and amplitude with p, so it is numerical (inference).
     - At m = 2 the contrast is "abrupt SiN collapse vs gradual hot HighK loss".
   - Decisions for Ian follow (next entry).
+- **14:04 — Decisions for Ian (from the Dec 8 checked read; asked in session and by push):**
+  - **(D) Depth at Vg −2 V.** B's depth is 3.97-5.39 dec at p 0.0016 (upper bounds), still falling with p. Options:
+    - (D1, recommended) SiN B at p 0.00078 at Vg −2 V, T + R, to 2 V: 2 tasks, about 10 CPU-h.
+    - (D2) D1 plus the 0.40 eV strike: 4 tasks; also tests the T 0.40 eV fall size.
+    - (D3) No more runs; quote 3.97-5.39 dec as upper bounds.
+  - **(E) Band-only route.** Band 1.25e18 collapses at Vg +1 V (2.66-3.85 dec, fall 0.68-0.71 V, about 0.28 V after B). The threshold is sharp between 1e18 and 1.25e18, and 1.5e18 is too deep. Options:
+    - (E1, recommended) Keep A1 and record 1.25e18 as the band-only alternative for the paper. Check it with HighK 1.25e18 (T, R) and SiN 1.25e18 at Vg −2 V (T, R), p 0.0016: 4 tasks, about 8 CPU-h.
+    - (E2) Keep A1 and close the band-only route; no runs.
+    - (E3) Switch the collapse model to band 1.25e18, after the E1 checks.
+  - **(F) Post-fall recovery** (0.8-1.1 dec by 2 V at Vg −2 V, growing as p → 0, against the target's slight creep). Options:
+    - (F1, recommended) A diagnostic run with no physics change: B at Vg −2 V, T, p 0.0016, vdCuts 1, to 2 V (1 task, about 1 CPU-h). Its cuts of filled traps, electrons, lateral field and TeTrap along the channel would show what releases the current.
+    - (F2) Note it as a model limitation only.
+    - (F3) Ian proposes a physics change.
+  - Waiting on Ian. Stage 1 (54639707 / 54639708) is still running.
