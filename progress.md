@@ -2868,3 +2868,8 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - **10:43 — Submitted convExp 54642442** (8 tasks, a1c649e, `results/20261208_convExp`, 8 GB, ee1-b).
   - Ian approved it as set up: triangles only, with the refit that holds the SiN peaks.
   - At submit, convChk 54639674, r3dChkQ 54639706 and stage-1 W 1 (54639708 tasks 1-3) were running.
+- **10:53 — SISPAD plan updated** (private `~/HEMT-paper-draft/sispad2027/plan.md`; backup `plan.md.bak-20261208`; a writer, then a verifier that checked every number against the KB). It records Ian's two Dec 8 decisions:
+  - the strikes-first framing, with the convergence series as the verification section;
+  - convExp running now (54642442).
+  - It also rewrites the outline, the figure list, the abstract draft (slots for the pending results) and the timeline.
+  - **KB:** `kb/model/damage-model.md` gains an "Exponent scan" section (m = 4 placed peaks, refit rule, SiN/HighK ratios, convExp); `kb/results/highk-vs-sin.md` gains the ratios.

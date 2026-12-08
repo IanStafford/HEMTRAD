@@ -1,7 +1,7 @@
 ---
 title: HighK vs SiN passivation
 tags: [results]
-date: 2026-12-04
+date: 2026-12-08
 ---
 # HighK vs SiN passivation
 
@@ -23,5 +23,9 @@ date: 2026-12-04
   - At Vg +1 the onset (1.3–1.7 V) comes earlier than at Vg −2 (2.3 V for y 1.0, [[trap-sensitivity]]): the current-driven ordering of [[gate-bias]].
   - All 8 tasks completed with no `GAVE UP`, in 28–66 min each.
 - **FP contact box:** every run here used the old box, which put the top of the T-gate head's drain half on the FP contact (fixed 2026-11-20, [[fp-contact-fix]]). The head/field-plate field numbers above predate that fix and were not rerun (the field-plate cuts are on the check list in [[fpfix-rerun-list]]). With the fixed contact the 28 V head-edge DC field is 8.8e5 V/cm on SiN and 5.1e5 on HighK, against 7.0e5 and 3.5e5 with the old box ([[see-plan]]).
+- **Placed damage and the exponent (2026-12-08):**
+  - On the lean mesh at m = 4 the SiN/HighK placed-damage peak ratio is 9.0 for the band and 5.2 for strike B.
+  - With converged sweeps HighK stays flat with B, B′ and the 0.40 eV strike ([[p-convergence]]).
+  - The exponent scan m = 2 / 6, with SiN peaks held, runs as convExp 54642442 ([[damage-model]]).
 
 Related: [[rad-model]], [[step-search-28v]], [[fp-contact-fix]], [[trap-sensitivity]], [[gate-bias]].

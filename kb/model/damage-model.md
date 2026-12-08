@@ -1,7 +1,7 @@
 ---
 title: Damage model (radIV damage laws)
 tags: [model, radiation, damage]
-date: 2026-12-07
+date: 2026-12-08
 source: drivers/radIV.tcl (StressFields, DamageIn), model/GaN_modelfile_masterD (TrapConc_field), model/Poisson.tcl, sweeps/params_*.txt, analysis/radparams.py (rescale_damage, R_NOV11, R_28V), progress.md
 ---
 # Damage model (`drivers/radIV.tcl`)
@@ -66,5 +66,25 @@ TrapN is the sum of the terms below. F is the field picked by `damField`, and mi
 | `trackFieldM` | | no committed params file | |
 
 The two radFine studies share a name: the Oct 24 one (job 47562303, field damage via damList, m 4 at 4e18-7.5e18) lives only in git history at commit 0fbf0ce; `archive/sweeps/params_radFine.txt` now holds the Nov 5 damSites study (job 49735196).
+
+## Exponent scan on the fixed contact (convExp, 2026-12-08)
+
+- **Why:** m = 4 is a fit with no literature support. For the SISPAD 2027 plan, Ian asked on Dec 8 to run m = 2 / 4 / 6 at once, at the converged fill step, without waiting for the rectangle scale check.
+- **Placed peaks at m = 4** (GaN, lean c3d, 28 V states; from the run summaries):
+
+  | Term | SiN peak | HighK peak | SiN/HighK | Run |
+  |---|---|---|---|---|
+  | Band, damPeak 2e17 | 1.82e18 cm⁻³ (E/5e5 = 1.736) | 2.02e17 | 9.0 | costLeanLoad 0 / 6 |
+  | Strike B, base 3.2e18 | 1.34e19 (E/5e5 = 1.430) | 2.57e18 | 5.2 | pConv 8 / convBatch 17 |
+
+- **Refit:** at each m the SiN peaks are held at their m = 4 values, so base_m = base_4 (E_SiN/5e5)^(4−m). That gives:
+  - band 6.03e17 at m = 2 and 6.63e16 at m = 6;
+  - B 6.54e18 at m = 2 and 1.56e18 at m = 6.
+- **HighK** then gets (E_HighK/E_SiN)^m times SiN. The SiN/HighK peak ratio at m = 2 / 4 / 6 is 3.0 / 9.0 / 26.9 for the band and 2.3 / 5.2 / 11.9 for B.
+- **The runs:** convExp 54642442, 8 tasks.
+  - Triangles, p 0.0016, to 4 V, Vg +1.
+  - Per m: SiN and HighK band + B, and each band alone.
+  - The m = 4 rows are pConv 8, convBatch 17 and costLeanLoad 0 / 6.
+  - Running; results go in [[p-convergence]] and [[highk-vs-sin]].
 
 Related: [[levers]], [[stress-library]], [[trap-model]], [[rad-model]], [[fp-contact-fix]].
