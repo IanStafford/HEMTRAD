@@ -2842,3 +2842,6 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
     - the rectangle half of the scale check (SiN 1e18 / 1.25e18 / 1.5e18 and HighK 1.5e18 at p 0.0016; SiN 1.25e18 and 1.5e18 at p 0.00078);
     - the rectangle half of the Vg −2 V check (convChk 3-13, labels `q_` + these).
   - Waiting on its job IDs and on convChk.
+- **10:19 — convChk resubmitted as 54639674.** The first submit (54639305) failed in 8 s on every task. I passed `PARAMS=sweeps/params_convChk.txt`, but the template prepends `sweeps/`, and I also left out `--output/--error`. Nothing ran. The stray logs are moved to `results/20261208_convChk/failed_54639305`. The resubmit uses the template's own form (`PARAMS=params_convChk.txt`, logs in `results/$RUN`).
+  - HEMTRAD-FANGS has already submitted 54639706 (17 tasks), 54639707 (2 tasks) and 54639708 (3 tasks); its job breakdown is still to come.
+  - Everything is pending on priority.
