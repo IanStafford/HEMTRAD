@@ -39,6 +39,7 @@ Studies (STUDIES, in build order; each writes sweeps/params_<name>.txt; driver r
   2026-12-07     vdStep (the Vd-step series on the lean mesh, after the G3 gate of the 3D strike sweep), pConv (option A:
                  the p-convergence series, p = Vd_step / fillIters), convBatch (the 2D batch Ian approved after it:
                  limit check, dense-strike map, HighK with dense strikes, damage-scale scan, fs5 spot checks)
+  2026-12-08     convChk (Ian's decisions on the batch read: damage-scale check, converged check at Vg -2 V)
 Each function's docstring says what the study is for. Results and job IDs are in progress.md and the KB
 (kb/results/damage-region-map.md, kb/results/step-search-28v.md, kb/results/fp-contact-fix.md).
 
@@ -1437,6 +1438,31 @@ def convBatch(fs, ld, g1):
     return rows
 
 
+
+def convChk(ld, g1):
+    """Ian's decisions on the batch read (2026-12-08): dense strikes (band 2e17 + strike B) carry the SiN collapse; a
+    damage-scale check keeps a band-only collapse open; a converged check at the measured gate bias. FLOOXS 2D,
+    triangles; the rectangle half runs in FANGS (HEMTRAD-FANGS, labels q_ + these). p = Vd_step / fillIters (4):
+      (a) scale check, no strikes, to 4 V: SiN band 1.25e18 at p 0.0016, SiN band 1.25e18 and 1.5e18 at p 0.00078
+          (convBatch has 1e18 and 1.5e18 at p 0.025 and 0.0016);
+      (b) the converged check at Vg_out -2 V, to 4 V, at p 0.00625 and 0.0016: SiN strike B (the r3dG1 line), the
+          0.40 eV strike (band 3e17) and HighK with strike B (the convBatch line);
+      (c) references at Vg_out -2 V, 0.025 V steps to 4 V: SiN and HighK pre-irradiation (r3dG1), and the no-strike
+          bands SiN 2e17, SiN 3e17 at 0.40 eV and HighK 2e17 (costLeanLoad)."""
+    base, g = by_label(ld), by_label(g1)
+    sin0, hk0 = base["cost_lean_sin_c3d_d2e17_b8e17_N0"], base["cost_lean_hk_c3d_d2e17_b8e17_N0"]
+    rows = [(f"conv_scale_dv{dv}_sin_c3d_band{x}", sin0 + f";damPeak={x};Vd_step={dv};Vd_max=4.0")
+            for dv, x in (("0.00625", "1.25e18"), ("0.003125", "1.25e18"), ("0.003125", "1.5e18"))]
+    vg = (("sin_c3d_B", g["r3dg1_sin_c3d_B_y0.600_b3.2e18"]),
+          ("sin_c3d_lev0.4_N1", base["cost_lean_sin_c3d_d3e17_b8e17_lev0.4_N1"]),
+          ("hk_c3d_B", hk0 + ";damGaussF={{0.6 0.0 0.03 3.2e18}};gaussFieldMF=4.0"))
+    for dv in ("0.025", "0.00625"):
+        rows += [(f"conv_vgm2_dv{dv}_{k}", v + f";Vg_out=-2.0;Vd_step={dv};Vd_max=4.0") for k, v in vg]
+    refs = (("sin_pre", g["r3dg1_sin_pre"]), ("hk_pre", g["r3dg1_hk_pre"]), ("sin_c3d_N0", sin0),
+            ("sin_c3d_lev0.4_N0", base["cost_lean_sin_c3d_d3e17_b8e17_lev0.4_N0"]), ("hk_c3d_N0", hk0))
+    rows += [(f"conv_vgm2_dv0.025_{k}", v + ";Vg_out=-2.0;Vd_step=0.025;Vd_max=4.0") for k, v in refs]
+    return rows
+
 # ---------------------------------------------------------------- registry, in build (and history) order
 # base sets for --show, as (name, levers)
 B1104 = ("BASE_1104", BASE_1104)
@@ -1544,6 +1570,7 @@ STUDIES = [
     Study("vdStep", vdStep, ("costLeanLoad",), base=LOADSIN),
     Study("pConv", pConv, ("costLeanLoad", "r3dG1"), base=LOADSIN),
     Study("convBatch", convBatch, ("fxFsMeshLoad", "costLeanLoad", "r3dG1"), base=LOADSIN),
+    Study("convChk", convChk, ("costLeanLoad", "r3dG1"), base=LOADSIN),
 ]
 if R_28V is not None:
     STUDIES += [Study("fx" + n[0].upper() + n[1:], fx28_study(n), (n,), base=LOADSIN) for n in FX28_ROUNDS]
