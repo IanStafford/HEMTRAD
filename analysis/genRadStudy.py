@@ -37,7 +37,8 @@ Studies (STUDIES, in build order; each writes sweeps/params_<name>.txt; driver r
                  lean mesh; S0-1, the regression of branch r3d, whose load tasks 11-12 wait on task 10)
                  r3dG1 (batch B: the FLOOXS 2D part of gate G1 on the lean mesh, with the strike pair A, B)
   2026-12-07     vdStep (the Vd-step series on the lean mesh, after the G3 gate of the 3D strike sweep), pConv (option A:
-                 the p-convergence series, p = Vd_step / fillIters)
+                 the p-convergence series, p = Vd_step / fillIters), convBatch (the 2D batch Ian approved after it:
+                 limit check, dense-strike map, HighK with dense strikes, damage-scale scan, fs5 spot checks)
 Each function's docstring says what the study is for. Results and job IDs are in progress.md and the KB
 (kb/results/damage-region-map.md, kb/results/step-search-28v.md, kb/results/fp-contact-fix.md).
 
@@ -1391,6 +1392,51 @@ def pConv(ld, g1):
     return rows
 
 
+def convBatch(fs, ld, g1):
+    """The 2D batch after the p-convergence series (Ian approved 2026-12-07: adopt the converged protocol, run this batch,
+    decide the damage scale after its scan, re-target 3D stage 1 after it). FLOOXS 2D, triangles; the rectangle half runs
+    in FANGS (HEMTRAD-FANGS). p = Vd_step / fillIters (fillIters 4 throughout):
+      (a) limit check at Vd_step 0.003125 (p 0.00078) to 4 V: N1, N2, the 0.40 eV N1, strike B (r3dG1 line), the 28 V
+          stress-only model (N0 line with damPeak 6e17);
+      (b) dense-strike map at 0.025 V steps (p 0.00625, the planned stage-1 protocol) to 2 V on the r3dG1 base (LOAD_FAST):
+          y 0.485 / 0.55 / 0.60 um x base 1.6e18 / 2.4e18 / 3.2e18 (includes B = y 0.60 at 3.2e18 and B' = y 0.485 at
+          1.6e18), plus B + B'; and B' and B + B' at 0.00625 V steps (p 0.0016);
+      (c) HighK with strike B, strike B' and the 0.40 eV strike (band 3e17), at 0.00625 V steps to 4 V;
+      (d) damage-scale scan without strikes at 0.1 and 0.00625 V steps to 4 V: SiN band 7e17, 1e18, 1.5e18 and HighK
+          band 1e18, 1.5e18 (the costLeanLoad N0 lines with damPeak changed);
+      (e) fs5 spot checks: the stress-only band 6e17 at 0.1 V steps to 4 V and at 0.00625 V steps to 2.5 V, and N1 at
+          0.00625 V steps to 2.5 V (the fxFsMeshLoad lines)."""
+    base, fsb, g = by_label(ld), by_label(fs), by_label(g1)
+    rows = []
+    lim = (("N1", base["cost_lean_sin_c3d_d2e17_b8e17_N1"]), ("N2", base["cost_lean_sin_c3d_d2e17_b8e17_N2"]),
+           ("lev0.4_N1", base["cost_lean_sin_c3d_d3e17_b8e17_lev0.4_N1"]), ("B", g["r3dg1_sin_c3d_B_y0.600_b3.2e18"]),
+           ("band6e17", base["cost_lean_sin_c3d_d2e17_b8e17_N0"] + ";damPeak=6e17"))
+    rows += [(f"conv_lim_dv0.003125_sin_c3d_{k}", v + ";Vd_step=0.003125;Vd_max=4.0") for k, v in lim]
+    n1 = swap(base[R3D_BASE], R3D_STRIKE, "")
+    for y in ("0.485", "0.55", "0.6"):
+        for nb in ("1.6e18", "2.4e18", "3.2e18"):
+            rows.append((f"conv_map_dv0.025_sin_c3d_y{y}_b{nb}",
+                         f"{n1};damGaussF={{{{{y} 0.0 0.03 {nb}}}}};{LOAD_FAST};Vd_step=0.025;Vd_max=2.0"))
+    bbp = "{0.6 0.0 0.03 3.2e18} {0.485 0.0 0.03 1.6e18}"
+    rows.append(("conv_map_dv0.025_sin_c3d_BBp", f"{n1};damGaussF={{{bbp}}};{LOAD_FAST};Vd_step=0.025;Vd_max=2.0"))
+    rows.append(("conv_map_dv0.00625_sin_c3d_Bp",
+                 f"{n1};damGaussF={{{{0.485 0.0 0.03 1.6e18}}}};{LOAD_FAST};Vd_step=0.00625;Vd_max=2.0"))
+    rows.append(("conv_map_dv0.00625_sin_c3d_BBp", f"{n1};damGaussF={{{bbp}}};{LOAD_FAST};Vd_step=0.00625;Vd_max=2.0"))
+    hk0, hk1 = base["cost_lean_hk_c3d_d2e17_b8e17_N0"], base["cost_lean_hk_c3d_d2e17_b8e17_N1"]
+    rows += [("conv_hk_dv0.00625_hk_c3d_B", hk0 + ";damGaussF={{0.6 0.0 0.03 3.2e18}};gaussFieldMF=4.0;Vd_step=0.00625;Vd_max=4.0"),
+             ("conv_hk_dv0.00625_hk_c3d_Bp", hk0 + ";damGaussF={{0.485 0.0 0.03 1.6e18}};gaussFieldMF=4.0;Vd_step=0.00625;Vd_max=4.0"),
+             ("conv_hk_dv0.00625_hk_c3d_lev0.4_N1", hk1 + ";damPeak=3e17;trapLevel=0.40;Vd_step=0.00625;Vd_max=4.0")]
+    for dv in ("0.1", "0.00625"):
+        rows += [(f"conv_scale_dv{dv}_sin_c3d_band{x}", base["cost_lean_sin_c3d_d2e17_b8e17_N0"] + f";damPeak={x};Vd_step={dv};Vd_max=4.0")
+                 for x in ("7e17", "1e18", "1.5e18")]
+        rows += [(f"conv_scale_dv{dv}_hk_c3d_band{x}", hk0 + f";damPeak={x};Vd_step={dv};Vd_max=4.0") for x in ("1e18", "1.5e18")]
+    fs0 = fsb["fx_fsm_sin_fs5_d2e17_b8e17_N0"] + ";damPeak=6e17"
+    rows += [("conv_fs5_dv0.1_sin_fs5_band6e17", fs0 + ";Vd_step=0.1;Vd_max=4.0"),
+             ("conv_fs5_dv0.00625_sin_fs5_band6e17", fs0 + ";Vd_step=0.00625;Vd_max=2.5"),
+             ("conv_fs5_dv0.00625_sin_fs5_N1", fsb["fx_fsm_sin_fs5_d2e17_b8e17_N1"] + ";Vd_step=0.00625;Vd_max=2.5")]
+    return rows
+
+
 # ---------------------------------------------------------------- registry, in build (and history) order
 # base sets for --show, as (name, levers)
 B1104 = ("BASE_1104", BASE_1104)
@@ -1497,6 +1543,7 @@ STUDIES = [
     Study("r3dG1", r3dG1, ("fpFixPre", "costLeanLoad"), base=LOADSIN),
     Study("vdStep", vdStep, ("costLeanLoad",), base=LOADSIN),
     Study("pConv", pConv, ("costLeanLoad", "r3dG1"), base=LOADSIN),
+    Study("convBatch", convBatch, ("fxFsMeshLoad", "costLeanLoad", "r3dG1"), base=LOADSIN),
 ]
 if R_28V is not None:
     STUDIES += [Study("fx" + n[0].upper() + n[1:], fx28_study(n), (n,), base=LOADSIN) for n in FX28_ROUNDS]
