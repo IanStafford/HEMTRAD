@@ -291,6 +291,8 @@ After stage 1: a progress entry and a notification with f_eff, the onsets and th
 - **G1 cases in FANGS 2D (r3dG1 54546990, triangles): pass,** equal to FLOOXS 54379369 (largest difference 2.7e-6 mA/mm, where the current has collapsed to about 2e-4); every drop identical, also where LOAD_FAST made the retry path differ.
 - **Vd-step sensitivity (HEMTRAD-FANGS, local 2D N1 at Vd_step 0.05):** the drop becomes 287.6 → 235.1 mA/mm instead of 283.1 → 179.5 at 0.1 V, so the collapse depth also moves with the Vd step, by more than the 3D-2D gap. Known qualitatively ([[retry-bisection]], [[run-cost]]: post-collapse Id depends on step history); first quantified on the current model.
 
+**p-convergence series (2026-12-07; pConv 54551690 on triangles, FANGS r3dPquad 54551704 on rectangles; figures `figures/rad/fpfix/pconv_series.png`, `pconv_tri_quad.png`).** Strike A's (N1) full-width drop shrinks to a residual dip (rectangles 139 / 55 / 29 mA/mm at p 0.025 / 0.00625 / 0.0016, extrapolated about 16-20), so a half-width A would measure a protocol artifact. Strike B keeps an abrupt fall of about 90 mA/mm at 0.38-0.41 V at every p on both element types (depth and recovery not converged); the 0.40 eV strike falls steeply at 0.43-0.47 V. On rectangles at p 0.00625, B's and the 0.40 eV strike's onsets and fall sizes match p 0.0016 within about 0.01 V and 4 mA/mm. 3D cost scales with Newton iterations, about 1.8x per halving of the step. Stage 1's strike choice and p are with Ian.
+
 ## First steps (done)
 
 Branch r3d written and merged (c7e7486, Dec 5); batch A Dec 5; port spec sent (to HEMTRAD-FANGS on Dec 7); S0-3 passed Dec 7; batch B submitted Dec 7.

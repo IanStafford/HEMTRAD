@@ -1,7 +1,7 @@
 ---
 title: Stepped collapse at the 28 V stress (fixed-contact remakes, field-scaled strikes, mesh checks)
 tags: [results, rad-model, strikes]
-date: 2026-12-06
+date: 2026-12-07
 source: progress.md 2026-11-17 to 2026-12-06; commits b8f8497, f770289, 92b11c7, bb531c0, 321ae69, 992ea67, 5a7f2ef, 55bbe89. Fixed contact - fpFixScale28 52354341/52385669, fpFixScale28b 52585664, 28 V remakes 52610347-52610365, fxFieldStrike1 52761027, data pack 52800059 and 53609574, fxFsMeshStress 54018785, fxFsMeshResume 54243913, fxFsMeshLoad 54018786 (fs2p5 read by workflow wf_dc9e3342-36b). Old box - rad28strikeL 51763582, radStepA-K, radStepM 52044406, radStepM2 52072550, meshChkStress 51883722, meshChkLoad 51939191/51939192; test register https://claude.ai/artifact/QEhm71DSp92bNCYGRHNXTm
 ---
 # Stepped SiN collapse at the 28 V stress with ion strikes
@@ -10,8 +10,9 @@ Goal set by Ian on 2026-11-17: reproduce stepped Id-Vd curves at the 28 V stress
 
 **Two geometries.** Everything from 2026-11-24 on runs on the fixed FP contact box ([[fp-contact-fix]]) with the 28 V stress damage scale `damPeak` 6e17 (`R_28V` = 0.4 times the old 1.5e18; fpFixScale28b 52585664). The remakes keep the old labels with an `fx_` prefix. The stress scale in a label (p1.5 = 6e17) and the density of a field-scaled strike are the pre-fix values, and the runs used 0.4 times them; plain strike densities are as labelled. The rounds of 2026-11-17 to 11-20 ran on the old box at scale 1.5e18; they are kept below as history ("Old FP box"), each with its fixed-contact remake.
 
-## Current answer (2026-12-06, fixed contact)
+## Current answer (2026-12-07, fixed contact)
 
+- **Converged-protocol check (2026-12-07; vdStep 54545785, pConv 54551690, FANGS r3dPquad 54551704; [[model-caveats]]):** every result below was computed at p = Vd_step / fillIters = 0.025 V per fill pass, and the drops depend on p. At p 0.0016 (lean mesh, triangles and rectangles) the accepted stress-only drop and the field-scaled one- and two-strike drops vanish or shrink to residual dips of about 5-20 mA/mm; only dense or deep-trap damage (strike B, the 0.40 eV strike) still falls abruptly, with depths not converged. HighK flat and the onsets of the surviving falls are unchanged. So the statements below about drop presence and depth hold for the p 0.025 protocol only.
 - **Plain strikes give a SiN staircase that survives the mesh** (2026-11-25): trap 0.40 eV with 7e18 strikes gives 1 / 2 / 3 drops for 1 / 2 / 3 strikes on both the 5 nm (m5fix) and the 2.5 nm (m2p5) mesh; trap 0.30 eV with 8e18 gives 1 / 2 / 3 at 2.5 nm and 2 / 3 / 3 at 5 nm. Stress damage alone gives one drop. Figure `figures/rad/fpfix/step_series_fixed.png`.
 - **But HighK also drops with plain strikes.** No strike density gives SiN extra steps with HighK flat (contrast analysis 2026-11-25, `figures/rad/fpfix/contrast_density.png`). HighK at 0.40 eV / 7e18 on the 5 nm mesh steps like SiN: 1 / 2 / 3 drops for 1 / 2 / 3 strikes, flat without strikes (data-pack check 52800059).
 - **Field-scaled strikes give the deck contrast but no staircase** (fxFieldStrike1 52761027): HighK is flat in all 36 runs; SiN has one drop in most runs and two only with a single dense strike (base 8e17). Two or three strikes inside y 0.47-0.65 µm act as one pocket.
