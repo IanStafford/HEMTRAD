@@ -2792,7 +2792,7 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 
 - **09:40 — HPG master was down; Ian asked to reconnect: `bin/hpg_reconnect.sh` run once, approved.** The batch waiter had stopped with the previous session.
 - **convBatch 54566907 (33 tasks, FLOOXS triangles) and r3dBatchQ 54567288 (11 tasks, FANGS rectangles): all COMPLETED, logs clean** (every task `RADIV DONE` at its Vd_max; no give-ups, failed retries, Tcl errors or cores; FANGS no retries). Longest: the fs5 runs at 0.00625 V steps, 3.8 and 4.2 h. rsynced to `results/20261207_convBatch` and `results/fangs_r3d/20261207_r3dBatchQ`. Next: the checked read (limit check, dense-strike map, HighK with dense strikes, damage-scale scan, fs5), then Ian's decisions on the damage scale and the re-targeted stage 1.
-- **10:15 — Checked read of the batch (workflow wf_accb8cb6-87c: limit, map and scale analysts, each checked by a skeptic that recomputed every number; synthesis).** All 44 batch logs and every reference run used are clean. Drops are compared by drawdown (largest fall from the running maximum). T = triangles (FLOOXS), R = rectangles (FANGS init_2d=quad = the 3D slice), p = Vd_step / 4, Vg +1 V, cut at 4 V. Figures updated (`figures/rad/fpfix/pconv_series.png`, `pconv_tri_quad.png`, 6f99397).
+- **10:09 — Checked read of the batch (workflow wf_accb8cb6-87c: limit, map and scale analysts, each checked by a skeptic that recomputed every number; synthesis).** All 44 batch logs and every reference run used are clean. Drops are compared by drawdown (largest fall from the running maximum). T = triangles (FLOOXS), R = rectangles (FANGS init_2d=quad = the 3D slice), p = Vd_step / 4, Vg +1 V, cut at 4 V. Figures updated (`figures/rad/fpfix/pconv_series.png`, `pconv_tri_quad.png`, 6f99397).
   - **Limit check, p 0.00078 (convBatch 0-4, r3dBatchQ 0-4):**
     - The stress-only band 6e17 is gone as a drop: drawdown 3.6 (T) / 8.0 (R) mA/mm, and the sub-grid rule finds nothing on either.
     - N1 and N2 are residual dips, 10.9 / 24.2 and 13.5 / 31.2, still shrinking. They are upper bounds; the extrapolated limits drift.
@@ -2809,7 +2809,7 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
     - Partial falls: y 0.60 at 2.4e18 (0.575 V, 1.1 decades) and B′ (0.70 V).
     - Residual dip: y 0.60 at 1.6e18 (31).
     - **B′ is not converged**: 173 / 120 / 80 at p 0.025 / 0.00625 / 0.0016.
-    - Full-width B+B′ gives one collapse at 0.425-0.475 V (convBatch 14, 16, r3dBatchQ 6). It is not a coupling bound for the half-width pair, which has twice less damage.
+    - Full-width B+B′ gives one collapse at 0.425-0.475 V (convBatch 14, 16, r3dBatchQ 6). It is not a coupling bound for the half-width pair: it carries twice the pair's damage.
   - **HighK with B, B′ and the 0.40 eV strike, p 0.0016 (convBatch 17-19, r3dBatchQ 8-10):** no drop on T or R. Loss at 4 V against pre is 14 / 7 / 8%; B is a gradual knee, and above 4 V is untested.
   - **Damage-scale scan (T only, p 0.0016, convBatch 25-29):**
     - SiN 7e17: a gradual 19 mA/mm dip.
