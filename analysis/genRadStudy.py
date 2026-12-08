@@ -41,6 +41,7 @@ Studies (STUDIES, in build order; each writes sweeps/params_<name>.txt; driver r
                  limit check, dense-strike map, HighK with dense strikes, damage-scale scan, fs5 spot checks)
   2026-12-08     convChk (Ian's decisions on the batch read: damage-scale check, converged check at Vg -2 V)
                  convExp (the exponent scan m = 2 / 6 for the SISPAD 2027 plan, SiN peaks held at m = 4)
+                 convExpChk (HighK band + B at m = 2 at p 0.00078: robustness of the hot HighK curve)
 Each function's docstring says what the study is for. Results and job IDs are in progress.md and the KB
 (kb/results/damage-region-map.md, kb/results/step-search-28v.md, kb/results/fp-contact-fix.md).
 
@@ -1493,6 +1494,15 @@ def convExp(ld, g1):
                  (f"conv_exp_m{m}_hk_c3d_N0", hk0 + lev + stp)]
     return rows
 
+
+def convExpChk(ex):
+    """Robustness of the one hot HighK curve of the exponent scan (Ian, 2026-12-08, after the convExp read): HighK band
+    + strike B at m = 2 (convExp task 1; Te 735 K at 2 V, a 36.5% gradual loss at 2 V, no drop) at the next finer p,
+    0.00078 (0.003125 V steps x 4), on triangles, to 4 V. The rectangle run at p 0.0016 is the FANGS half
+    (q_conv_exp_m2_hk_c3d_B, HEMTRAD-FANGS). Same line as convExp task 1 with only Vd_step changed."""
+    e = by_label(ex)
+    return [("conv_expchk_dv0.003125_m2_hk_c3d_B", e["conv_exp_m2_hk_c3d_B"] + ";Vd_step=0.003125")]
+
 # ---------------------------------------------------------------- registry, in build (and history) order
 # base sets for --show, as (name, levers)
 B1104 = ("BASE_1104", BASE_1104)
@@ -1602,6 +1612,7 @@ STUDIES = [
     Study("convBatch", convBatch, ("fxFsMeshLoad", "costLeanLoad", "r3dG1"), base=LOADSIN),
     Study("convChk", convChk, ("costLeanLoad", "r3dG1"), base=LOADSIN),
     Study("convExp", convExp, ("costLeanLoad", "r3dG1"), base=LOADSIN),
+    Study("convExpChk", convExpChk, ("convExp",), base=LOADSIN),
 ]
 if R_28V is not None:
     STUDIES += [Study("fx" + n[0].upper() + n[1:], fx28_study(n), (n,), base=LOADSIN) for n in FX28_ROUNDS]

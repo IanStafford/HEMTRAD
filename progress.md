@@ -2891,3 +2891,4 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - So the SiN onset and depth trends with m are confounded with the refit.
   - Band alone: a smooth loss with no drop on both decks at every m (SiN 10.8 / 8.7 / 7.9% at 2 V).
   - KB updated: damage-model, highk-vs-sin, p-convergence §7, current-status, analysis-scripts.
+- **12:00 — Ian (Dec 8): run the HighK m = 2 robustness check.** It is HighK band + B at m = 2 (convExp task 1), on triangles at p 0.00078 (study convExpChk, 1 task) and on rectangles at p 0.0016 (FANGS). Not chosen: the exact-B refit rerun.
