@@ -1,7 +1,7 @@
 ---
 title: HEMTRAD knowledge base
 tags: [moc]
-date: 2026-12-07
+date: 2026-12-08
 ---
 # HEMTRAD knowledge base
 
@@ -11,7 +11,7 @@ Second brain for the FLOOXS model of radiation effects in an AlGaN/GaN HEMT (HfO
 
 ## Start here
 - [[project-goal]] — what we are trying to reproduce, in both phases
-- [[current-status]] — where the work stands: what runs on HPG, decisions open for Ian, the current answer on each topic
+- [[current-status]] — where the work stands: what runs on HPG, Ian's decisions and what still waits on him, the current answer on each topic
 - [[glossary]] — terms, symbols and run names (Run F, deep/medium/shallow, strike, pocket, stress library, m5fix …)
 
 ## Device
@@ -29,7 +29,7 @@ Second brain for the FLOOXS model of radiation effects in an AlGaN/GaN HEMT (HfO
 - [[levers]] — every model/driver knob and its default
 - [[model-caveats]] — what the model leaves out or gets wrong, including what was and was not rerun on the fixed FP contact
 - [[3d-plan]] — 3D slice of the gate width: FLOOXS support, phases, the brick-gradient fix, results (Nov 12-18; parked, old FP box)
-- [[3d-strike-sweep]] — plan for the 3D strike sweep (Dec 5): partial-width, location, depth and multiple half-width strikes on FANGS, validation gates, cost, Ian's decisions
+- [[3d-strike-sweep]] — plan for the 3D strike sweep (Dec 5): partial-width, location, depth and multiple half-width strikes on FANGS, validation gates, cost, Ian's decisions; stage 1 re-targeted to B and the 0.40 eV strike and submitted Dec 8 (54639707 / 54639708)
 - [[fangs-port-spec]] — what the HEMTRAD-FANGS agent builds so FANGS runs the accepted 2D model in 3D (Dec 5): every lever with its value and source, the c3d mesh and z rule, the C1 strike entry, the FP box, the 2D-to-3D stress copy, the bias protocol, the output file contract (IdVd, z profiles; stripe currents skipped for now, Ian Dec 7), HPG-home runs, gates S0-3 / G2a / G2b / G3 and the lean-mesh FLOOXS references (54341307); its open points settled on Dec 5
 
 ## FLOOXS (the simulator, `~/flooxs`)
@@ -67,7 +67,8 @@ Rad-era runs submitted after the fix (2026-11-20 afternoon, commit 591715e) use 
 - [[fpfix-rerun-list]] — every figure and published page that predates the FP fix, with its status: current results remade (all done), superseded models marked pre-fix, check families (calibration done, the rest not run)
 - [[step-search-28v]] — stepped SiN collapse at the 28 V stress with strikes, on the fixed contact: the plain-strike staircase that survives 5 / 2.5 nm but also drops HighK, field-scaled strikes (fxFieldStrike1, the data pack), the fs5 / fs2p5 mesh check; the old-box rounds S, A-K, M (Nov 17-20) as history
 - [[step-mechanism]] — why the strike curves step: each damaged pocket switches at ~0.5 V across it (barrier traps fill with hot electrons); pockets in series share the drain voltage (Nov 19; re-checked on the fixed contact Dec 3: 0.46-0.60 V)
-- [[rad-model]] — pre/post-irradiation model, HPD vs SiN (qualitative): the current model on the fixed contact (28 V stress, damPeak 6e17), the data-pack model, superseded versions and the dated history
+- [[p-convergence]] — converged sweep protocol (Dec 7-8): the collapse depends on p = Vd_step/fillIters (every earlier result used p 0.025); limit tables down to p 0.00078 on triangles and rectangles (vdStep, pConv, r3dPquad, convBatch, r3dBatchQ); what converges (onsets, dense fall sizes) and what does not (dips, depths, floors, recovery); the element-type bracket, the dense-strike map, HighK with dense damage, the damage-scale scan, fs5; how to quote numbers; Ian's Dec 8 decisions (dense strikes carry the SiN collapse, with a damage-scale check alongside; 3D stage 1 as planned; a converged Vg −2 V check) and the queued checks (convChk 54639674, r3dChkQ 54639706, stage 1 54639707 / 54639708)
+- [[rad-model]] — pre/post-irradiation model, HPD vs SiN (qualitative): the current model on the fixed contact (28 V stress; since Dec 8 the SiN collapse is carried by band 2e17 + dense strike B, and the damPeak 6e17 stress-only fit is a p 0.025 record), the data-pack model, superseded versions and the dated history
 - [[damage-region-map]] — what damage in each device region does, one to five sites (Nov 2026; placed damage, old FP box, not rerun)
 - [[ron-increase]] — Ron rise after biased irradiation: candidates and simulations (Nov 2026; old FP box, not rerun)
 - [[see-plan]] — single-event transient (ion strike): method as run and results (Oct 29 – Nov 25), with the fixed-contact strike maps, the field during a strike and the gate-only control

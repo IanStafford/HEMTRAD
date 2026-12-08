@@ -2853,3 +2853,6 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
     - **54639707** (`20261208_r3dS1a`, 32 GB, 2 d): task 0 = S1-1, B half-width, W 0.25, 0.025 V steps; task 4 = S1-5, the same at 0.00625 V steps.
     - **54639708** (`20261208_r3dS1b`, 64 GB, 2 d): tasks 1-3 = S1-2 (B half-width, W 1), S1-3 (0.40 eV strike half-width, W 1) and S1-4 (B on one half and B′ on the other, W 1), all at 0.025 V steps.
   - HEMTRAD-FANGS keeps ~/HEMTRAD read-only and will report each job with its task check. I rsync from HPG.
+- **10:31 — KB updated with the verified batch read and Ian's Dec 8 decisions** (workflows wf_8fa3c5d2-925 and wf_61db86cd-9b1: a writer per note, a checker that re-verified every number against the read, then a cross-note consistency pass).
+  - New note [[p-convergence]] (`kb/results/p-convergence.md`): what p is, the runs, the limit tables, convergence per quantity, element type, the dense-strike map, HighK with dense damage, the scale scan, fs5, how to quote numbers under the converged protocol, and the Dec 8 decisions and jobs.
+  - Updated: current-status, model-caveats, run-cost, step-search-28v, rad-model (collapse model = band 2e17 + B; the 6e17 band is kept as the p 0.025 record), 3d-strike-sweep (stage-1 jobs and task map), fangs-port-spec and index.

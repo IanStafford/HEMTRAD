@@ -1,8 +1,8 @@
 ---
 title: Stepped collapse at the 28 V stress (fixed-contact remakes, field-scaled strikes, mesh checks)
 tags: [results, rad-model, strikes]
-date: 2026-12-07
-source: progress.md 2026-11-17 to 2026-12-06; commits b8f8497, f770289, 92b11c7, bb531c0, 321ae69, 992ea67, 5a7f2ef, 55bbe89. Fixed contact - fpFixScale28 52354341/52385669, fpFixScale28b 52585664, 28 V remakes 52610347-52610365, fxFieldStrike1 52761027, data pack 52800059 and 53609574, fxFsMeshStress 54018785, fxFsMeshResume 54243913, fxFsMeshLoad 54018786 (fs2p5 read by workflow wf_dc9e3342-36b). Old box - rad28strikeL 51763582, radStepA-K, radStepM 52044406, radStepM2 52072550, meshChkStress 51883722, meshChkLoad 51939191/51939192; test register https://claude.ai/artifact/QEhm71DSp92bNCYGRHNXTm
+date: 2026-12-08
+source: progress.md 2026-11-17 to 2026-12-08; commits b8f8497, f770289, 92b11c7, bb531c0, 321ae69, 992ea67, 5a7f2ef, 55bbe89. Converged protocol - vdStep 54545785, pConv 54551690, FANGS r3dPquad 54551704, convBatch 54566907, FANGS r3dBatchQ 54567288 (checked read wf_accb8cb6-87c); queued 2026-12-08 - convChk 54639674, FANGS r3dChkQ 54639706. Fixed contact - fpFixScale28 52354341/52385669, fpFixScale28b 52585664, 28 V remakes 52610347-52610365, fxFieldStrike1 52761027, data pack 52800059 and 53609574, fxFsMeshStress 54018785, fxFsMeshResume 54243913, fxFsMeshLoad 54018786 (fs2p5 read by workflow wf_dc9e3342-36b). Old box - rad28strikeL 51763582, radStepA-K, radStepM 52044406, radStepM2 52072550, meshChkStress 51883722, meshChkLoad 51939191/51939192; test register https://claude.ai/artifact/QEhm71DSp92bNCYGRHNXTm
 ---
 # Stepped SiN collapse at the 28 V stress with ion strikes
 
@@ -10,15 +10,34 @@ Goal set by Ian on 2026-11-17: reproduce stepped Id-Vd curves at the 28 V stress
 
 **Two geometries.** Everything from 2026-11-24 on runs on the fixed FP contact box ([[fp-contact-fix]]) with the 28 V stress damage scale `damPeak` 6e17 (`R_28V` = 0.4 times the old 1.5e18; fpFixScale28b 52585664). The remakes keep the old labels with an `fx_` prefix. The stress scale in a label (p1.5 = 6e17) and the density of a field-scaled strike are the pre-fix values, and the runs used 0.4 times them; plain strike densities are as labelled. The rounds of 2026-11-17 to 11-20 ran on the old box at scale 1.5e18; they are kept below as history ("Old FP box"), each with its fixed-contact remake.
 
-## Current answer (2026-12-07, fixed contact)
+## Current answer (2026-12-08, fixed contact)
 
-- **Converged-protocol check (2026-12-07; vdStep 54545785, pConv 54551690, FANGS r3dPquad 54551704; [[model-caveats]]):** every result below was computed at p = Vd_step / fillIters = 0.025 V per fill pass, and the drops depend on p. At p 0.0016 (lean mesh, triangles and rectangles) the accepted stress-only drop and the field-scaled one- and two-strike drops vanish or shrink to residual dips of about 5-20 mA/mm; only dense or deep-trap damage (strike B, the 0.40 eV strike) still falls abruptly, with depths not converged. HighK flat and the onsets of the surviving falls are unchanged. So the statements below about drop presence and depth hold for the p 0.025 protocol only.
+- **Converged-protocol check (2026-12-07/08; full tables in [[p-convergence]], see also [[model-caveats]]).** Every result below was computed at p = Vd_step / fillIters = 0.025 V per fill pass (0.1 V steps, 4 passes), and the drops depend on p. Ian adopted the converged protocol for quoted numbers on Dec 7.
+  - Terms: T = triangles (FLOOXS), R = rectangles (FANGS init_2d=quad, equal to the 3D slice). Lean mesh, Vg +1 V. Drops are compared by drawdown, the largest fall from the running maximum.
+  - Strikes: N1 / N2 are the field-scaled one- and two-strike lines (8e17 on the band 2e17). B is one dense strike at y 0.60 µm, 3.2e18; B′ is one at y 0.485 µm, 1.6e18 ([[3d-strike-sweep]]). The 0.40 eV strike is N1 at trap 0.40 eV on the band 3e17.
+  - **Limit check at p 0.00078 (convBatch 54566907 and r3dBatchQ 54567288, tasks 0-4):**
+    - The stress-only band 6e17 drop is gone: drawdown 3.6 (T) / 8.0 (R) mA/mm, and the sub-grid rule finds no drop on either. On R the 8.0 sits at the rule's 8 mA/mm threshold, and its limit is only known to be at most 8.0.
+    - N1 and N2 are residual dips of 10.9 / 24.2 and 13.5 / 31.2 mA/mm (T / R). They are still shrinking, so these are upper bounds.
+    - B's fall is converged (92.6 / 91.1 mA/mm, onset 0.397 / 0.378 V). Its depth is not: 2.96 / 4.42 decades are upper bounds, still falling about 0.3 per halving of p.
+    - Correction: the Dec 7 readings "none at p 0.0016" for N1 (T) and the stress-only band (R) were artifacts of the native-grid rule. On the 0.1 V sub-grid they are 12.2 and 8.9 mA/mm.
+  - **HighK with dense strikes (convBatch 17-19, r3dBatchQ 8-10, p 0.0016):** no drop with B, B′ or the 0.40 eV strike, on T or R. The loss against pre at 4 V is 14 / 7 / 8%; for B it is a gradual knee. Above 4 V is untested.
+  - **Damage scale (T only):** the deep-collapse threshold rose to between 1e18 and 1.5e18 (28 V damage scale section below). Ian decided on Dec 8 (Decision A, progress.md 10:13): dense strikes carry the SiN collapse (band 2e17 + B), and a damage-scale check runs alongside (queued; its runs are in the 28 V damage scale section below).
+  - **Vg −2 V (Decision C, Dec 8):** no converged-protocol run at the target Vg −2 V yet. Queued:
+    - SiN B, the 0.40 eV strike and HighK B at p 0.00625 and 0.0016: convChk 54639674 tasks 3-8 (T), r3dChkQ 54639706 tasks 6-11 (R);
+    - references at 0.025 V steps (SiN and HighK pre; no-strike SiN 2e17, SiN 3e17 at 0.40 eV, HighK 2e17): convChk 9-13, r3dChkQ 12-16.
+    - Still open (not chosen on Dec 8): finer-p runs of the map candidates (y 0.55 at 1.6e18, y 0.485 at 2.4e18) and the missing R references (B′, B+B′, 0.40 eV no-strike at p 0.0016).
+  - **fs5:** within about 1.5% of lean at small p (mesh-check section below).
+  - **Still holds below:**
+    - HighK flat, now also with dense strikes, on both element types.
+    - The onsets of the surviving falls (B, the 0.40 eV strike), converged within 0.03 V at p ≤ 0.00625.
+    - The lean mesh reproduces the library scan at p 0.025.
+  - **Holds for the p 0.025 protocol only:** the presence and depth of the stress-only band drop, and of the N1 and N2 drops. The other drop counts and sizes below (plain-strike staircases, data pack, mesh series) were not rerun at small p, except the fs5 spot checks.
 - **Plain strikes give a SiN staircase that survives the mesh** (2026-11-25): trap 0.40 eV with 7e18 strikes gives 1 / 2 / 3 drops for 1 / 2 / 3 strikes on both the 5 nm (m5fix) and the 2.5 nm (m2p5) mesh; trap 0.30 eV with 8e18 gives 1 / 2 / 3 at 2.5 nm and 2 / 3 / 3 at 5 nm. Stress damage alone gives one drop. Figure `figures/rad/fpfix/step_series_fixed.png`.
 - **But HighK also drops with plain strikes.** No strike density gives SiN extra steps with HighK flat (contrast analysis 2026-11-25, `figures/rad/fpfix/contrast_density.png`). HighK at 0.40 eV / 7e18 on the 5 nm mesh steps like SiN: 1 / 2 / 3 drops for 1 / 2 / 3 strikes, flat without strikes (data-pack check 52800059).
 - **Field-scaled strikes give the deck contrast but no staircase** (fxFieldStrike1 52761027): HighK is flat in all 36 runs; SiN has one drop in most runs and two only with a single dense strike (base 8e17). Two or three strikes inside y 0.47-0.65 µm act as one pocket.
 - **The data pack uses the field-scaled model** (Ian, 2026-11-30). Its 8 curves (6 from job 53609574, 2 run locally) equal the study runs to 0.0000 mA/mm (N1-3 = fxFieldStrike1, N0 = fpFixScale28; details below): SiN 0 / 2 / 1 / 1 drops for 0-3 strikes, HighK flat.
 - **Mesh check of the field-scaled strikes: done (fs5 2026-12-05, fs2p5 2026-12-06).** On fs2p5 (2.5 nm at the strikes) the single-strike second drop is gone (no late fall of 8 mA/mm or more; the late loss shrinks 98 → 55 → 14 mA/mm from the library mesh to 5 to 2.5 nm), and the first drop keeps its onset in every case. Its size converges for near-full collapses (2 strikes, trap 0.40) but not for the partial 1-strike drop (131 → 105 → 90 mA/mm). The 28 V field (within 0.03%) and the integrated placed damage (within 0.5%) agree on all three meshes; damage peaks agree within about 1% and local values within a few percent. Details in the mesh-check section below.
-- **Accepted (Ian):** the 2D results on 2026-12-05; on 2026-12-06 the unconverged 1-strike drop depth (131 / 105 / 90 mA/mm on library / fs5 / fs2p5) as is, recorded as at least 14% too deep on 5 nm, with no refinement series, because the onsets and counts are converged. Next step: the 3D strike sweep ([[3d-strike-sweep]]).
+- **Accepted (Ian):** the 2D results on 2026-12-05; on 2026-12-06 the unconverged 1-strike drop depth (131 / 105 / 90 mA/mm on library / fs5 / fs2p5) as is, recorded as at least 14% too deep on 5 nm, with no refinement series, because the onsets and counts are converged. Next step: the 3D strike sweep ([[3d-strike-sweep]]). Its stage 1 was re-targeted after the 2D batch, and Ian approved it as planned on Dec 8 (Decision B, progress.md 10:13). It is queued as FANGS 54639707 (S1-1, S1-5) and 54639708 (S1-2 to S1-4).
 - **fs5 (2026-12-05, all 8 fs5 tasks):** with the strike on a true 5 nm mesh the first drop holds (same voltage, similar size) but the second does not: the library's 6.8-8.0 V drop is gone, replaced by two drops of about 25 mA/mm at 10.1-12.0 V (trap 0.30), and the trap 0.40 case keeps only its first drop. 0, 2 and 3 strikes give the same drops as the library mesh (same count and onset; after the 3-strike drop 149 vs 128 mA/mm); HighK stays flat (961 mA/mm, within 0.1 mA/mm of the library curves, stopping at the same voltages). So the field-scaled model gives SiN one mesh-robust drop and HighK flat; fs2p5 (2.5 nm, 2026-12-06, bullet above) confirms it. Section below, `figures/rad/fpfix/fsmesh_check.png` (`analysis/plot_fxFsMesh.py`).
 - Every old-box round below was remade on the fixed contact, except rad28strike (Nov 15, superseded by round S) and round E's three rows on the 30 V state (vs30).
 
@@ -26,7 +45,27 @@ Goal set by Ian on 2026-11-17: reproduce stepped Id-Vd curves at the 28 V stress
 
 ### 28 V damage scale (fpFixScale28 52354341 / 52385669, fpFixScale28b 52585664)
 
-SiN stress-only at 6e17 is the fixed-contact curve closest to the old C_p1.5_N0 (395 → 281 mA/mm at 1.6-2.0 V, 432 at 12 V): 398 → 266 at 1.6-2.0 V, 428 at 11.9 V, rms 11.8. HighK has no drop at any scale from 1e17 to 1.5e18. Figure `figures/rad/fpfix/scale28_fit.png` (`analysis/plot_fxScale28.py`); the scan table is in [[fp-contact-fix]].
+At p 0.025, SiN stress-only at 6e17 is the fixed-contact curve closest to the old C_p1.5_N0 (395 → 281 mA/mm at 1.6-2.0 V, 432 at 12 V): 398 → 266 at 1.6-2.0 V, 428 at 11.9 V, rms 11.8. HighK has no drop at any scale from 1e17 to 1.5e18. Figure `figures/rad/fpfix/scale28_fit.png` (`analysis/plot_fxScale28.py`); the scan table is in [[fp-contact-fix]].
+
+- **Converged-protocol scan (convBatch 54566907 tasks 20-29, read 2026-12-08; T = triangles only, lean mesh, p 0.025 and 0.0016, to 4 V; [[p-convergence]]):**
+  - **The deep-collapse threshold rose with convergence:** from between 7e17 and 1e18 at p 0.025 to between 1e18 and 1.5e18 at p 0.0016. No scale between 1e18 and 1.5e18 was run (1.25e18 is queued, below).
+  - At p 0.0016: 6e17 leaves no drop (drawdown 4.9 mA/mm), 7e17 a gradual 19 mA/mm dip, and 1e18 an abrupt partial fall at 0.94 V (158 mA/mm, 0.62 decades) that recovers ×2.2 by 4 V. By analogy with the 0.40 eV strike, the 1e18 fall size and depth are probably upper bounds (inference).
+  - At p 0.0016, **1.5e18** peaks at 103 mA/mm at 0.53 V and falls about 4 decades within about 0.04 V at 0.57 V.
+    - It then sinks another 0.9 decades to its floor at 1.09 V, 5.0 decades below the peak.
+    - By 4 V it has recovered to about its level just after the fall. So this is a further decline and a recovery, not a monotonic slight creep. The floor and the recovery are not converged.
+    - Its limit depth, extrapolated, is 3.4-4.9 decades.
+  - Caveats on 1.5e18:
+    - its current before the fall is already 44-52% below pre (at 0.25-0.5 V);
+    - the fall at 0.57 V sits just above the target window (~0.4-0.5 V in CLAUDE.md), and these runs are at Vg +1 V, not the target's −2 V (no converged-protocol run at Vg −2 V yet; one is queued, Decision C: convChk 54639674 tasks 3-13, r3dChkQ 54639706 tasks 6-16);
+    - it was run on T only; on R, B collapses deeper, so R may collapse at a lower scale (inference).
+  - HighK at 1e18 / 1.5e18 stays flat, 9 / 11% below pre, and does not depend on p.
+  - The lean mesh reproduces the library scan at p 0.025: onsets identical, drawdowns within 3.5 mA/mm.
+  - **Decision A (Ian, Dec 8, progress.md 10:13):** dense strikes carry the SiN collapse (band 2e17 + B), and the 6e17 band becomes a smooth current loss.
+    - A damage-scale check runs alongside, so a band-only collapse (a band of about 1.5e18) stays open for the paper.
+    - R (r3dChkQ 54639706 tasks 0-5): SiN 1e18 / 1.25e18 / 1.5e18 and HighK 1.5e18 at p 0.0016; SiN 1.25e18 and 1.5e18 at p 0.00078.
+    - T (convChk 54639674 tasks 0-2): SiN 1.25e18 at p 0.0016; SiN 1.25e18 and 1.5e18 at p 0.00078.
+    - Queued on Dec 8 (pending on priority); no results yet.
+    - Not chosen: A2 (refit the band to 1.5e18 now) and A3 alone (check first, then decide).
 
 ### The 28 V remakes (2026-11-24/25, 262 tasks, jobs 52610347-52610365, commit c77b59f)
 
@@ -95,7 +134,7 @@ Ian chose field-scaled strikes as the route to the contrast (2026-11-25). The ea
 - **Plain-strike check (52800059, 2026-11-25 to 11-28, both decks, 5 nm m5fix mesh, trap 0.40 eV, 7e18 strikes at y 0.8 / 1.6 / 2.4, scale 6e17).** The data pack's own script solved its own 28 V stress at 1 V steps and ran 0-3 strikes. SiN reproduces `fx_M_m5fix_F_lev0.4` (N0, n7e+18 N1-3) to 0.00 mA/mm at all 121 points: 1 / 1 / 2 / 3 drops, 277 / 221 / 199 / 181 mA/mm at 12 V. **HighK, first run at this setting:** no strikes flat (952 at 12 V, no drop); 1 / 2 / 3 strikes give 1 / 2 / 3 drops (163 → 21 at 0.7-1.0 V; 165 → 37 and 125 → 77 at 3.1-3.4 V; 166 → 56, 130 → 94 at 3.1-3.4 V and 132 → 98 at 4.5-4.8 V), 208 / 191 / 169 at 12 V. So with these plain strikes the stress field alone separates the decks (SiN drops, HighK flat), but every strike steps both decks. This pack is kept as `plain_strikes_pack`.
 - **Pack as sent (field-scaled, Ian's choice on Nov 30; local + job 53609574, Dec 1).** The pack's `ionStrike.tcl` uses the fxFieldStrike1 model (band 2e17, strikes 8e17 at 5e5 V/cm scaled by (E/5e5)⁴, trap 0.30 eV, library mesh) and loads the library 28 V states. All 8 curves equal the study to 0.0000 mA/mm with the same end points: SiN and HighK N1-3 = `fx_fs1_<deck>_d2e17_b8e17_N<k>`, N0 = `fpscale28_<deck>_d2e17`. SiN 0 / 2 / 1 / 1 drops for 0-3 strikes (939 / 323 / 176 / 325 mA/mm at 12 V); HighK flat for all (960 mA/mm; N0, N1, N2 stop at 9.0, 10.5, 11.5 V, no convergence). The revision with the 8 strike CSVs was sent to Ian on Dec 1.
 
-### Mesh check of the field-scaled strikes (done: fs5 2026-12-05, fs2p5 2026-12-06)
+### Mesh check of the field-scaled strikes (done: fs5 2026-12-05, fs2p5 2026-12-06; fs5 converged-protocol spot check 2026-12-08)
 
 Research option 1 of 2026-11-25, resumed by Ian on 2026-12-03: do the single-strike two-drop SiN cases of fxFieldStrike1 survive refinement? Their strikes (y 0.47-0.65 µm) sit on the 10 nm part of every earlier mesh (m5fix and m2p5 refine y 0.64-2.56, for the plain strikes), so the check needs new 28 V stresses.
 - **Meshes** (`analysis/radparams.FSMESH`, commit 992ea67; true nodes read locally with `struct vtk`): **fs5** is m5fix plus lines at y 0.40 / 0.48 / 0.49 µm at 5 nm, a true 5 nm over y 0.40-2.56 (0.48 and 0.49 cancel the 10 nm that the DrainT line at 0.485 sets), 95,774 VTK points. **fs2p5** is 2.5 nm over y 0.40-0.70 and 5 nm on to 2.56, 106,931 VTK points. VTK point counts are not comparable with the grid counts of the job logs (library 93,080 = 179 × 520; [[mesh]]).
@@ -118,6 +157,11 @@ Research option 1 of 2026-11-25, resumed by Ian on 2026-12-03: do the single-str
   - **Caveat, library 1 strike:** its only retry is inside the first drop (UMFPACK out of memory in the fill solve at 1.2 V, bisected through 1.15 V, one extra fill step), so its library → fs5 change mixes mesh and Vd path. The library 3-strike run had no retry and shows the same low level after the drop (127.6 / 149.4 / 155.3 mA/mm at its end), so the mesh alone does this too.
   - **Cause (inference, no run isolates it):** the placed damage changes by under 0.5% when integrated, while the currents during and after the drop move by 4-43% (2 strikes at 1.5 V: 60.0 / 39.8 / 22.9 mA/mm). So the mesh dependence comes from solving the collapsed state (transport and fill-only capture on the mesh), not from the stress field or the damage placed from it. The peak trap Te at the drop onset rises with refinement (1 strike at 1.1 V: 408 / 428 / 474 K), but Te does not predict the sign of the change elsewhere (the current after the drop falls with refinement for 2 strikes and rises for 1 and 3 strikes).
   - **Reading (mesh check done):** the field-scaled model's first SiN drop is mesh-robust in onset and count on the 10, 5 and 2.5 nm meshes, and its size converges where the collapse is nearly full. A partial collapse (1 strike) gets shallower with each refinement (131 → 105 → 90 mA/mm), so its fs5 depth (105 mA/mm) is at least 14% above the 2.5 nm value, and 20-31% above the extrapolated 72-84 mA/mm (inference). The single-strike second drop is not mesh-robust and behaves as a discretisation effect: 97 mA/mm on the library mesh (5.5-10 nm at the strike), two drops of about 25 at 5 nm, none of 8 or more at 2.5 nm (inference: 14 mA/mm of late loss remains at 2.5 nm and is not yet converged). The field-scaled model therefore gives SiN one drop and HighK flat (HighK checked on fs5; no fs2p5 HighK run): the deck contrast without a staircase.
+- **fs5 at the converged protocol (convBatch 54566907 tasks 30-32, 2026-12-08; [[p-convergence]]): fs5 agrees with lean within about 1.5%.** The drop sizes above are p 0.025 numbers.
+  - Band 6e17, p 0.025: fs5 395.9 → 266.7 mA/mm at 1.60-2.00 V (129.2; lean 128.3, library 131.5), the same onset on all three.
+  - Band 6e17, p 0.0016: drawdown 5.1 mA/mm on fs5 against 4.9 on lean. The drop rule finds nothing on either mesh, so the stress-only drop vanishes on fs5 too.
+  - N1, p 0.0016: a residual dip of 13.0 mA/mm on fs5 (292.7 → 279.6 at 1.10-1.26 V) against 12.6 on lean, with the same onset.
+  - fs5 sits 1.6-3.9 mA/mm below lean on the converged curves. The fs5 p 0.0016 runs stop at 2.5 V, so its late drops at 10-12 V are untested at small p.
 - **States** are saved in the HPG home, `/home/ianstafford/blue/ee1/ianstafford/stress/fsmesh/` (`analysis/radparams.HOMELIB`), because the ee1 group's /blue is at its 1 TB quota.
 - The load tasks copy `model/` and build their driver from the HPG main checkout when they start, but run the `radIV.slurm` saved at submission (Dec 3), which does not copy `drivers/biasRetry.tcl`. Since the clean-up merge (45b9c31, 2026-12-05) `radIV.tcl` sources that file, so the HPG main checkout stayed at the pre-merge code until tasks 6-11 had all started. They ran on fxFsMeshResume 54243913 variant b's 28 V state (stressStep 0.25, retryDepth 10; the first fs2p5 stress stopped at 8 V), were released on 2026-12-06 at 02:15, and the checkout was pulled to 568500a once all six were running ([[current-status]]).
 

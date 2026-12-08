@@ -1,7 +1,7 @@
 ---
 title: FANGS port spec for the 3D strike sweep
 tags: [model, plan, 3d, fangs, spec]
-date: 2026-12-07
+date: 2026-12-08
 source: kb/model/3d-strike-sweep.md (plan, approved by Ian 2026-12-05); drivers/radIV.tcl, drivers/biasRetry.tcl, model/*.tcl, analysis/radparams.py, analysis/genRadStudy.py, sweeps/params_costLeanLoad.txt and params_costLeanStress.txt, all at 277f30a; results/20261205_costLeanLoad (job 54341307) and 20261205_costLeanStress (54341306) on the workstation; ~/HEMTRAD-FANGS kb/ and progress.md (read only, to 5ac617e); FLOOXS ~/flooxs/src (field/Utils/dvpram.cc, field/PermStore/Tensor.cc)
 ---
 # FANGS port spec for the 3D strike sweep
@@ -16,7 +16,7 @@ source: kb/model/3d-strike-sweep.md (plan, approved by Ian 2026-12-05); drivers/
 - **FANGS tree.** 3D runs need the brick-gradient fix: tree `fangs-3af77fc` (FANGS PR #2) or later. As of 2026-11-20 the `fangs` symlink on HPG and the local `fangs/` checkout point at `c385a37`, which has the bug ([[3d-plan]]). Any 3D result from a tree without the fix is invalid.
 - **No FANGS code in this repo** (it is public). FANGS tables and code stay in `~/HEMTRAD-FANGS`. Results come back as CSV files (section 8).
 - **New FANGS options default to the old behaviour**, with one exception that follows Ian's decision of 2026-11-20: the fixed FP contact box is the default in HEMTRAD (`fpBoxOld` 0). If FANGS's own rules require the old box as default, every r3d table sets the fixed box explicitly.
-- **Approvals.** Ian approved batches A and B on 2026-12-05. Batch B covers G1-G3 and the FANGS 2D runs, so G2a, G2b and G3 may be submitted (S0-3 and G4 are local). Stage 1 (batch C) waits for Ian's yes. Ask before any `scancel`.
+- **Approvals.** Ian approved batches A and B on 2026-12-05. Batch B covers G1-G3 and the FANGS 2D runs, so G2a, G2b and G3 may be submitted (S0-3 and G4 are local). Ian approved stage 1 (batch C), re-targeted after the 2D batch, on 2026-12-08; it was submitted that day as 54639707 and 54639708 ([[3d-strike-sweep]]). The rectangle half of the Dec 8 2D checks is r3dChkQ 54639706 ([[p-convergence]]). Ask before any `scancel`.
 - **Workstation.** One simulation process at a time (FLOOXS or FANGS): check `pgrep -x flooxs` and any FANGS process before a local run.
 
 ## 1. What FANGS has and what it lacks

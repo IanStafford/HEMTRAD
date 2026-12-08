@@ -1,8 +1,8 @@
 ---
 title: Where 2D run time goes
 tags: [numerics, cost, solver, hpg]
-date: 2026-12-07
-source: workflow wf_18f7084b-168 (4 read-only investigations of 3,882 HPG SLURM logs and sacct since 2026-09-01, a synthesis, a red-team recount); node partitions checked with sinfo 2026-12-05
+date: 2026-12-08
+source: workflow wf_18f7084b-168 (4 read-only investigations of 3,882 HPG SLURM logs and sacct since 2026-09-01, a synthesis, a red-team recount); node partitions checked with sinfo 2026-12-05; small-p and 3D costs from the batch read of 2026-12-08 (workflow wf_accb8cb6-87c); the Dec 8 jobs (stage 1 54639707 / 54639708, convChk 54639674, r3dChkQ 54639706) from progress.md 2026-12-08 10:17-10:19
 ---
 # Where 2D run time goes (2026-12-05)
 
@@ -63,8 +63,8 @@ FLOOXS refactorises every iteration. It already reuses the symbolic analysis.
 | iterLimit 300 in load runs | **removable** (solver only) | No converged load-run solve needs more than 22 iterations. Caution: in Oct (pulsedIV with energy balance, job 45801978) a limit of 50 changed post-collapse Id, because there converged solves needed more than 50 ([[retry-bisection]]). So a run with a low limit has to be checked for converged solves near the limit |
 | retryDepth 8 | **reducible to 3** | Rescues come at the first or second halving |
 | HighK stops at 9-11.5 V | **numerical; Ian decides** | The two-cycle sits just above `updateLimit`. A looser tolerance (`updateLimit` 2e-3, or insulator DevPsi Abs/Rel 1e-1 like the semiconductors) or a smooth max in the fill-only term (`Poisson.tcl:80`) would likely remove it. Both change the numbers slightly |
-| FillStep × 4 | **required in kind** | `fillIters` 4 and 8 agree within one step; 2 moves the onset 0.3 V and the depth 20× (job 46462234, pulsedIV late set, [[trap-sensitivity]]). **This does not carry over to the rad model (2026-12-07, vdStep 54545785):** there the collapse depth is set by p = `Vd_step`/`fillIters`, the drain voltage added per fill pass, with the opposite sign (fewer passes per volt, deeper drop); the one-strike drop is 104 / 52 / 25 mA/mm at p 0.025 / 0.0125 / 0.00625 and 0.05 V with 2 passes equals 0.1 V with 4 ([[step-search-28v]], [[3d-strike-sweep]]; convergence series pConv 54551690 running). Whether 3 is enough needs a test. Ending FillStep after a one-iteration solve changes the capture (TeTrap still relaxing), so it is a model change |
-| Vd_step 0.1 V | **required for now** | Post-collapse Id depends on the step history ([[retry-bisection]]) |
+| FillStep × 4 | **required in kind** | `fillIters` 4 and 8 agree within one step; 2 moves the onset 0.3 V and the depth 20× (job 46462234, pulsedIV late set, [[trap-sensitivity]]). **This does not carry over to the rad model (2026-12-07, vdStep 54545785):** there the collapse depth is set by p = `Vd_step`/`fillIters`, the drain voltage added per fill pass, with the opposite sign (fewer passes per volt, deeper drop); the one-strike drop is 104 / 52 / 25 mA/mm at p 0.025 / 0.0125 / 0.00625 and 0.05 V with 2 passes equals 0.1 V with 4 ([[step-search-28v]], [[3d-strike-sweep]]). **The convergence series is done** (pConv 54551690 and convBatch 54566907 on triangles, FANGS r3dPquad 54551704 and r3dBatchQ 54567288 on rectangles, down to p 0.00078): the onsets of B, the 0.40 eV strike and N1, and strike B's fall size, converge; depths, floors and the recovery after a fall do not; the stress-only and one- and two-strike drops shrink to residual dips ([[p-convergence]], [[model-caveats]]). `fillIters` 3 failed test C5 (below). Ending FillStep after a one-iteration solve changes the capture (TeTrap still relaxing), so it is a model change |
+| Vd_step 0.1 V | **smaller for quoted numbers** (Ian, 2026-12-07) | Because the collapse depends on p (row above), quoted numbers use the converged protocol: 0.025 V steps or finer with 4 passes (p 0.00625 or smaller), checked against the finest step. Results at 0.1 V (p 0.025) are labelled the fixed-pass protocol ([[p-convergence]]). Newton iterations grow about 1.8x per halving of the step (Cost of small p, below). Post-collapse Id also depends on the step history ([[retry-bisection]]) |
 | Vd_max 12 V | **scope decision** | Screening runs could stop at 6 V. Mesh checks (the fs5 late drops sit at 10-12 V, and fs2p5 was judged up to 12 V) and the data pack (it quotes 12 V currents) keep 12 V |
 | Stress step restarting at full size | **reducible** (solver only) | Starting each step at the last size that worked would skip most failed attempts |
 
@@ -116,6 +116,44 @@ All the test runs were judged with `analysis/costCompare.py`, after their logs w
 | A screening run to 6 V | | about half of the 12 V time for SiN; 15% for HighK |
 | A new 28 V stress | 19-32 h | lean mesh with `stressAdapt`: 0.5-0.75 h |
 
+All the load times above are at 0.1 V steps (p 0.025). Smaller steps cost more Newton iterations (next section).
+
+## Cost of small p and of 3D (2026-12-08)
+
+From the batch read of 2026-12-08 ([[p-convergence]]). p = `Vd_step` / `fillIters`, with `fillIters` 4. R = FANGS 2D on rectangles (`init_2d=quad`, equal to the 3D slice). Strike B = y 0.60, 3.2e18; B′ = y 0.485, 1.6e18; the 0.40 eV strike = band 3e17, trap 0.40 eV, strike at y 0.55.
+
+**Newton iterations to 2 V on R** (summed NEWTON lines of the r3dPquad 54551704 and r3dBatchQ 54567288 logs):
+
+| Case | p 0.025 | p 0.00625 | p 0.0016 | p 0.00078 |
+|---|---|---|---|---|
+| Strike B | 617 | 1436 | 4466 | 8026 |
+| N0 (no strike) | | 605 | 1970 | |
+| 0.40 eV strike | | 1287 | | |
+| 0.40 eV no-strike | | 745 | | |
+| B′ | | 1171 | | |
+| B+B′ (full width) | | 1419 | | |
+
+- Iterations grow about 1.8x per halving of the step.
+- A collapse costs more than a smooth curve at the same p: B 4466 against N0 1970 at p 0.0016.
+
+**3D (FANGS, c3d, STRUMPACK on 8 CPUs):**
+- About 10.7 s per Newton iteration at W 0.25 and 25 s at W 1. Memory: about 18 GB at W 0.25 and 36 GB at W 1.
+- Batch B (G3, to 4 V at p 0.025): W 0.25 pre 36 min, N0 1.5 h, N1 2.1 h; W 1 pre 1.7 h ([[3d-strike-sweep]]).
+- 3D needed about as many iterations as 2D R in the one case compared (W 0.25 N1 at p 0.025: 707 against 706). Stage-1 costs are therefore estimated from the 2D R counts (inference).
+
+**Re-targeted stage 1 (decision B, approved by Ian on 2026-12-08 and submitted; [[3d-strike-sweep]]):**
+- Tasks, all to 2 V at Vg +1, at p 0.00625 except S1-5: S1-1 B half-width at W 0.25; S1-2 B half-width at W 1; S1-3 the 0.40 eV strike half-width at W 1; S1-4 B|B′ at W 1, as a coupling test only; S1-5 = S1-1 at p 0.0016 (the step bracket).
+- Jobs (FANGS 3D, STRUMPACK, 8 CPU, LOAD_FAST, fill_iters 4; queued on priority as of about 10:25, Dec 8):
+  - 54639707 (`20261208_r3dS1a`, 32 GB): task 0 = S1-1, task 4 = S1-5;
+  - 54639708 (`20261208_r3dS1b`, 64 GB): tasks 1-3 = S1-2, S1-3, S1-4.
+- Estimate: about 200-370 CPU-h, or 560 or less with a 50% bisection margin. The longest task takes about 13 h. The measured cost will come from these two jobs.
+- Not chosen: all of stage 1 at p 0.0016 (B3), estimated at about 500-860 CPU-h (scaled, inference).
+
+**2D (planning estimates from the r3dPquad and r3dBatchQ timings, not measured wall times):**
+- a 2D task at p 0.0016 or 0.00078 costs about 3-15 CPU-h;
+- each missing R reference for stage 1 (B′, B+B′ and the 0.40 eV no-strike case at p 0.0016, to 2 V) costs about 2 CPU-h. These were not chosen on Dec 8 and stay open items.
+- The Dec 8 2D checks are queued: convChk 54639674 (T, 14 tasks) and r3dChkQ 54639706 (R, 17 tasks), down to p 0.00078. Their wall times will give measured small-p 2D costs.
+
 ## Defaults (Ian decided on 2026-12-05)
 
 Ian's answers: adopt C1 and C4 for new studies; the lean mesh for screening and the 3D reference, fs5 for quoted numbers; test the 7.5 µm-buffer variant; test a smooth max in place of the fill-only max (HighK stops); test hpg-turin once (done: turinChk 54368310, see Turin above). The list below was the proposal; items 1-5 are now the decided defaults.
@@ -126,8 +164,9 @@ Each lever keeps its old behaviour as its default in `drivers/radIV.tcl`. These 
 3. **Nodes:** `hpg-milan` or `hpg-turin` (template default `--partition=hpg-milan,hpg-turin` since Ian's 2026-12-05 answer; Milan only from d6633ff until then).
 4. **Mesh:** the lean mesh (`C3D` in `analysis/radparams.py`) for screening and as the 2D reference of the 3D sweep. fs5 stays the mesh for quoted numbers unless Ian accepts the 1.6% offset. **The 7.5 µm buffer does not remove the offset** (bufStress 54368306 / bufLoad 54368308, `C3DB`, 41,200 nodes): SiN N1 +1.29% against the lean +1.32% before the drops, HighK +1.54% against +1.52%, the same drops, at about twice the lean cost. The offset must come from `yCoarse` 2 or from 5 nm only over y 0.42-0.71; a `yCoarse` 1 variant would tell (not run).
 5. **Vd range:** 6 V for screening, 12 V for final runs (Ian, 2026-12-05).
-6. **Unchanged:** 1 CPU per task, `fillIters` 4, `updateLimit` 1e-3, `Vd_step` 0.1.
+6. **Unchanged:** 1 CPU per task, `fillIters` 4, `updateLimit` 1e-3; `Vd_step` 0.1 until item 7.
+7. **Since 2026-12-07 (Ian):** quoted 2D and 3D numbers use the converged protocol (0.025 V steps or finer with 4 passes, p 0.00625 or smaller, checked against the finest step). Results at 0.1 V steps are labelled the fixed-pass protocol ([[p-convergence]]).
 
 ## Related
 
-[[retry-bisection]], [[flooxs-solver]], [[flooxs-gotchas]], [[mesh]], [[stress-library]], [[hpg-workflow]], [[levers]], [[3d-strike-sweep]].
+[[retry-bisection]], [[flooxs-solver]], [[flooxs-gotchas]], [[mesh]], [[stress-library]], [[hpg-workflow]], [[levers]], [[3d-strike-sweep]], [[p-convergence]], [[model-caveats]].
