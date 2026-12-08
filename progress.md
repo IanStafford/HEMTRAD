@@ -2904,3 +2904,8 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
     - Loss vs pre at 1 / 2 / 4 V is 18.7 / 36.8 / 53.7% on R and 18.7 / 36.5 / 53.6% on T. Both use the one pre run, on triangles; no rectangle pre has been run.
     - Rectangles run hotter past the knee: peak Te at 1.5 / 2 / 4 V is 484 / 888 / 1386 K on R and 438 / 735 / 1286 K on T. Their knee is slightly sharper (slope over 1.5-1.6 V is 33 mA/mm/V on R, 58 on T).
   - Still waiting on convExpChk 54654341 (T, p 0.00078; 1:10 h so far) and on r3dChkQ tasks 4 and 5.
+- **13:35 — HPG master dropped; reconnected** with one Duo push (bin/hpg_reconnect.sh, exit 0). The jobs were unaffected; the two background waiters exited on the ssh failure.
+- **13:37 — r3dChkQ 54639706 and convExpChk 54654341 done; logs clean; rsynced.**
+  - r3dChkQ (FANGS, R, 17 tasks) is in `results/fangs_r3d/20261208_r3dChkQ`. Every task reached RADIV DONE at 4 V; none gave up, and there are no errors or cores. Task 2 (SiN band 1.5e18, p 0.0016) has 3 RETRY bisections at 1.79-2.05 V, after its collapse, with NEWTON MAX 36.
+  - convExpChk (T, p 0.00078, HighK m = 2 band + B) is in `results/20261208_convExpChk`: RADIV DONE at 4 V, no retries, and the .err holds only the module line. Its Id at 4 V is 412.84 mA/mm (412.8 at p 0.0016) and peak Te 1286 K.
+  - Next: a checked read (analysts, then skeptics who recompute every number) of three things: the scale check (convChk 0-2 + r3dChkQ 0-5), the Vg −2 V check (convChk 3-13 + r3dChkQ 6-16) and the HighK m = 2 check (convExp 1, convExpChk 0, r3dExpQ 0). Plus a figure.
