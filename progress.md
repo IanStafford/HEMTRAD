@@ -2865,3 +2865,6 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
     - Refit: the SiN placed-damage peaks are held at their m = 4 values (band 1.82e18, B 1.34e19). That gives band 6.03e17 / 6.63e16 and B 6.54e18 / 1.56e18 at m = 2 / 6.
     - HighK then gets a SiN/HighK peak ratio of 3.0 / 9.0 / 26.9 for the band and 2.3 / 5.2 / 11.9 for B at m = 2 / 4 / 6.
     - The m = 4 rows are existing runs: pConv 8, convBatch 17, costLeanLoad 0 / 6.
+- **10:43 — Submitted convExp 54642442** (8 tasks, a1c649e, `results/20261208_convExp`, 8 GB, ee1-b).
+  - Ian approved it as set up: triangles only, with the refit that holds the SiN peaks.
+  - At submit, convChk 54639674, r3dChkQ 54639706 and stage-1 W 1 (54639708 tasks 1-3) were running.
