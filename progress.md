@@ -2897,3 +2897,10 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - The row is convExp task 1 plus init_2d quad. Both checks passed: FANGS applies the band and strike exponents separately; its placed strike peak is 5.4796e18 (FLOOXS 5.48e18) and its band peak 6.065e17 (FLOOXS 6.06e17).
   - Waiting on convExpChk 54654341 and r3dExpQ 54654646.
 - **12:06 — convChk 54639674 done:** all 14 tasks COMPLETED in 3-106 min with logs clean (RADIV DONE at 4 V; no give-ups, retries, errors or cores). rsynced to `results/20261208_convChk`. The combined checked read with r3dChkQ waits on its last 3 tasks (4, 5, 9).
+- **13:11 — FANGS r3dExpQ 54654646 done** (HighK band + B at m = 2, rectangles, p 0.0016; the rectangle half of the HighK m = 2 check). COMPLETED in 1:04 h; logs clean (RADIV DONE at 4 V, no RETRY, give-ups, errors or cores; NEWTON MAX 4). rsynced to `results/fangs_r3d/20261208_r3dExpQ`.
+  - **First read (mine; the checked read waits for the triangle half):**
+    - Rectangles give the same hot, gradual loss as triangles and no drop. DD is 0.064 mA/mm (five steps of 0.006-0.030 mA/mm, four of them at 1.456-1.594 V in the knee). No hyst hit on either grid.
+    - Id: R/T stays within 0.989-1.0005 everywhere, and is furthest apart at 1.6 V. At 1 / 2 / 4 V: R 305.9 / 389.0 / 411.4 mA/mm, T 305.8 / 390.8 / 412.8.
+    - Loss vs pre at 1 / 2 / 4 V is 18.7 / 36.8 / 53.7% on R and 18.7 / 36.5 / 53.6% on T. Both use the one pre run, on triangles; no rectangle pre has been run.
+    - Rectangles run hotter past the knee: peak Te at 1.5 / 2 / 4 V is 484 / 888 / 1386 K on R and 438 / 735 / 1286 K on T. Their knee is slightly sharper (slope over 1.5-1.6 V is 33 mA/mm/V on R, 58 on T).
+  - Still waiting on convExpChk 54654341 (T, p 0.00078; 1:10 h so far) and on r3dChkQ tasks 4 and 5.
