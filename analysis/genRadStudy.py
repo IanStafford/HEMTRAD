@@ -42,6 +42,8 @@ Studies (STUDIES, in build order; each writes sweeps/params_<name>.txt; driver r
   2026-12-08     convChk (Ian's decisions on the batch read: damage-scale check, converged check at Vg -2 V)
                  convExp (the exponent scan m = 2 / 6 for the SISPAD 2027 plan, SiN peaks held at m = 4)
                  convExpChk (HighK band + B at m = 2 at p 0.00078: robustness of the hot HighK curve)
+                 convFol (Ian's decisions D1 / E1 / F1 on the Dec 8 read: B at p 0.00078 at Vg -2 V, the band-only
+                 1.25e18 checks, and a vdCuts diagnostic of the post-fall recovery)
 Each function's docstring says what the study is for. Results and job IDs are in progress.md and the KB
 (kb/results/damage-region-map.md, kb/results/step-search-28v.md, kb/results/fp-contact-fix.md).
 
@@ -1503,6 +1505,24 @@ def convExpChk(ex):
     e = by_label(ex)
     return [("conv_expchk_dv0.003125_m2_hk_c3d_B", e["conv_exp_m2_hk_c3d_B"] + ";Vd_step=0.003125")]
 
+
+def convFol(ld, ck):
+    """Ian's decisions on the Dec 8 checked read (2026-12-08; progress.md, decisions D / E / F). FLOOXS 2D, triangles;
+    the rectangle half of D1 and E1 runs in FANGS (HEMTRAD-FANGS, labels q_ + these). p = Vd_step / fillIters (4):
+      (D1) the depth of SiN strike B at Vg_out -2 V at the next finer p, 0.00078 (convChk task 6 line with
+           Vd_step 0.003125), to 2 V (the current after the collapse is quoted only to 2 V);
+      (E1) the band-only alternative: HighK band 1.25e18 at Vg +1 V and SiN band 1.25e18 at Vg_out -2 V, both at
+           p 0.0016 to 4 V (the convChk task 0 and convBatch scale lines);
+      (F1) the post-fall recovery diagnostic, no physics change: SiN B at Vg_out -2 V, p 0.0016, with vdCuts 1 (filled
+           traps, electrons, lateral field and TeTrap along y at every Vd point), to 2 V (convChk task 6 line)."""
+    base, c = by_label(ld), by_label(ck)
+    hk0 = base["cost_lean_hk_c3d_d2e17_b8e17_N0"]
+    sinB = c["conv_vgm2_dv0.00625_sin_c3d_B"]
+    return [("conv_vgm2_dv0.003125_sin_c3d_B", sinB + ";Vd_step=0.003125;Vd_max=2.0"),
+            ("conv_scale_dv0.00625_hk_c3d_band1.25e18", hk0 + ";damPeak=1.25e18;Vd_step=0.00625;Vd_max=4.0"),
+            ("conv_vgm2_dv0.00625_sin_c3d_band1.25e18", c["conv_scale_dv0.00625_sin_c3d_band1.25e18"] + ";Vg_out=-2.0"),
+            ("conv_vgm2cuts_dv0.00625_sin_c3d_B", sinB + ";vdCuts=1;Vd_max=2.0")]
+
 # ---------------------------------------------------------------- registry, in build (and history) order
 # base sets for --show, as (name, levers)
 B1104 = ("BASE_1104", BASE_1104)
@@ -1613,6 +1633,7 @@ STUDIES = [
     Study("convChk", convChk, ("costLeanLoad", "r3dG1"), base=LOADSIN),
     Study("convExp", convExp, ("costLeanLoad", "r3dG1"), base=LOADSIN),
     Study("convExpChk", convExpChk, ("convExp",), base=LOADSIN),
+    Study("convFol", convFol, ("costLeanLoad", "convChk"), base=LOADSIN),
 ]
 if R_28V is not None:
     STUDIES += [Study("fx" + n[0].upper() + n[1:], fx28_study(n), (n,), base=LOADSIN) for n in FX28_ROUNDS]

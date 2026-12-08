@@ -2947,3 +2947,8 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
     - (F2) Note it as a model limitation only.
     - (F3) Ian proposes a physics change.
   - Waiting on Ian. Stage 1 (54639707 / 54639708) is still running.
+- **14:06 — Ian (Dec 8) chose D1, E1 and F1:**
+  - (D1) SiN B at p 0.00078 at Vg −2 V, T + R, to 2 V.
+  - (E1) Keep A1 (band 2e17 + strike B) and record band 1.25e18 as the band-only alternative for the paper. Check it with HighK 1.25e18 at Vg +1 V and SiN 1.25e18 at Vg −2 V, T + R, p 0.0016.
+  - (F1) The vdCuts diagnostic of the post-fall recovery: B at Vg −2 V, T, p 0.0016, to 2 V. No physics change.
+  - Study convFol (`analysis/genRadStudy.py`, `sweeps/params_convFol.txt`, 4 T tasks). The 3 R tasks (q_ + the D1 and E1 labels) go to HEMTRAD-FANGS.
