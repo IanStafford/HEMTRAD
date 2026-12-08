@@ -6,7 +6,11 @@ the dense strike B (y 0.60 um at 3.2e18), and the drop size (first drop, drop_ep
 Colour runs light (p 0.025) to dark (p 0.0016). The dashed curve is the equal-p check: 0.1 V steps with 16 passes
 (p 0.00625). Dots mark the start and end of each drop. Model output only.
 References (0.1 V, 4 passes): costLeanLoad 54341307 (N1, N2, 0.40 eV N1), r3dG1 54379369 (B).
-usage: python3 analysis/plot_pConv.py [out.png]   (default figures/rad/fpfix/pconv_series.png)"""
+Second figure (when the FANGS rectangle runs are present, r3dPquad 54551704 under QUAD): every case on triangles
+(FLOOXS, solid) and on rectangles (FANGS 2D init_2d=quad, dashed) at the three common p (0.025, 0.00625, 0.0016), with
+the no-strike N0 and HighK N1 controls, and the drop size against p for both element types.
+usage: python3 analysis/plot_pConv.py [out.png] [out2.png]
+    (defaults figures/rad/fpfix/pconv_series.png and figures/rad/fpfix/pconv_tri_quad.png)"""
 import glob
 import sys
 
@@ -71,7 +75,101 @@ def colour(p):
     return seq_cmap()(0.3 + 0.7 * k)
 
 
-def main(out="figures/rad/fpfix/pconv_series.png"):
+QUAD = "results/fangs_r3d/20261207_r3dPquad"
+P3 = (0.025, 0.00625, 0.0015625)
+DV = {0.025: "0.1", 0.00625: "0.025", 0.0015625: "0.00625"}
+# case title, FANGS quad case key, triangle runs at the common p (None where not run)
+TQ = [
+    ("Stress only (band 6e17)", "stressonly_d6e17", {0.025: (PCV, "pconv_dv0.1_f4_sin_c3d_band6e17"),
+                                                     0.00625: (PCV, "pconv_dv0.025_f4_sin_c3d_band6e17"),
+                                                     0.0015625: (PCV, "pconv_dv0.00625_f4_sin_c3d_band6e17")}),
+    ("One strike (N1 = A)", "N1", {0.025: (LEAN, "cost_lean_sin_c3d_d2e17_b8e17_N1"),
+                                   0.00625: (VDS, "vdstep_dv025_sin_c3d_d2e17_b8e17_N1"),
+                                   0.0015625: (PCV, "pconv_dv0.00625_f4_sin_c3d_N1")}),
+    ("Two strikes (N2)", "N2", {0.025: (LEAN, "cost_lean_sin_c3d_d2e17_b8e17_N2"),
+                                0.00625: (VDS, "vdstep_dv025_sin_c3d_d2e17_b8e17_N2"),
+                                0.0015625: (PCV, "pconv_dv0.00625_f4_sin_c3d_N2")}),
+    ("One strike, trap 0.40 eV", "lev0.4_N1", {0.025: (LEAN, "cost_lean_sin_c3d_d3e17_b8e17_lev0.4_N1"),
+                                               0.00625: (VDS, "vdstep_dv025_sin_c3d_d3e17_b8e17_lev0.4_N1"),
+                                               0.0015625: (PCV, "pconv_dv0.00625_f4_sin_c3d_lev0.4_N1")}),
+    ("Dense strike B", "B", {0.025: (G1, "r3dg1_sin_c3d_B_y0.600_b3.2e18"), 0.00625: (PCV, "pconv_dv0.025_f4_sin_c3d_B"),
+                             0.0015625: (PCV, "pconv_dv0.00625_f4_sin_c3d_B")}),
+    ("No strike N0 (band 2e17)", "N0", {0.025: (LEAN, "cost_lean_sin_c3d_d2e17_b8e17_N0"),
+                                        0.00625: (VDS, "vdstep_dv025_sin_c3d_d2e17_b8e17_N0"), 0.0015625: None}),
+    ("HighK, one strike", "hk_N1", {0.025: (LEAN, "cost_lean_hk_c3d_d2e17_b8e17_N1"),
+                                    0.00625: (VDS, "vdstep_dv025_hk_c3d_d2e17_b8e17_N1"), 0.0015625: None}),
+]
+
+
+def tri_quad(out):
+    """Triangles (solid) against rectangles (dashed) at the common p; last panel the drop size against p."""
+    if not glob.glob(f"{QUAD}/task_*/pq_*_IdVd.csv"):
+        print(f"no rectangle runs under {QUAD}; second figure skipped")
+        return
+    fig, axs = plt.subplots(2, 4, figsize=(19, 8.8))
+    drops = {}
+    for k, (ax, (title, qk, tri)) in enumerate(zip(axs.flat, TQ)):
+        ymax = 0.0
+        for p in P3:
+            for el, src, ls in (("tri", tri.get(p), "-"), ("quad", (QUAD, f"pq_dv{DV[p]}_f4_{qk}"), (0, (4, 2.2)))):
+                if src is None:
+                    continue
+                d = load(*src)
+                if d is None:
+                    print(f"missing: {src}")
+                    continue
+                ymax = max(ymax, d[:, 1].max())
+                ax.plot(d[:, 0], d[:, 1], color=colour(p), lw=2.0 if el == "tri" else 1.7, ls=ls)
+                fd = first_drop(d)
+                drops.setdefault((k, el), []).append((p, fd[4] if fd else 0.0))
+        ax.set_title(title, fontsize=10, loc="left", color=RAD_LABEL)
+        ax.set_xlim(0, VMAX)
+        ax.set_ylim(0, ymax * 1.1)
+        ax.grid(color=GRID_LIGHT, lw=0.8)
+        ax.set_xlabel("Vd (V)")
+        ax.set_ylabel("Id at Vg +1 V (mA/mm)")
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+    ax = axs.flat[7]
+    for k, (title, _, _) in enumerate(TQ[:5]):
+        for el, mk, ls in (("tri", "o", "-"), ("quad", "s", (0, (4, 2.2)))):
+            pts = sorted(drops.get((k, el), []))
+            if not pts:
+                continue
+            x, y = zip(*pts)
+            ax.plot(x, y, ls=ls, color=CAT[k], lw=1.8, label=title if el == "tri" else None)
+            ax.plot(x, y, mk, ms=5, color=CAT[k], mfc="white" if el == "quad" else CAT[k], mec=CAT[k], mew=1.3)
+    ax.set_xscale("log")
+    ax.set_xlim(0.0012, 0.032)
+    ax.set_xticks(P3)
+    ax.set_xticklabels([f"{p:g}" for p in P3])
+    ax.set_xlabel("p = Vd step / fill passes (V per pass)")
+    ax.set_ylabel("first drop (mA/mm)")
+    ax.set_title("Drop size against p (solid, filled: triangles;\ndashed, open: rectangles)", fontsize=10, loc="left",
+                 color=RAD_LABEL)
+    ax.grid(color=GRID_LIGHT, lw=0.8)
+    ax.legend(fontsize=7.5, frameon=False, loc="upper left")
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    from matplotlib.lines import Line2D
+    handles = [Line2D([], [], color=colour(p), lw=2.4) for p in P3]
+    names = [f"p {p:g}" + ("  (0.1 V steps x 4 passes)" if p == 0.025 else f"  ({DV[p]} V steps x 4)") for p in P3]
+    handles += [Line2D([], [], color=RAD_LABEL, lw=2.0), Line2D([], [], color=RAD_LABEL, lw=1.7, ls=(0, (4, 2.2)))]
+    names += ["triangles (FLOOXS 2D, every earlier result)", "rectangles (FANGS 2D quad = the 3D slice's elements)"]
+    fig.suptitle("Triangles against rectangles at the same p (lean mesh, 28 V stress, field-scaled damage; to 4 V)",
+                 fontsize=11, x=0.01, ha="left", color=RAD_LABEL)
+    fig.legend(handles, names, loc="upper left", bbox_to_anchor=(0.01, 0.962), ncol=5, frameon=False, fontsize=8.5,
+               handlelength=2.6, columnspacing=1.6)
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.savefig(out, dpi=150)
+    print(f"wrote {out}")
+    for k, (title, _, _) in enumerate(TQ):
+        for el in ("tri", "quad"):
+            if (k, el) in drops:
+                print(f"{title} [{el}]: " + ", ".join(f"p {p:g} {sz:.1f}" for p, sz in sorted(drops[(k, el)], reverse=True)))
+
+
+def main(out="figures/rad/fpfix/pconv_series.png", out2="figures/rad/fpfix/pconv_tri_quad.png"):
     plt.rcParams.update(axes_rc(9, RAD_LABEL, RAD_EDGE, RAD_TICK, {"font.family": "DejaVu Sans"}))
     fig, axs = plt.subplots(2, 3, figsize=(15, 8.6))
     sizes = {}
@@ -144,6 +242,7 @@ def main(out="figures/rad/fpfix/pconv_series.png"):
     print(f"wrote {out}")
     for k, (title, _) in enumerate(CASES):
         print(f"{title}: " + ", ".join(f"p {p:g} {s:.1f}" for p, s in sorted(sizes.get(k, []), reverse=True)))
+    tri_quad(out2)
 
 
 if __name__ == "__main__":
