@@ -2977,3 +2977,10 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
     - HighK band 1.25e18 at Vg +1: no drop, 800 at 4 V.
     - SiN band 1.25e18 at Vg −2 V: falls at 0.68-0.71 V, after the 0.4-0.5 V window.
   - A checked read of D1 / E1 on T + R is running (workflow wf_4a96d3d6-497, figure `figures/rad/fpfix/convfol.png`). The F1 cuts read (wf_08f657c3-1f0) is also running.
+- **15:28 — Stage 1 S1-1 first look** (FANGS 3D, B half-width at W 0.25, p 0.00625, Vg +1; FANGS task check clean; rsynced to `results/fangs_r3d/20261208_r3dS1a/task_0` with its 81 zprof files):
+  - **No drop at all:** DD 0, no negative step and no hyst hit. Id is 93.9 / 160.8 / 311.5 / 439.1 mA/mm at 0.25 / 0.45 / 1 / 2 V.
+  - **Compared with the R references at the same p:** S1-1/N0 holds at 0.919 from 0.1 to 0.5 V, then falls slowly to 0.907 at 1 V and 0.778 at 2 V. The parallel-column curve ½(N0+B) instead steps 121.6 → 83.7 at 0.40-0.425 V.
+  - So f_eff (the switched fraction) is about 0.08 at 0.45 V, the pre-fall conductance offset only, against 0.5 for parallel columns; it is about 0.22 at 2 V.
+  - FANGS zprof at y 0.55: the struck half stays depleted but not pinched off (n2DEG 6.0e18 at the struck wall against 1.8e19 at the clean wall at 2 V), and it stays cold (Te 300 K against 332 K on the clean wall).
+  - Inference: at W 0.25 the clean neighbour holds the struck half below its switching point (hypothesis H2, current spreading).
+  - Unverified first look. The checked read of stage 1 waits for S1-5 and the W 1 tasks (54639707_4, 54639708_1-3, about 5 h in).
