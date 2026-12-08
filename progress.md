@@ -2971,3 +2971,9 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
     - SiN band 1.25e18 at Vg −2 V, p 0.0016: collapses, 0.255 at 4 V (a trend only).
     - F1 vdCuts run: Id identical to convChk task 6 (0.1163 at 2 V).
   - A checked read of the F1 cuts is running (workflow wf_08f657c3-1f0, with figure `figures/rad/fpfix/vgm2_cuts.png`). The D1 / E1 read waits on r3dFolQ 54680074 (task 1 done; tasks 0 and 2 running).
+- **15:27 — FANGS r3dFolQ 54680074 done:** 3/3 COMPLETED in 0.5-1.3 h with logs clean (run.json ok, RADIV DONE; no RETRY, give-ups, errors or cores; NEWTON MAX ≤ 13). rsynced to `results/fangs_r3d/20261208_r3dFolQ`.
+  - First values, R:
+    - SiN B at Vg −2 V, p 0.00078: falls 0.450-0.459 V (77.9 → 0.13), 3.2e-3 at 2 V (unconverged).
+    - HighK band 1.25e18 at Vg +1: no drop, 800 at 4 V.
+    - SiN band 1.25e18 at Vg −2 V: falls at 0.68-0.71 V, after the 0.4-0.5 V window.
+  - A checked read of D1 / E1 on T + R is running (workflow wf_4a96d3d6-497, figure `figures/rad/fpfix/convfol.png`). The F1 cuts read (wf_08f657c3-1f0) is also running.
