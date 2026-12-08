@@ -2832,7 +2832,7 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
     - B|B′ at W 1, as a coupling test only;
     - W 0.25 B at 0.00625 V steps as the step bracket.
   - (C) **A converged Vg −2 V check:** SiN B, the 0.40 eV strike and HighK B, at p 0.00625 and 0.0016, on triangles and rectangles. Sbatch of (A)-(C) approved. Next: the study files, then submission (the FANGS half goes to the HEMTRAD-FANGS session).
-- **10:24 — Submitted convChk 54639305** (14 tasks, ddd2913, `results/20261208_convChk`, 8 GB, ee1-b; FLOOXS triangles; queue was empty):
+- **10:17 — Submitted convChk 54639305** (14 tasks, ddd2913, `results/20261208_convChk`, 8 GB, ee1-b; FLOOXS triangles; queue was empty):
   - (a) damage-scale check, to 4 V: SiN band 1.25e18 at p 0.0016; SiN 1.25e18 and 1.5e18 at p 0.00078.
   - (b) converged check at Vg_out −2 V, to 4 V, at p 0.00625 and 0.0016: SiN B, the 0.40 eV strike, HighK B.
   - (c) references at Vg −2 V: SiN and HighK pre; no-strike SiN 2e17, SiN 3e17 at 0.40 eV, HighK 2e17.
