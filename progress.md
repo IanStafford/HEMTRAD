@@ -2964,3 +2964,10 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - Waiting on convFol 54680029, r3dFolQ 54680074 and stage 1.
 - **14:21 — Stage 1 S1-1 (54639707_0, B half-width at W 0.25, p 0.00625) COMPLETED** in 3:47 h with RADIV DONE and NEWTON MAX 12. It will be read together with its step bracket S1-5 (54639707_4, still running) and the W 1 tasks (54639708_1-3, still running at about 4 h).
   - convFol 54680029 (4 tasks) and r3dFolQ 54680074 started at about 14:10.
+- **15:09 — convFol 54680029 done:** all 4 tasks COMPLETED in 28-55 min with logs clean (RADIV DONE; no retries, give-ups, errors or cores). rsynced to `results/20261208_convFol`.
+  - First values:
+    - SiN B at Vg −2 V, p 0.00078: 0.237 mA/mm at 2 V (unconverged; 0.116 at p 0.0016).
+    - HighK band 1.25e18, Vg +1: 799.8 at 4 V, no drop on a first look.
+    - SiN band 1.25e18 at Vg −2 V, p 0.0016: collapses, 0.255 at 4 V (a trend only).
+    - F1 vdCuts run: Id identical to convChk task 6 (0.1163 at 2 V).
+  - A checked read of the F1 cuts is running (workflow wf_08f657c3-1f0, with figure `figures/rad/fpfix/vgm2_cuts.png`). The D1 / E1 read waits on r3dFolQ 54680074 (task 1 done; tasks 0 and 2 running).
