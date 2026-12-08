@@ -2996,3 +2996,16 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - **The current probably passes under the newest front cell** (inference: the x 0.016 row there carries 4-620× too few electrons for vsat transport, and the hottest GaN is off the cut rows). No depth cut confirms it.
   - **Why the recovery grows as p → 0** (inference; cuts at one p only): coarser p captures more charge per front cell, so the barrier sits higher. Id at 2 V is 4.2e-3 / 0.116 / 0.237 at p 0.00625 / 0.0016 / 0.00078 (unconverged).
   - **What a slight creep (≤ 0.1 dec/V) would need:** a net barrier fall ≤ 6.5 meV/V. That means more sustained capture at the front (about 6-32e12 cm⁻²/V, poorly constrained, against 4.3e12 now), a longer fixed-charge barrier that the drain couples to weakly, or a pinch the current cannot pass under. These are inferences; no physics change is proposed.
+- **15:45 — Checked read of D1 / E1** (convFol 54680029 T, r3dFolQ 54680074 R; workflow wf_4a96d3d6-497, analyst then skeptic: 37 claims confirmed, 2 corrected, 4 prose readings refuted or qualified; figure `figures/rad/fpfix/convfol.png`, `analysis/plot_convFol.py`). All 7 tasks are clean and each comparison changes one lever.
+  - **D1, SiN B at Vg −2 V, p 0.00078 (T / R):**
+    - The fall is converged: onset 0.4531 / 0.4406 V, v50 0.4763 / 0.4575 V, DD 79.6 / 78.8 mA/mm. Over the last halving the onset moved +3.1 mV, v50 −2 mV and DD +0.2-0.5%.
+    - Depth 3.72-5.25 dec (T-R upper bounds), entirely above 3 dec. It moved −0.24 / −0.14 dec over the last halving, and the T-R gap grows (0.91 → 1.43 → 1.53 dec).
+    - Extrapolated limits (labelled; one triplet): T about 2.7-3.5 dec, straddling 3; R about 4.7-5.0. The T limit is undetermined, and element type is the largest depth uncertainty.
+    - After the fall (unconverged, to 2 V): Id at 2 V is 0.237 / 3.2e-3, ×2.0 / ×1.5 per halving.
+  - **E1a, HighK band 1.25e18 at Vg +1 V:** no drop on T or R, 10% below HighK pre at 1-4 V (T and R within 0.5 mA/mm).
+    - Qualifier: at equal damPeak HighK gets 9.0× less trap density, exactly the field⁴ input ((8.68/5.01)⁴). So HighK staying flat on the band route follows from the damage law rather than from the device solve (inference).
+  - **E1b, SiN band 1.25e18 at Vg −2 V (p 0.0016):** collapses, DD 102.6 / 102.1. But v50 is 0.737 / 0.701 V, 0.20-0.24 V after the 0.4-0.5 V window and 0.24-0.26 V after B. The bias moved it only +0.02 V from Vg +1 V. Depth 3.72-4.83 dec (upper bounds, single p).
+  - **Framing (inference):**
+    - At the target bias the onset window separates the routes: dense strike B falls inside it, and the band alone 0.2 V too late.
+    - The ~3 dec criterion separates neither, since B's upper bounds are also above 3.
+    - The window result is 2D (z-uniform strike). The only 3D result so far (S1-1, Vg +1 V, half-width at W 0.25) does not collapse at all.
