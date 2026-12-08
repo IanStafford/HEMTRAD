@@ -2909,3 +2909,27 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - r3dChkQ (FANGS, R, 17 tasks) is in `results/fangs_r3d/20261208_r3dChkQ`. Every task reached RADIV DONE at 4 V; none gave up, and there are no errors or cores. Task 2 (SiN band 1.5e18, p 0.0016) has 3 RETRY bisections at 1.79-2.05 V, after its collapse, with NEWTON MAX 36.
   - convExpChk (T, p 0.00078, HighK m = 2 band + B) is in `results/20261208_convExpChk`: RADIV DONE at 4 V, no retries, and the .err holds only the module line. Its Id at 4 V is 412.84 mA/mm (412.8 at p 0.0016) and peak Te 1286 K.
   - Next: a checked read (analysts, then skeptics who recompute every number) of three things: the scale check (convChk 0-2 + r3dChkQ 0-5), the Vg −2 V check (convChk 3-13 + r3dChkQ 6-16) and the HighK m = 2 check (convExp 1, convExpChk 0, r3dExpQ 0). Plus a figure.
+- **14:03 — Checked read of the Dec 8 checks** (workflow wf_d4a010bb-b7c: one analyst per read, then a skeptic who recomputed every number; 86 claims confirmed, 23 corrected, 3 refuted, 1 unverifiable; no conclusion changed). Figure `figures/rad/fpfix/convchk.png` (`analysis/plot_convChk.py`). Runs: convChk 54639674 (T), r3dChkQ 54639706 (R), convExp 54642442 task 1, convExpChk 54654341, r3dExpQ 54654646.
+  - **Vg −2 V, converged protocol (convChk 3-13, r3dChkQ 6-16):**
+    - SiN B collapses inside the 0.4-0.5 V target window on T and R at both p. At p 0.0016 the onset is 0.450 (T) / 0.4375 V (R), v50 0.479 / 0.459 V, and DD 79.4 / 78.4 mA/mm. Onset moved ≤ 0.0125 V and DD ≤ 2.4% from p 0.00625.
+    - Depth (upper bounds at p 0.0016): B 3.97-5.39 dec (T-R), still falling with p (−1.07 / −0.55 dec from p 0.00625). The 0.40 eV strike also falls in the window but is shallow: 1.66-2.45 dec.
+    - HighK B never drops at Vg −2 V (T, R, both p). It is within 0.5% of HighK N0 from 1 V up and 4% below it at 0.1-0.25 V. HighK B does not depend on p (≤ 3e-4 mA/mm).
+    - Against Vg +1 V (same damage, p 0.0016): B's onset is 0.056 V later, its peak 14% lower (79 vs 92) and its fall 0.67-0.71 dec deeper.
+    - Before the fall, B is 31% below SiN N0 and 38% below SiN pre at 0.1 V (as at Vg +1 V).
+    - After the fall the current sags another 0.4-1.0 dec, then recovers 0.8-1.1 dec by 2 V (unconverged; Id at 2 V grows ×5-27 per p quarter). This is not the target's slight creep: the same open physics item as at Vg +1 V.
+  - **Damage-scale check (band only, Vg +1 V):**
+    - The deep-collapse threshold at p 0.0016 is between 1e18 and 1.25e18 on both T and R.
+    - 1e18 is a partial fall: 0.62 (T) / 1.29 dec (R), single p.
+    - 1.25e18 is a full collapse: DD 143-144 (converged within 0.6%), v50 0.682-0.713 V, depth 2.66-3.85 dec at p 0.00078 (T-R upper bounds; the bracket contains 3 dec, like B's 2.96-4.42).
+    - 1.5e18 is too deep: 4.82-5.76 dec at p 0.00078. A three-point fit gives a T limit of about 4.4 dec (extrapolation); this closes the old 3.4-4.9 range's low end.
+    - R is 0.67-1.19 dec deeper and 24-47 mV earlier than T at every scale.
+    - HighK 1.5e18 is flat on R too (11% loss; T-R within 0.1%). At equal damPeak HighK carries about 9× less peak trap density (field scaling).
+    - On R, full collapses decline 0.7-1.4 dec through a decaying sawtooth after the fall. Its spacing is fixed in Vd (0.20-0.28 V) at both p, so it is not a per-step artifact (inference).
+  - **HighK m = 2 band + B is robust:**
+    - One p halving on T changes the curve by ≤ 0.165% and the loss by ≤ 0.03 points; the knee stays at 1.4375 V.
+    - R/T ≥ 0.989 at p 0.0016.
+    - No drop on any curve (DD ≤ 0.0645 mA/mm, ≤ 0.062% of the SiN m = 2 fall).
+    - Loss bracket: 18.7% at 1 V, 36.5-36.8% at 2 V and 53.5-53.7% at 4 V.
+    - The 4-step ripple halves in Vd period and amplitude with p, so it is numerical (inference).
+    - At m = 2 the contrast is "abrupt SiN collapse vs gradual hot HighK loss".
+  - Decisions for Ian follow (next entry).
