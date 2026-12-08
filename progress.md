@@ -3021,3 +3021,8 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
     - (I1, recommended) State it in the paper as a known model limitation, with the mechanism; no runs.
     - (I2) Locate the conduction path: a new default-off driver lever writing depth cuts across the pocket, then 1 T run (no physics change).
     - (I3) Ian proposes a physics change.
+- **15:48 — Ian (Dec 8) chose G1, H1 and I1; no new runs:**
+  - (G1) The band-only route is closed as a collapse model. The paper uses it as support for strikes: at the target bias a band alone (1.25e18) falls 0.2 V after the window, while strike B falls inside it. This replaces E1's "alternative".
+  - (H1) No further p refinement at Vg −2 V. Quote B's depth as 3.72-5.25 dec (T-R upper bounds at p 0.00078), with element type as the main depth uncertainty.
+  - (I1) The recovery after the fall goes in the paper as a known model limitation, with its mechanism: the drain lowers a barrier over a fixed-charge pocket (thermionic, about 1 dec/V), unlike the slight measured creep. No runs.
+  - Next: KB and paper-plan updates. Stage 1 is still running (S1-1 done).
