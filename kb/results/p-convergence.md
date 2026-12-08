@@ -2,11 +2,11 @@
 title: Converged sweep protocol (p-convergence of the collapse)
 tags: [results, numerics, rad-model]
 date: 2026-12-08
-source: progress.md 2026-12-07 and 2026-12-08 10:09; vdStep 54545785, pConv 54551690, FANGS r3dPquad 54551704, convBatch 54566907, FANGS r3dBatchQ 54567288; references costLeanLoad 54341307, r3dG1 54379369, r3dMap 54373873, fpFixScale28 52354341/52385669, fpFixScale28b 52585664, fxFsMeshLoad 54018786; checked reads wf_7c4d286d-d93 (Dec 7) and wf_accb8cb6-87c (Dec 8, every number recomputed by a skeptic); analysis/plot_pConv.py (6f99397); Ian's decisions and the queued checks, progress.md 2026-12-08 10:13-10:19 (`sweeps/params_convChk.txt` ddd2913; stage 1 54639707 / 54639708); the Dec 8 checks (progress.md 2026-12-08 12:06-14:04) convChk 54639674 (T), FANGS r3dChkQ 54639706 (R), convExp 54642442, convExpChk 54654341 (T), FANGS r3dExpQ 54654646 (R), read in the checked read wf_d4a010bb-b7c (Dec 8, every number recomputed by a skeptic); analysis/plot_convChk.py (bb55868); decisions D / E / F asked 2026-12-08 14:04 and answered 14:06 (D1, E1, F1), runs convFol 54680029 and FANGS r3dFolQ 54680074 submitted 14:08 (progress.md)
+source: progress.md 2026-12-07 and 2026-12-08 10:09; vdStep 54545785, pConv 54551690, FANGS r3dPquad 54551704, convBatch 54566907, FANGS r3dBatchQ 54567288; references costLeanLoad 54341307, r3dG1 54379369, r3dMap 54373873, fpFixScale28 52354341/52385669, fpFixScale28b 52585664, fxFsMeshLoad 54018786; checked reads wf_7c4d286d-d93 (Dec 7) and wf_accb8cb6-87c (Dec 8, every number recomputed by a skeptic); analysis/plot_pConv.py (6f99397); Ian's decisions and the queued checks, progress.md 2026-12-08 10:13-10:19 (`sweeps/params_convChk.txt` ddd2913; stage 1 54639707 / 54639708); the Dec 8 checks (progress.md 2026-12-08 12:06-14:04) convChk 54639674 (T), FANGS r3dChkQ 54639706 (R), convExp 54642442, convExpChk 54654341 (T), FANGS r3dExpQ 54654646 (R), read in the checked read wf_d4a010bb-b7c (Dec 8, every number recomputed by a skeptic); analysis/plot_convChk.py (bb55868); decisions D / E / F asked 2026-12-08 14:04 and answered 14:06 (D1, E1, F1), runs convFol 54680029 (T) and FANGS r3dFolQ 54680074 (R) submitted 14:08 and done 15:09 / 15:27, read in the checked reads wf_08f657c3-1f0 (F1) and wf_4a96d3d6-497 (D1 / E1) (progress.md 2026-12-08 15:32 and 15:45); analysis/plot_vgm2Cuts.py (53d13fb) and analysis/plot_convFol.py (ce6e509); decisions G / H / I asked 15:46 and answered 15:48 (G1, H1, I1; progress.md)
 ---
 # Converged sweep protocol: p-convergence of the collapse
 
-The 2D collapse in the rad model depends on how the Id-Vd sweep is discretised. This note holds the convergence study of Dec 7-8 (five runs, two element types, p down to 0.00078), what converges and what does not, and how numbers are quoted since Ian adopted the converged protocol (Dec 7). Ian's decisions of Dec 8 (A-C at 10:13, D-F at 14:06), the checks they started and the follow-up runs are in section 11. The Dec 8 checks are read in section 8 (damage scale on T and R), section 7 (HighK m = 2) and section 12 (the converged check at Vg −2 V). Other notes summarise it and link here.
+The 2D collapse in the rad model depends on how the Id-Vd sweep is discretised. This note holds the convergence study of Dec 7-8 (five runs, two element types, p down to 0.00078), what converges and what does not, and how numbers are quoted since Ian adopted the converged protocol (Dec 7). Ian's decisions of Dec 8 (A-C at 10:13, D-F at 14:06, G-I at 15:48), the checks they started and the follow-up runs are in section 11. The Dec 8 checks are read in section 8 (damage scale on T and R, and HighK 1.25e18), section 7 (HighK m = 2) and section 12 (the converged check at Vg −2 V, B at p 0.00078, the band only at Vg −2 V, and why the current recovers after the fall). Other notes summarise it and link here.
 
 **Abbreviations used in this note.**
 - **p** = `Vd_step` / `fillIters`, the drain voltage added per fill pass (V). `fillIters` is 4 in every run here except the equal-p checks (2 and 16 passes, section 1), so p = `Vd_step` / 4.
@@ -48,26 +48,33 @@ Model output only. Curves are cut at 4 V (the map runs at 2 V). p 0.0031, 0.0016
   - R dips are about 2.2× the T dips.
   - The T-R gap in B's depth is 1.46 dec and growing.
   - Away from the falls, the T and R currents agree within about 1%.
-- **HighK stays flat with B, B′ and the 0.40 eV strike** at p 0.0016, on T and R, and with B at Vg −2 V (section 12).
+- **HighK stays flat with B, B′ and the 0.40 eV strike** at p 0.0016, on T and R, with B at Vg −2 V (section 12), and with band only 1.25e18 at Vg +1 V (section 8).
 - **Damage-scale check (band only, Vg +1 V, T and R; section 8):**
   - At p 0.0016 the deep-collapse threshold lies between 1e18 and 1.25e18 on both element types. 1e18 is a partial fall: 0.62 (T) / 1.29 dec (R), single p.
   - 1.25e18 is a full collapse: DD 143.7 / 143.1, v50 0.713 / 0.682 V, depth 2.66-3.85 dec at p 0.00078 (T-R, upper bounds). Like B's 2.96-4.42, the bracket contains 3 dec only through its R end.
   - 1.5e18 is too deep: 4.82-5.76 dec at p 0.00078 (upper bounds; T limit about 4.4 dec, an extrapolation).
-  - HighK 1.5e18 stays flat on R too (p 0.0016; 11% loss, T-R within 0.1%). At equal damPeak HighK carries about 9× less peak trap density.
+  - HighK 1.5e18 stays flat on R too (p 0.0016; 11% loss, T-R within 0.1%), and HighK 1.25e18 is flat on T and R (E1a, p 0.0016; 10% below HighK pre at 1-4 V, T and R within 0.5 mA/mm). At equal damPeak HighK carries about 9× less peak trap density, exactly the field⁴ input, so HighK staying flat on the band route follows from the damage law (inference).
 - **Converged check at Vg −2 V (section 12):**
-  - SiN B falls inside the target's 0.4-0.5 V window on T and R: at p 0.0016 onset 0.450 / 0.4375 V, v50 0.479 / 0.459 V, DD 79.4 / 78.4. From p 0.00625 the onset moved ≤ 0.0125 V and DD ≤ 2.4%.
-  - Depth 3.97-5.39 dec at p 0.0016 (T-R, upper bounds), still falling with p. The 0.40 eV strike falls in the window too but is shallow: 1.66-2.45 dec.
+  - SiN B falls inside the target's 0.4-0.5 V window on T and R, and the fall is converged. At p 0.00078 (D1): onset 0.4531 / 0.4406 V, v50 0.4763 / 0.4575 V, DD 79.6 / 78.8 (T / R). Over the last halving the onset moved +3.1 mV, v50 about −2 mV and DD +0.2-0.5%.
+  - Depth 3.72-5.25 dec at p 0.00078 (T-R, upper bounds), entirely above 3 dec but not converged: −0.24 / −0.14 dec over the last halving, and the T-R gap grows (0.91 → 1.43 → 1.53 dec from p 0.00625). Extrapolated limits (labelled; one triplet): T about 2.7-3.5 dec, undetermined; R about 4.7-5.0. Element type is the main depth uncertainty, and Ian stopped the p refinement here (H1).
+  - The 0.40 eV strike falls in the window too but is shallow: 1.66-2.45 dec (p 0.0016).
+  - The band only (SiN 1.25e18, p 0.0016, E1b) collapses but misses the window: v50 0.737 / 0.701 V, 0.20-0.24 V after it. Ian closed the band-only route as a collapse model (G1).
   - HighK B never drops. Against Vg +1 V (p 0.0016, T and R), B falls 0.056 V later, from a 14% lower peak, and 0.67-0.71 dec deeper.
-  - After the fall the current sags further, then recovers 0.8-1.1 dec by 2 V (unconverged; it grows as p shrinks), as at Vg +1 V.
+  - After the fall the current sags further, then recovers from the floor to 2 V by 0.82-1.13 dec at p 0.0016 and 0.87-1.20 dec at p 0.00078 (B, R-T; unconverged; it grows as p shrinks), as at Vg +1 V. F1 shows why: no trap empties, and the drain lowers an electrostatic barrier over a pocket of fixed trapped charge (thermionic). Ian chose to state it as a model limitation (I1).
 - **HighK m = 2 band + B is robust** (section 7): one p halving on T changes Id by ≤ 0.165%, and R differs from T by ≤ 1.14% at p 0.0016. It is a hot, gradual loss (36.5-36.8% at 2 V, Vg +1 V), with no drop.
 - **fs5 agrees with the lean mesh** within about 1.5%.
 - **Decided (Ian, 2026-12-08 10:13; section 11):**
-  - (A) Dense strikes carry the SiN collapse: band 2e17 + B. The band 6e17 becomes a smooth current loss. A damage-scale check on R and T runs alongside, so a band-only collapse stays open for the paper.
+  - (A) Dense strikes carry the SiN collapse: band 2e17 + B. The band 6e17 becomes a smooth current loss. A damage-scale check on R and T ran alongside, to keep a band-only collapse open for the paper (closed as a collapse model by G1).
   - (B) 3D stage 1 as planned: five tasks at Vg +1 V to 2 V, p 0.00625, with one step bracket at p 0.0016.
   - (C) A converged check at Vg −2 V on T and R.
-- **Done (Dec 8, logs clean):** convChk 54639674 (T), r3dChkQ 54639706 (R), convExpChk 54654341 (T) and r3dExpQ 54654646 (R), read in the checked read wf_d4a010bb-b7c. r3dChkQ task 2 has 3 normal RETRY bisections after its collapse. Stage 1 (54639707 / 54639708, 3D) is still running.
-- **Decided (Ian, 2026-12-08 14:06; section 11):** D1, E1 and F1, from the read's decisions D (depth at Vg −2 V), E (band-only route) and F (recovery after the fall). A1 stays; band 1.25e18 is recorded as the band-only alternative for the paper.
-- **Submitted (Dec 8, 14:08):** convFol 54680029 (T, 4 tasks) and FANGS r3dFolQ 54680074 (R, 3 tasks): SiN B at Vg −2 V at p 0.00078 to 2 V (D1); HighK 1.25e18 at Vg +1 V and SiN 1.25e18 at Vg −2 V, p 0.0016 (E1); the vdCuts diagnostic of B at Vg −2 V, T only (F1).
+- **Done (Dec 8, logs clean):** convChk 54639674 (T), r3dChkQ 54639706 (R), convExpChk 54654341 (T) and r3dExpQ 54654646 (R), read in the checked read wf_d4a010bb-b7c. r3dChkQ task 2 has 3 normal RETRY bisections after its collapse.
+- **Stage 1 (54639707 / 54639708, 3D):** S1-1 is done. First look (unverified): no drop at W 0.25 (f_eff about 0.08 at 0.45 V, against 0.5 for parallel columns). The other four tasks are still running.
+- **Decided (Ian, 2026-12-08 14:06; section 11):** D1, E1 and F1, from the read's decisions D (depth at Vg −2 V), E (band-only route) and F (recovery after the fall). A1 stays. E1 (band 1.25e18 as the band-only alternative) is superseded by G1.
+- **Done and read (Dec 8):** convFol 54680029 (T, 4 tasks, 15:09) and FANGS r3dFolQ 54680074 (R, 3 tasks, 15:27), all 7 logs clean: SiN B at Vg −2 V at p 0.00078 to 2 V (D1); HighK 1.25e18 at Vg +1 V and SiN 1.25e18 at Vg −2 V, p 0.0016 (E1); the vdCuts diagnostic of B at Vg −2 V, T only (F1). Checked reads wf_08f657c3-1f0 (F1) and wf_4a96d3d6-497 (D1 / E1); figures `figures/rad/fpfix/vgm2_cuts.png` and `figures/rad/fpfix/convfol.png`.
+- **Decided (Ian, 2026-12-08 15:48; section 11):**
+  - (G1) The band-only route is closed as a collapse model; the paper uses it as support for strikes (a band alone falls 0.2 V after the window at the target bias).
+  - (H1) No further p refinement at Vg −2 V: quote B's depth as 3.72-5.25 dec (T-R upper bounds at p 0.00078), with element type as the main depth uncertainty.
+  - (I1) The recovery after the fall is a stated model limitation, quoted with its mechanism (section 12); no runs.
 
 ## 1. What p is and why the collapse depends on it
 
@@ -297,7 +304,7 @@ The code is not a confounder: FANGS on triangles equals FLOOXS, and FANGS on rec
 - **Rule:**
   - Quote depths, floors and dips as a T-R bracket.
   - Read the 3D sweep against R (Ian, Dec 7). T stays as the FANGS = FLOOXS check and for onsets.
-  - Inference: for B at p 0.00078 the two element types bracket the target's ~1000× (2.96 < 3 < 4.42 dec). The T limit is not robust, though, and every run in this section is at Vg +1 V, not the target's Vgs −2 V. So the comparison is qualitative only ([[step-search-28v]], [[rad-model]]). At Vg −2 V the B bracket is 3.97-5.39 dec at p 0.0016 (upper bounds, section 12), with about the same T-R gap (1.43 dec).
+  - Inference: for B at p 0.00078 the two element types bracket the target's ~1000× (2.96 < 3 < 4.42 dec). The T limit is not robust, though, and every run in this section is at Vg +1 V, not the target's Vgs −2 V. So the comparison is qualitative only ([[step-search-28v]], [[rad-model]]). At Vg −2 V the B bracket is 3.72-5.25 dec at p 0.00078 (upper bounds, section 12), with a T-R gap of 1.53 dec (1.43 at p 0.0016).
 
 ## 6. Dense-strike map and the stage-1 references (p 0.00625)
 
@@ -424,6 +431,7 @@ Runs: band only (stress damage at the given damPeak, no strike), lean mesh, Vg +
 - Dec 8 scale check (decision A, section 11):
   - convChk 54639674 tasks 0-2 (T): SiN 1.25e18 at p 0.0016; SiN 1.25e18 and 1.5e18 at p 0.00078.
   - r3dChkQ 54639706 tasks 0-5 (R): SiN 1e18 / 1.25e18 / 1.5e18 and HighK 1.5e18 at p 0.0016; SiN 1.25e18 and 1.5e18 at p 0.00078.
+- E1a follow-up (decision E1, section 11): HighK 1.25e18 at p 0.0016, convFol 54680029 task 1 (T) and FANGS r3dFolQ 54680074 task 1 (R), logs clean.
 
 Loss is measured against SiN pre (r3dG1 task 0): 377.8 / 618.9 / 896.8 mA/mm at 1 / 2 / 4 V. No rectangle pre exists at Vg +1 V, so every R loss uses the T pre (an approximation; before their falls T and R agree within 0.28%).
 
@@ -500,8 +508,12 @@ Loss is measured against SiN pre (r3dG1 task 0): 377.8 / 618.9 / 896.8 mA/mm at 
   - No knee: the slope at 3.9-4.0 V is about 81 mA/mm/V on both, against 34 for HighK B (section 7).
 - **Equal damPeak is not equal damage.** The damage is field-scaled, so at the same damPeak HighK carries about 9× less peak trap density than SiN.
   - Peak trap density in GaN: HighK 1.5e18 gives 1.52e18 (stress field 5.0e5 V/cm), SiN 1.5e18 gives 1.36e19 (8.7e5 V/cm) and SiN 1e18 gives 9.1e18.
-  - So "HighK flat" compares equal damPeak, not equal damage. HighK 1.25e18 was not run.
-- **Against the target.** At Vg +1 V every band-only fall sits above the target's ~0.4-0.5 V window (v50 at p 0.00078, T-R: 0.546-0.570 V at 1.5e18, 0.682-0.713 V at 1.25e18), while B falls inside it (0.401-0.423 V). Onsets do not transfer to Vg −2 V (B moves +0.056 V, section 12). No band-only scale has been read at Vg −2 V yet; SiN 1.25e18 there was submitted on Dec 8 under E1 (convFol, section 11).
+  - So "HighK flat" compares equal damPeak, not equal damage.
+- **HighK 1.25e18 is flat on T and R** (E1a, Vg +1 V, p 0.0016, to 4 V; checked read wf_4a96d3d6-497): DD 0, none of the 640 native steps falls, and no hyst episode on either grid.
+  - Id on T 338.5 / 554.5 / 799.8 mA/mm at 1 / 2 / 4 V: 10.0 / 9.9 / 10.0% below HighK pre, at 0.50 / 0.50 / 0.48 of the current gap between HighK 1e18 and 1.5e18.
+  - T and R agree within 0.49 mA/mm (largest at 4 V); the largest relative difference is 0.105%, at 0.00625 V.
+  - **Qualifier:** at equal damPeak HighK gets 9.0× less trap density than SiN, exactly the field⁴ input ((8.681e5 / 5.014e5)⁴ = 8.98). So "HighK stays flat" on the band route holds only at Vg +1 V and at equal damPeak, and it follows from the damage law rather than from the device solve (inference).
+- **Against the target.** At Vg +1 V every band-only fall sits above the target's ~0.4-0.5 V window (v50 at p 0.00078, T-R: 0.546-0.570 V at 1.5e18, 0.682-0.713 V at 1.25e18), while B falls inside it (0.401-0.423 V). Onsets do not transfer to Vg −2 V (B moves +0.056 V, section 12), but the band's barely does: at Vg −2 V SiN 1.25e18 still falls 0.20-0.24 V after the window (E1b, section 12), and Ian closed the band-only route as a collapse model (G1, section 11).
 - **1e18's partial fall on T** (158, 0.62 dec) is probably an upper bound. By analogy with the 0.40 eV strike it is about 0.45-0.5 dec in the limit (inference).
 - **7e17's 19.4 dip probably keeps shrinking** (inference from N2 and the band).
 - **The lean mesh reproduces the library-mesh scans at p 0.025** (fpFixScale28 / 28b). Onsets are identical and drawdowns agree within 3.5. HighK on the lean mesh reads 4.7-6.7 mA/mm (0.75-1.44%) above the library mesh.
@@ -540,11 +552,11 @@ Ian decided on Dec 7 to adopt the converged protocol for quoted 2D and 3D number
   - Give them as a T-R bracket, for example B 2.96-4.42 dec at p 0.00078.
   - At p 0.00625 on R, depths read 1 dec or more too deep (B 5.45 against 4.42).
 - **Current after the fall:**
-  - After a full collapse, quote it only up to 2 V and mark it unconverged. The recovery grows as p → 0.
+  - After a full collapse, quote it only up to 2 V and mark it unconverged. The recovery grows as p → 0. Its mechanism (a drain-lowered barrier over fixed trapped charge, section 12) is quoted as a model limitation (I1).
   - For moderate cases at 3 V and above, quote it from p ≤ 0.0016.
 - **Half-width steps at p 0.00625 read about 10% small** (½(N0+B) 37.9 against about 42).
 - **3D:** compare at matched p against the R references (section 6).
-- **Bias:** every number in sections 1-9 is at Vg +1 V. The converged check at Vg −2 V now exists (section 12, convChk 3-13 and r3dChkQ 6-16): quote target-bias onsets, v50 and depths from there, with the same rules (depth an upper bound at the finest p, T-R bracket, post-fall current only to 2 V).
+- **Bias:** every number in sections 1-9 is at Vg +1 V. The converged check at Vg −2 V now exists (section 12, convChk 3-13 and r3dChkQ 6-16): quote target-bias onsets, v50 and depths from there, with the same rules (depth an upper bound at the finest p, T-R bracket, post-fall current only to 2 V). For B the finest p there is 0.00078: quote 3.72-5.25 dec, with element type as the main depth uncertainty (H1: no further p refinement).
   - 3D stage 1 and every Vg +1 V onset and depth still cannot be carried to the target bias. At Vg −2 V, B falls 0.056 V later and 0.67-0.71 dec deeper (p 0.0016); that 3D would shift the same way is an inference.
   - Comparisons with the measured target stay qualitative.
 
@@ -555,7 +567,7 @@ Ian decided on Dec 7 to adopt the converged protocol for quoted 2D and 3D number
 Source: progress.md 2026-12-08 10:13. Ian approved the sbatch for (A)-(C).
 - **(A) Dense strikes carry the SiN collapse** (option A1): band 2e17 + strike B (y 0.60 µm, σ 0.03 µm, base 3.2e18 at 5e5 V/cm, field-scaled).
   - The 28 V stress-only band 6e17 becomes a smooth current loss under the converged protocol.
-  - A damage-scale check runs alongside, so a band-only collapse stays open for the paper (read in section 8):
+  - A damage-scale check runs alongside, so a band-only collapse stays open for the paper (read in section 8; the route was closed as a collapse model by G1 at 15:48, below):
     - R: SiN 1e18 / 1.25e18 / 1.5e18 and HighK 1.5e18 at p 0.0016; SiN 1.25e18 and 1.5e18 at p 0.00078.
     - T: SiN 1.25e18 at p 0.0016; SiN 1.25e18 and 1.5e18 at p 0.00078.
 - **(B) 3D stage 1 as planned** ([[3d-strike-sweep]]). Vg +1 V, to 2 V, p 0.00625 except S1-5:
@@ -583,9 +595,10 @@ All logs were checked before the read: `RADIV DONE` at 4 V, no `GAVE UP`, no non
   - Tasks 6-16: the same cases as convChk 3-13 (section 12).
   - Task 2 (SiN 1.5e18, p 0.0016) has 3 normal RETRY bisections, at 1.79-2.05 V after its collapse (NEWTON MAX 36). Each half step runs the full 4 passes, so p is locally 0.00078 there; they coincide with two post-fall sawtooth falls. `run.json`'s retried = 0 does not count them.
 - **The HighK m = 2 check** (Ian, Dec 8 12:00; section 7): convExpChk 54654341 (T, p 0.00078, 1 task, `results/20261208_convExpChk`, done 13:37, no retries) and FANGS r3dExpQ 54654646 (R, p 0.0016, 1 task, `results/fangs_r3d/20261208_r3dExpQ`, done 13:11 in 1:04 h, no retries). Not chosen: the exact-B refit rerun.
-- **Stage 1 (FANGS 3D), still running:** `params/r3dS1.csv`, STRUMPACK, 8 CPU, LOAD_FAST, fill_iters 4, Vd 0-2 V at Vg +1 V, a 15 nm z line at W/2, zprof at y 0.55 µm as in G3.
+- **Stage 1 (FANGS 3D):** `params/r3dS1.csv`, STRUMPACK, 8 CPU, LOAD_FAST, fill_iters 4, Vd 0-2 V at Vg +1 V, a 15 nm z line at W/2, zprof at y 0.55 µm as in G3.
   - 54639707 (`20261208_r3dS1a`, 32 GB): task 0 = S1-1, task 4 = S1-5.
   - 54639708 (`20261208_r3dS1b`, 64 GB): tasks 1-3 = S1-2, S1-3, S1-4.
+  - S1-1 is done (3:47 h, RADIV DONE, task check clean). First look (unverified, progress.md 15:28): no drop at all at W 0.25 (DD 0); f_eff, the switched fraction, is about 0.08 at 0.45 V against 0.5 for parallel columns. The other four tasks are still running; the checked read of stage 1 waits for them ([[3d-strike-sweep]]).
 
 ### Decided (Ian, 2026-12-08 14:06): D1, E1 and F1
 
@@ -595,7 +608,7 @@ Asked at 14:04 (progress.md) from the Dec 8 checked read; Ian chose the recommen
   - D2: D1 plus the 0.40 eV strike: 4 tasks; it also tests the T 0.40 eV fall size.
   - D3: no more runs; quote 3.97-5.39 dec as upper bounds.
 - **(E) The band-only route.** Band 1.25e18 collapses at Vg +1 V (2.66-3.85 dec at p 0.00078, T-R upper bounds; v50 0.68-0.71 V, about 0.28 V after B); the threshold is sharp between 1e18 and 1.25e18, and 1.5e18 is too deep (section 8).
-  - E1 (recommended; chosen): keep A1 and record 1.25e18 as the band-only alternative for the paper. Check it with HighK 1.25e18 at Vg +1 V (T, R) and SiN 1.25e18 at Vg −2 V (T, R), p 0.0016: 4 tasks, about 8 CPU-h.
+  - E1 (recommended; chosen; superseded by G1 at 15:48, below): keep A1 and record 1.25e18 as the band-only alternative for the paper. Check it with HighK 1.25e18 at Vg +1 V (T, R) and SiN 1.25e18 at Vg −2 V (T, R), p 0.0016: 4 tasks, about 8 CPU-h.
   - E2: keep A1 and close the band-only route; no runs.
   - E3: switch the collapse model to band 1.25e18, after the E1 checks.
 - **(F) The recovery after the fall** (0.8-1.1 dec by 2 V at Vg −2 V, growing as p → 0, against the target's slight creep; section 12).
@@ -603,19 +616,37 @@ Asked at 14:04 (progress.md) from the Dec 8 checked read; Ian chose the recommen
   - F2: note it as a model limitation only.
   - F3: Ian proposes a physics change.
 
-**Submitted (Dec 8, 14:08; progress.md):** study convFol (`sweeps/params_convFol.txt`).
-- convFol 54680029: FLOOXS, T, 4 tasks, `results/20261208_convFol`. Row 0: SiN B at Vg −2 V, p 0.00078, to 2 V (D1). Row 1: HighK band 1.25e18 at Vg +1 V, p 0.0016, to 4 V (E1). Row 2: SiN band 1.25e18 at Vg −2 V, p 0.0016, to 4 V (E1). Row 3: SiN B at Vg −2 V, p 0.0016, `vdCuts` 1, to 2 V (F1).
-- FANGS r3dFolQ 54680074: R, 3 tasks (convFol rows 0-2 with `init_2d=quad`), `fangs-r3d/runs/20261208_r3dFolQ`.
+**Run (submitted Dec 8, 14:08; done and read; progress.md 15:09-15:45):** study convFol (`sweeps/params_convFol.txt`).
+- convFol 54680029: FLOOXS, T, 4 tasks, `results/20261208_convFol`, done 15:09 (28-55 min each). Row 0: SiN B at Vg −2 V, p 0.00078, to 2 V (D1). Row 1: HighK band 1.25e18 at Vg +1 V, p 0.0016, to 4 V (E1a). Row 2: SiN band 1.25e18 at Vg −2 V, p 0.0016, to 4 V (E1b). Row 3: SiN B at Vg −2 V, p 0.0016, `vdCuts` 1, to 2 V (F1).
+- FANGS r3dFolQ 54680074: R, 3 tasks (convFol rows 0-2 with `init_2d=quad`), `fangs-r3d/runs/20261208_r3dFolQ`, rsynced to `results/fangs_r3d/20261208_r3dFolQ`, done 15:27 (0.5-1.3 h each, NEWTON MAX ≤ 13).
+- Logs: all 7 tasks clean (RADIV DONE at Vd_max; no RETRY, GAVE UP, failed lines, errors, NaN or cores). Each new comparison changes one lever against an earlier run, and F1 reproduces convChk task 6 bit for bit to 2 V.
+- Read in the checked reads wf_08f657c3-1f0 (F1; section 12) and wf_4a96d3d6-497 (D1 / E1; sections 8 and 12).
 
-**Waiting on:** convFol, r3dFolQ and stage 1, each read with a checked read after every task's logs are checked.
+**Waiting on:** stage 1 (S1-2 to S1-5), read with a checked read after every task's logs are checked.
+
+### Decided (Ian, 2026-12-08 15:48): G1, H1 and I1
+
+Asked at 15:46 (in session and by push) from the F1 and D1 / E1 reads; Ian chose the recommended option of each at 15:48, with no new runs (progress.md). The options, kept as the record of what was weighed:
+- **(G) The band-only route.** At Vg −2 V band 1.25e18 falls 0.20-0.24 V after the window, while B falls inside it (section 12).
+  - G1 (recommended; chosen): close it as a collapse model. The paper uses it as support for strikes: a band alone falls too late at the target bias. This supersedes E1's "band-only alternative".
+  - G2: keep it as the alternative (as E1).
+  - G3: a band scan at Vg −2 V (1.5e18 and 2e18, T + R, p 0.0016; 4 tasks, about 6 h), to test whether any band scale reaches the window.
+- **(H) The depth at Vg −2 V.** B is 3.72-5.25 dec at p 0.00078 (T-R upper bounds), and the T-R gap of 1.53 dec dominates (section 12).
+  - H1 (recommended; chosen): stop refining p; quote the bracket, with element type as the main depth uncertainty.
+  - H2: one more halving, p 0.00039, B at Vg −2 V, T + R, to 1 V: 2 tasks, a few CPU-h.
+- **(I) The recovery after the fall.** F1 shows a drain-lowered barrier over a fixed-charge pocket (thermionic), not trap release (section 12).
+  - I1 (recommended; chosen): state it in the paper as a known model limitation, with its mechanism; no runs.
+  - I2: locate the conduction path with a new default-off driver lever writing depth cuts across the pocket, then 1 T run (no physics change).
+  - I3: Ian proposes a physics change.
 
 ### Open items (not run)
 
 - **Finer-p runs of the map candidates:** y 0.55 at 1.6e18, y 0.485 at 2.4e18, y 0.60 at 2.4e18, and B′ on R.
 - **Missing R references at p 0.0016:** B′, B+B′ and the 0.40 eV no-strike line (section 6). The Vg −2 V R references exist at p 0.00625 only; more of them are of low value (inference).
-- **Recovery after the fall,** now seen at both biases. At Vg +1 V and at Vg −2 V the model sags further after the fall and then recovers, and the recovery grows as p → 0. That does not match the target's slight creep. It is a physics question for Ian, not a parameter to tune; the F1 diagnostic (no physics change) is submitted in convFol.
-- **Scale-check follow-ups** (from the read; inference): HighK 1.25e18 and SiN 1.25e18 at Vg −2 V are submitted (E1, convFol); 1e18 at p 0.00078 on T and R and a band 1.1-1.2e18 scan are not run. Whether the post-fall sawtooth is physical is untested.
-- **Vg −2 V follow-ups:** B at p 0.00078 is submitted (D1, convFol); a damage level between the 0.40 eV strike and B is premature until D1 is read (inference).
+- **Recovery after the fall** (both biases): the model sags further after the fall, then recovers about 1 dec/V (B at Vg −2 V, T, 0.975 / 1.016 dec/V over 1-2 V at p 0.0016 / 0.00078, unconverged), growing as p → 0, against the target's slight creep. F1 explains it (section 12), and by Ian's decision I1 it is a stated model limitation, not a parameter to tune. Not run: depth cuts to locate the conduction path (I2).
+- **Scale-check follow-ups:** HighK 1.25e18 (Vg +1 V) and SiN 1.25e18 at Vg −2 V are done (E1, sections 8 and 12). With the band-only route closed (G1), 1e18 at p 0.00078, a band 1.1-1.2e18 scan and a band scan at Vg −2 V (G3) are not run. The first post-fall knock-backs coincide with the fill front opening a new 5 nm cell (F1, section 12); whether the sawtooth is physical is untested.
+- **Vg −2 V follow-ups:** B at p 0.00078 is done (D1); by H1 there is no further p refinement (p 0.00039, H2, not run). A damage level between the 0.40 eV strike and B is not run.
+- **3D at the target bias:** that strikes set the onset inside the window is a 2D, z-uniform result. The only 3D result so far (S1-1, Vg +1 V, B half-width at W 0.25, first look) does not collapse at all, so the 3D outcome at Vg −2 V is open (inference).
 - **Mechanism test.** The `fillRelax`-at-fixed-p test of the mechanism was not run.
 - **Untested at converged p:** HighK B and HighK m = 2 above 4 V, HighK m = 2 at Vg −2 V, and the late fs5 drops.
 
@@ -663,17 +694,23 @@ Runs (decision C, section 11): convChk 54639674 tasks 3-13 (T) and r3dChkQ 54639
 - References at p 0.00625: SiN pre, HighK pre, SiN N0, the 0.40 eV no-strike line (band 3e17) and HighK N0 (convChk 9-13). The R tasks are the same cases in the same order.
 - R has its own pre at Vg −2 V (r3dChkQ 12 and 13), so the R losses here use the R pre.
 - Logs: all 22 tasks clean, with no RETRY line at all.
+- Follow-ups (decisions D1, E1, F1; section 11): convFol 54680029 (T) and FANGS r3dFolQ 54680074 (R), all 7 logs clean.
+  - D1: SiN B at p 0.00078 (0.003125 V steps), to 2 V (convFol task 0, r3dFolQ task 0).
+  - E1b: SiN band only 1.25e18 at p 0.0016, to 4 V (convFol task 2, r3dFolQ task 2).
+  - F1: SiN B at p 0.0016 with `vdCuts` 1, T only, to 2 V (convFol task 3); its curve equals convChk task 6 on all 321 rows.
 
 Model output only. The target is quoted in words: it drops about 1000× at about 0.4-0.5 V and then creeps up slightly.
 
-**The four SiN collapses.** DD and floor in mA/mm. At p 0.0016 (the finest p) the depth is an upper bound and the floor a lower bound. Every floor lies at 0.556-0.975 V, and it is the same within 2 V and over the whole curve.
+**The four SiN collapses.** DD and floor in mA/mm. At the finest p (0.00078 for B, 0.0016 for the 0.40 eV strike) the depth is an upper bound and the floor a lower bound. Every floor lies at 0.556-0.975 V; for the runs to 4 V it is the same within 2 V and over the whole curve (the p 0.00078 runs stop at 2 V).
 
 | Case | El | p | DD | Onset (V) | v50 (V) | Floor @ V | Depth (dec) |
 |---|---|---|---|---|---|---|---|
 | B | T | 0.00625 | 77.56 | 0.450 | 0.4849 | 7.17e-4 @0.875 | 5.034 |
 | B | T | 0.0016 | 79.43 | 0.450 | 0.4786 | 8.60e-3 @0.7375 | 3.965 |
+| B | T | 0.00078 | 79.61 | 0.4531 | 0.4763 | 1.50e-2 @0.709 | 3.724 |
 | B | R | 0.00625 | 77.13 | 0.425 | 0.4622 | 8.78e-5 @0.975 | 5.944 |
 | B | R | 0.0016 | 78.40 | 0.4375 | 0.4594 | 3.19e-4 @0.875 | 5.390 |
+| B | R | 0.00078 | 78.75 | 0.4406 | 0.4575 | 4.40e-4 @0.856 | 5.253 |
 | 0.40 eV strike | T | 0.00625 | 76.57 | 0.450 | 0.4981 | 0.316 @0.625 | 2.386 |
 | 0.40 eV strike | T | 0.0016 | 75.93 | 0.450 | 0.4895 | 1.72 @0.556 | 1.655 |
 | 0.40 eV strike | R | 0.00625 | 76.41 | 0.450 | 0.4855 | 0.0820 @0.650 | 2.970 |
@@ -684,25 +721,31 @@ Model output only. The target is quoted in words: it drops about 1000× at about
 - **Fall size within 2.4%:** B DD +2.4% (T) and +1.6% (R), as at Vg +1 V (+2.2% / +1.2% over the same range); the 0.40 eV strike −0.8% (T) and +0.4% (R).
   - The 0.40 eV DD on T is provisional: it rests on two p while its floor rises ×5.44, and at Vg +1 V it was not converged.
 - **Before the fall** the two p agree within 0.29% below 0.4 V.
-- **So both SiN collapses fall inside the target's 0.4-0.5 V window**, on T and R at both p: at p 0.0016, B onset 0.450 / 0.4375 V and v50 0.4786 / 0.4594 V (T / R); the 0.40 eV strike onset 0.450 / 0.4375 V and v50 0.4895 / 0.4696 V.
-- **Every SiN fall has a short roll-off just before it,** resolved only at p 0.0016. On T, B goes 79.44 at 0.450 V → 77.32 at 0.4688 V → 72.04 at 0.475 V, then 15.88 and 0.0464. Peak to 1% of the peak takes 0.037 V (T) and 0.030 V (R); on R the 90→10% fall happens inside one native step at both p.
+- **B over the last halving (p 0.0016 → 0.00078, D1; measured):** the onset moves +3.1 mV, v50 −2.3 (T) / −1.9 mV (R) and DD +0.23 / +0.45%. So B's fall voltage and fall size are converged at the target bias.
+- **So both SiN collapses fall inside the target's 0.4-0.5 V window**, on T and R at every p run: at p 0.00078, B onset 0.4531 / 0.4406 V and v50 0.4763 / 0.4575 V (T / R); at p 0.0016 the 0.40 eV strike onset 0.450 / 0.4375 V and v50 0.4895 / 0.4696 V.
+- **Every SiN fall has a short roll-off just before it,** resolved from p 0.0016 on. On T at p 0.0016, B goes 79.44 at 0.450 V → 77.32 at 0.4688 V → 72.04 at 0.475 V, then 15.88 and 0.0464. Peak to 1% of the peak takes 0.037 V (T) and 0.030 V (R); on R the 90→10% fall happens inside one native step at both p.
+  - At p 0.00078 the peak-to-1% width is 27.2 (T) / 18.7 mV (R), but the roll-off does not steepen: the 99% and 97% crossings stay within 0.2 mV over the last halving (T 0.4635 / 0.4691 V, R 0.4500 / 0.4527 V). The width shrinks because the argmax moves +3.1 mV across a 15.6 mV flat top and the jump is grid-limited (97→1%: T 18.1 → 11.2 mV, R 15.3 → 6.6 mV).
 
 **What did not converge (measured):**
-- **Depth:** B 5.034 → 3.965 dec (T, −1.07) and 5.944 → 5.390 (R, −0.55); the 0.40 eV strike 2.386 → 1.655 (T) and 2.970 → 2.451 (R).
-- **Floor:** B ×12.0 (T) and ×3.64 (R); the 0.40 eV strike ×5.44 and ×3.33.
-- **Current after the fall:** Id at 2 V grows ×27.4 (T) and ×5.0 (R) for B, ×3.7 and ×4.1 for the 0.40 eV strike (unconverged).
+- **Depth:** B 5.034 → 3.965 dec (T, −1.07) and 5.944 → 5.390 (R, −0.55), then → 3.724 (T, −0.241) and → 5.253 (R, −0.137) at p 0.00078, against −0.335 / −0.261 at Vg +1 V over the same halving. The 0.40 eV strike 2.386 → 1.655 (T) and 2.970 → 2.451 (R).
+- **Floor:** B ×12.0 (T) and ×3.64 (R) from p 0.00625 to 0.0016; the 0.40 eV strike ×5.44 and ×3.33.
+- **Current after the fall:** Id at 2 V grows ×27.4 (T) and ×5.0 (R) for B from p 0.00625 to 0.0016, then ×2.03 / ×1.52 to p 0.00078 (0.237 / 3.23e-3 mA/mm); ×3.7 and ×4.1 for the 0.40 eV strike (all unconverged).
 - **Te after the fall:** it moves −5.0% to +2.6% at 2 V for the SiN collapses.
 
-**Depth against the target, as a T-R bracket of upper bounds at p 0.0016:**
-- B: 3.97-5.39 dec (5.03-5.94 at p 0.00625). Its upper bounds lie above ~3 dec and its limit is not determined: R is probably still above 3 dec, but that is not established (inference).
-- 0.40 eV strike: 1.66-2.45 dec. Its upper bounds lie below ~3 dec, so if depths keep falling with p it is too shallow at the target bias (inference).
-- Inference, not run: if the Vg +1 V change from p 0.0016 to 0.00078 carried over (−0.335 T, −0.261 R), B at p 0.00078 would be about 3.63 (T) and 5.13 (R) dec. Between p 0.00625 and 0.0016 the Vg −2 V decrements were smaller than at Vg +1 V (−1.07 against −1.27 on T, −0.55 against −0.76 on R). Ian chose to run it (D1, convFol 54680029 and r3dFolQ 54680074, section 11).
+**Depth against the target, as a T-R bracket of upper bounds at the finest p:**
+- B: 3.72-5.25 dec at p 0.00078 (3.97-5.39 at p 0.0016, 5.03-5.94 at p 0.00625), entirely above ~3 dec and 0.76 / 0.83 dec deeper than at Vg +1 V at the same p. It is not converged, and its limit is not determined:
+  - Extrapolated limits (labelled extrapolations, one triplet): power law T 3.36 (a 0.73) and R 5.01 (a 0.65); linear through the last two points 3.48 / 5.12; fixed exponents 2.72-3.26 on T (a 0.31-0.6) and 4.68-4.92 on R.
+  - At Vg +1 V the same-triplet T power fit (2.31) fell 0.65 dec below the finest value, and a five-point fit gave about 1.2 (section 3). So the T limit is undetermined: about 2.7-3.5 dec by labelled extrapolation, straddling ~3 dec. R stays about 4.7-5.0 (labelled).
+  - The Vg −2 V decrements stay smaller than at Vg +1 V (−1.07 / −0.55 then −0.24 / −0.14, against −1.27 / −0.76 then −0.335 / −0.261), and the runs came out 0.09 / 0.12 dec deeper than the Dec 8 estimate from the Vg +1 V decrements (3.63 / 5.13).
+  - The defensible statement: the upper bounds at the finest p lie above ~3 dec. Element type (T-R gap 1.53 dec and growing) is the largest depth uncertainty. Ian chose to stop refining p here (H1) and quote 3.72-5.25 dec.
+- 0.40 eV strike: 1.66-2.45 dec at p 0.0016. Its upper bounds lie below ~3 dec, so if depths keep falling with p it is too shallow at the target bias (inference).
+- Inference: the ~3 dec criterion does not separate strikes from a band (B's upper bounds lie above 3 dec, and so do band 1.25e18's, below); only the onset window does.
 
 **T against R at matched p:**
 - Before the fall R reads 0.36-0.56% higher on the collapse curves (0.1-0.4 V); on the references 0.33-0.80% higher at 0.25-4 V.
 - Fall size agrees: DD ratio R/T 0.987-0.994 for B and 0.998-1.011 for the 0.40 eV strike. At Vg −2 V both falls are nearly complete (DD/peak 0.978-1.000), so the 0.40 eV fall size now agrees on T and R (R/T 1.032 / 1.159 at Vg +1 V, where the T fall was partial).
 - R falls earlier: v50 0.019-0.023 V earlier for B and 0.013-0.020 V for the 0.40 eV strike.
-- R is deeper and the gap grows as p shrinks: B 0.910 → 1.425 dec (at Vg +1 V 0.876 → 1.389), the 0.40 eV strike 0.584 → 0.797 dec. After the fall R reads 88.6-98.2% below T at 1-2 V for B (unconverged).
+- R is deeper and the gap grows as p shrinks: B 0.910 → 1.425 → 1.529 dec at p 0.00625 / 0.0016 / 0.00078 (at Vg +1 V 0.88 → 1.39 → 1.46), the 0.40 eV strike 0.584 → 0.797 dec. After the fall R reads 88.6-98.2% below T at 1-2 V for B at p 0.0016, and T/R is 73 at 2 V at p 0.00078 (unconverged).
 
 **HighK B and the references never drop** (DD 0, every native step rises, no hyst episode on either grid, T and R).
 - HighK B does not depend on p: the two p differ by at most 3.0e-4 mA/mm (T) and 2.0e-4 (R).
@@ -721,13 +764,38 @@ Model output only. The target is quoted in words: it drops about 1000× at about
 - The loss against pre includes all the no-strike damage: the band, the dam2 gate site (5e17), surfCharge −4e11 and the stress state.
 - Open: whether the measured curve, which runs normally before its drop, shows a comparable loss cannot be checked from these runs.
 
+**The band only at Vg −2 V (E1b: SiN 1.25e18, no strike, p 0.0016, single p; convFol task 2 on T, r3dFolQ task 2 on R; checked read wf_4a96d3d6-497).**
+- **It collapses, but after the window:** DD 102.6 / 102.1 mA/mm, v50 0.737 / 0.701 V, depth 3.72 / 4.83 dec (T / R; upper bounds, single p). It misses the 0.4-0.5 V window by 0.20-0.24 V (measured) and falls 0.24-0.26 V after B at the same p. That this will not change with p is an inference, but a safe one (v50 moved ≤ 1.6 mV per halving at Vg +1 V, section 8).
+- **Against Vg +1 V** (same p and element type): v50 moves only +0.022 / +0.018 V, the peak is 28.7 / 28.5% lower and the fall 0.75 / 0.78 dec deeper.
+- **Pre-fall loss** at 0.1 V: 32.4% below SiN N0 and 39.1% below SiN pre (the references ran at p 0.00625, so mixing p relies on the inference that they do not depend on p). The order against B flips with bias: at 0.25 V the band is 38.4% below pre against B's 36.8% at Vg −2 V, but 36.7% against B's 40.1% at Vg +1 V.
+- **Decision G1** (Ian, 15:48; section 11): the band-only route is closed as a collapse model, and the paper uses this run as support for strikes: at the target bias a band alone falls too late, while dense strike B falls inside the window. That strikes set the onset is a 2D, z-uniform result (section 11, open items).
+
 **After the fall: a sag, then a recovery** (all unconverged; quoted only to 2 V).
 - For B the current sags another 0.38-1.04 dec over 0.21-0.46 V after v50 + 0.05 V, so the floor lies 0.26-0.51 V after v50. The sag is part of the depth: from the peak to v50 + 0.05 V, B falls 3.58 (T) / 4.35 dec (R) at p 0.0016, against 3.97 / 5.39 to the floor. The 0.40 eV strike sags only 0.01-0.21 dec.
 - From the floor to 2 V at p 0.0016 the current rises 1.13 (T) / 0.82 dec (R) for B and 1.02 / 1.11 dec for the 0.40 eV strike. Id at 2 V grows as p shrinks in all four cases.
 - After the floor the rise is nearly, not strictly, monotone (B, p 0.0016: 16 of 202 steps fall on T and 12 of 180 on R; largest cumulative fall 0.131 / 0.165 dec).
-- Inference: this recovery is larger than "slight" and grows toward p → 0. It is the same open physics item as at Vg +1 V (decision F: the F1 diagnostic is submitted, section 11).
+- At p 0.00078 (D1) B sags 0.38 (T) / 0.99 dec (R), then rises +1.20 / +0.87 dec from the floor to 2 V; Id at 2 V is 0.237 / 3.23e-3 mA/mm (T/R 73), ×2.03 / ×1.52 per halving. The sawtooth amplitudes match p 0.0016 within 0.04 dec; the positions shift 0.028-0.041 V on T and 0.009-0.025 V on R.
+- Inference: this recovery is larger than "slight" and grows toward p → 0. F1 explains it (next subsection); by Ian's decision I1 it is a stated model limitation, not a parameter to tune.
 
 **The 300 K Te of the pre curves is an unset value.** Te is not computed without traps: FillStep / UpdateTe runs only with traps, so the written value keeps its 300 K start (`drivers/radIV.tcl:997`, `drivers/biasRetry.tcl:29`). It is not evidence of cold electrons, and the pre R/T Te ratio is trivially 1.
+
+### Why the current recovers after the fall (F1)
+
+Run: convFol 54680029 task 3 (SiN B, Vg −2 V, T, p 0.0016, `vdCuts` 1, to 2 V), read in the checked read wf_08f657c3-1f0, figure `figures/rad/fpfix/vgm2_cuts.png`. Its curve is convChk task 6 (table above: v50 0.4786 V, floor 8.60e-3 at 0.7375 V, 3.965 dec; Id at 2 V 0.1163 mA/mm, unconverged). The cuts run along y at x 0.016 µm (the 2DEG row, 1 nm below the interface) and x 0.008 µm (mid-barrier), on 5-6 nm points over y 0.42-0.72 µm. Every number here is T at p 0.0016; inferences are labelled. Related: [[step-mechanism]].
+- **The fall.** The GaN-row damage of the pocket is full from rest and never changes: 1.17e14 cm⁻² over y 0.45-0.75 µm at every Vd (IonAcceptor/TrapN ≥ 0.99987, peak 1.42e19 cm⁻³ at y 0.585). Before the fall it already pinches y 0.60 (n 3.98e17 against 2.07e19 cm⁻³ at y 0.45). The fall is the barrier cells at y 0.610-0.625 µm filling with hot electrons: between 0.475 and 0.4875 V, y 0.615 / 0.620 / 0.625 reach 3.72 / 6.33 / 3.53e18 cm⁻³ (x 0.008) while Id falls 72.04 → 0.0464 mA/mm. y 0.625 finishes in the sag (4.12 → 5.89e18) and is fixed from the floor on; y 0.605 never fills (2.9e17).
+- **No trap empties, by construction.** The fill-only ratchet (IonAcceptor = max(TrapFrozen, live), `CaptureTraps` after every solve; [[trap-model]]) forbids it, and no decrease is seen beyond print precision.
+- **An electrostatic barrier along the channel row sets the current.** The signed potential along the x 0.016 row must rise by exactly Vd, so B = (∫|Ey| over the row − Vd)/2 is the total uphill potential that electrons climb (the cuts do not write the sign of Ey; the identity holds, inference).
+  - Over 0.50-2 V, log Id against B gives r −0.9996 and −15.4 dec/eV, 92% of the 300 K thermionic slope (−16.8 dec/eV), with 0.010 dec rms residual. 41 of the 42 falling steps after 0.50 V have B rising, and all 198 rising steps have B falling.
+  - Sag: B rises 25.7 meV, which predicts −0.431 dec; −0.433 dec is observed.
+  - Recovery, floor → 2 V: B falls 72.9 meV (57.8 meV/V), which predicts +1.23 dec; +1.13 dec is observed.
+  - The slope is near the 300 K value because transport uses lattice-temperature statistics; Te enters only the trap occupancy. Mobile charge in the pocket (n ≤ 1e14 cm⁻³) is negligible against the trapped charge (1e18-1e19), so the field sets Id, not the reverse (inference).
+- **The recovery is drain lowering of that barrier.** From the floor to 2 V about 0.99 V of each extra volt lands across y 0.45-0.75 µm. The only ∫|Ey| that shrinks is on the source side of the pocket, y 0.45-0.625 (−0.060 V/V), so the lowering sits there (inference). Net of the capture below, the observed recovery is about 1 dec/V: 0.975 dec/V over 1-2 V (regression; 1.016 at p 0.00078, unconverged). F1 does not give the bare drain-lowering rate: it cannot be separated from the capture term (Vd and the trapped charge correlate at r 0.986-0.991).
+- **The fill front and the sawtooth.** New capture happens only mid-barrier at a fill front that steps drainward one 5 nm mesh cell at a time (y 0.625 → 0.650 µm): +6.24e12 cm⁻² (+39%) over the recovery, at 4.3-6.9e12 cm⁻²/V. Each new cell raises the barrier against the drain lowering: the first three openings after the floor knock Id back by −0.36, −0.13 and −0.03 dec, and the openings at 1.58 and 1.91 V give none. That makes the post-fall sawtooth; its period is probably the 5 nm mesh spacing (inference; 7 of the falls show no charge change on the cut rows).
+- **The current probably passes under the newest front cell** (inference). At the density minimum one cell drainward of the front (|Ey| 5.3-5.5e5 V/cm) the x 0.016 row carries 4-620× too few electrons for vsat transport (11.7× at the floor, 26× at 2 V), and the hottest GaN (1800 K at 2 V) lies off the cut rows (at most 1203 K on x 0.016). No depth cut confirms it.
+- **Why the recovery grows as p → 0** (inference; cuts at one p only): a coarser p captures more charge per front cell, so the barrier sits higher. On T, Id at 2 V is 4.24e-3 / 0.116 / 0.237 mA/mm and the rise from the floor to 2 V 0.77 / 1.13 / 1.20 dec at p 0.00625 / 0.0016 / 0.00078 (unconverged).
+- **What a slight creep would need** (inference; no physics change proposed): ≤ 0.1 dec/V needs a net barrier fall of ≤ 6.5 meV/V. That means more sustained capture at the front (about 6-32e12 cm⁻²/V, poorly constrained, against 4.3e12 now), a longer fixed-charge barrier that the drain couples to weakly, or a pinch the current cannot pass under.
+- **Limits of the read:** the cuts hold |Ey| only (no potential, band or current density), at two depths only, at 5 nm resolution; T only, one p, to 2 V.
+- **Decision I1** (Ian, 15:48; section 11): the recovery is a stated model limitation, quoted with this mechanism; no runs ([[model-caveats]]).
 
 ## Figures
 
@@ -745,4 +813,8 @@ The Dec 8 checks are in `figures/rad/fpfix/convchk.png`, made by `analysis/plot_
 
 The R references at Vg −2 V are not drawn; they agree with T within 0.80%.
 
-Related: [[current-status]], [[model-caveats]], [[highk-vs-sin]], [[vg-dependence]], [[step-search-28v]], [[3d-strike-sweep]], [[rad-model]], [[run-cost]], [[trap-model]], [[hot-electron-capture]], [[damage-model]], [[mesh]], [[levers]], [[trap-sensitivity]], [[retry-bisection]].
+The Dec 8 follow-ups (D1, E1, F1) are in two figures:
+- `figures/rad/fpfix/convfol.png`, made by `analysis/plot_convFol.py` (ce6e509). T solid, R dashed; the 0.4-0.5 V window shaded and the region above 2 V hatched. (a) SiN B at Vg −2 V, log Id to 2 V, at p 0.00625 / 0.0016 / 0.00078 (light → dark), with a table of onset, v50, DD and depth (section 12). (b) SiN band only 1.25e18 against SiN B at Vg −2 V, p 0.0016, with SiN pre and SiN N0 (E1b). (c) HighK band only at Vg +1 V, p 0.0016 (1e18 T; 1.25e18 and 1.5e18 T and R), linear, with HighK pre and the loss vs pre (E1a, section 8).
+- `figures/rad/fpfix/vgm2_cuts.png`, made by `analysis/plot_vgm2Cuts.py` (53d13fb): the F1 cuts (section 12). (a) Id-Vd with the 8 profile points and the p 0.00625 curve in grey; (b) filled traps along y, mid-barrier at the 8 points and the 2DEG row; (c) electrons in the 2DEG row; (d) lateral field; (e) TeTrap, each of (b)-(e) with a zoom on y 0.585-0.675 µm; (f) against Vd, the mid-barrier trapped charge over the pocket, the lowest 2DEG density and the voltage across the pocket. Thin vertical lines mark each Vd at which the fill front moves one 5 nm cell.
+
+Related: [[current-status]], [[model-caveats]], [[highk-vs-sin]], [[vg-dependence]], [[step-search-28v]], [[step-mechanism]], [[3d-strike-sweep]], [[rad-model]], [[run-cost]], [[trap-model]], [[hot-electron-capture]], [[damage-model]], [[mesh]], [[levers]], [[trap-sensitivity]], [[retry-bisection]].

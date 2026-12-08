@@ -2,21 +2,21 @@
 title: 3D strike sweep (plan)
 tags: [model, plan, 3d, strikes]
 date: 2026-12-08
-source: Ian 2026-12-05 ("we accept the [2D] results ... a sweep of 3d strikes to find locations, depth, etc. maybe multiple 1/2 width strikes"); drafted by workflow wf_26bee5ca-f48 (4 read-only surveys, 2 drafts, a merge, a red-team review), checked by wf_12b8a894-68e (facts, feasibility, science and rules) and corrected; stage 1 re-targeted from the checked batch read of 2026-12-08 (workflow wf_accb8cb6-87c); Ian's decisions and the submitted jobs from progress.md 2026-12-08 10:13-10:19; the Dec 8 checks (scale, Vg −2 V) and decisions D-F from progress.md 2026-12-08 14:03-14:08 (checked read wf_d4a010bb-b7c; Ian chose D1, E1, F1; convFol 54680029, FANGS r3dFolQ 54680074)
+source: Ian 2026-12-05 ("we accept the [2D] results ... a sweep of 3d strikes to find locations, depth, etc. maybe multiple 1/2 width strikes"); drafted by workflow wf_26bee5ca-f48 (4 read-only surveys, 2 drafts, a merge, a red-team review), checked by wf_12b8a894-68e (facts, feasibility, science and rules) and corrected; stage 1 re-targeted from the checked batch read of 2026-12-08 (workflow wf_accb8cb6-87c); Ian's decisions and the submitted jobs from progress.md 2026-12-08 10:13-10:19; the Dec 8 checks (scale, Vg −2 V) and decisions D-F from progress.md 2026-12-08 14:03-14:08 (checked read wf_d4a010bb-b7c; Ian chose D1, E1, F1; convFol 54680029, FANGS r3dFolQ 54680074), their reads and Ian's decisions G1 / H1 / I1 (progress.md 15:32-15:48); the S1-1 first look (progress.md 2026-12-08 14:21 and 15:28, unverified)
 ---
 # 3D strike sweep (plan approved 2026-12-05; under way)
 
 **Status (2026-12-08):**
 - **Gates:** S0-1, S0-2, S0-3, the M maps, G1, G2a (with the G1 cases) and G2b pass. G3: the 3D slice equals FANGS 2D on rectangles to the printed digit, so the 3D code is right; against the triangle references it fails for N1 because of the element type (Results so far). **Ian (Dec 7): the 3D sweep is read against FANGS 2D on rectangles.**
 - **p series and 2D batch: done and read.** p = Vd_step / fillIters (fillIters 4) is the drain voltage added per fill pass; every result before Dec 7 used p 0.025 (0.1 V steps). The series (vdStep 54545785, pConv 54551690, r3dPquad 54551704) and the 2D batch (convBatch 54566907 on triangles, r3dBatchQ 54567288 on rectangles) are read (Dec 7 and Dec 8); Ian adopted the converged protocol for quoted numbers (Dec 7). The 3D-relevant findings are under Results so far; the full tables are in [[p-convergence]].
-- **Stage 1 (batch C) is running** (Ian, Dec 8, decision B as proposed; progress.md 2026-12-08 10:13 and 10:19). The HEMTRAD-FANGS session submitted it at 10:19; both jobs were still running at 14:04:
-  - **54639707** (`fangs-r3d/runs/20261208_r3dS1a`): task 0 = S1-1, B (y 0.60 µm at 3.2e18) half-width at W 0.25; task 4 = S1-5, the same at p 0.0016 (the step bracket).
+- **Stage 1 (batch C) is running; S1-1 is done** (Ian, Dec 8, decision B as proposed; progress.md 2026-12-08 10:13 and 10:19). The HEMTRAD-FANGS session submitted it at 10:19. S1-1 completed by 14:21; the other four tasks were about 5 h in at 15:28:
+  - **54639707** (`fangs-r3d/runs/20261208_r3dS1a`): task 0 = S1-1, B (y 0.60 µm at 3.2e18) half-width at W 0.25 (done; first look under Results so far: no drop, f_eff about 0.08, unverified); task 4 = S1-5, the same at p 0.0016 (the step bracket).
   - **54639708** (`fangs-r3d/runs/20261208_r3dS1b`): task 1 = S1-2, B half-width at W 1; task 2 = S1-3, the 0.40 eV strike half-width at W 1; task 3 = S1-4, B|B′ at W 1 (B′ = y 0.485 µm at 1.6e18 on the other half), a coupling test only.
   - S1-1 to S1-4 run at p 0.00625. All run Vd 0-2 V at Vg +1 V. FANGS settings and memory asks are under Sweep.
-- **Damage scale (decision A, Dec 8): A1.** Dense strikes carry the SiN collapse (band 2e17 + B). The damage-scale check that ran alongside (convChk 54639674 tasks 0-2 on T, r3dChkQ 54639706 tasks 0-5 on R) was read on Dec 8: band 1.25e18 also collapses at Vg +1 V. Ian kept A1 and recorded 1.25e18 as a band-only alternative (decision E1, Dec 8 14:06; its 2D checks run in convFol 54680029 / r3dFolQ 54680074, [[current-status]]). Stage 1 is unaffected.
-- **Vg −2 V check (decision C, Dec 8): done and read** (convChk 54639674 tasks 3-13 on T, r3dChkQ 54639706 tasks 6-16 on R; [[p-convergence]] section 12). B collapses inside the target's 0.4-0.5 V window on T and R, and HighK B stays flat.
+- **Damage scale (decision A, Dec 8): A1.** Dense strikes carry the SiN collapse (band 2e17 + B). The damage-scale check that ran alongside (convChk 54639674 tasks 0-2 on T, r3dChkQ 54639706 tasks 0-5 on R) was read on Dec 8: band 1.25e18 also collapses at Vg +1 V. Its 2D checks (decision E1; convFol 54680029 / r3dFolQ 54680074, read Dec 8) found that at Vg −2 V it falls 0.20-0.24 V after the 0.4-0.5 V window (p 0.0016, T-R), so Ian closed the band-only route as a collapse model (decision G1, Dec 8 15:48; [[current-status]]). Stage 1 is unaffected.
+- **Vg −2 V check (decision C, Dec 8): done and read** (convChk 54639674 tasks 3-13 on T, r3dChkQ 54639706 tasks 6-16 on R; [[p-convergence]] section 12). B collapses inside the target's 0.4-0.5 V window on T and R, and HighK B stays flat. At p 0.00078 (decision D1, read Dec 8) B's fall is converged and its depth is 3.72-5.25 decades (T-R upper bounds), quoted as is (decision H1). Its recovery after the fall is a stated model limitation (decision I1). These are 2D, z-uniform results.
   - **Bias note for stage 1:** stage 1 runs at Vg +1 V. At the converged 2D protocol (p 0.0016, T and R), B's onset is 0.056 V later and its fall 0.67-0.71 decades deeper at Vg −2 V than at Vg +1 V. So 3D onsets and depths at Vg +1 V do not carry to the target bias (inference).
-- **Waiting on:** the stage 1 results, read with a checked read after every task's logs are checked. Ian answered decisions D-F of the Dec 8 checked read at 14:06 (D1, E1, F1, [[current-status]]); their runs are 2D only (convFol 54680029 on T, r3dFolQ 54680074 on R).
+- **Waiting on:** S1-5 and the W 1 tasks (54639707_4, 54639708_1-3); then the whole of stage 1 is read with a checked read after every task's logs are checked. The 2D follow-ups D1, E1 and F1 (convFol 54680029 on T, r3dFolQ 54680074 on R) are done and read, and Ian's decisions G1, H1 and I1 (15:48) need no runs; none of them is a 3D run ([[current-status]]).
 - Stripe currents are skipped for now (Ian, Dec 7). Ian's decisions are at the end.
 
 ## Why, and what 3D can show
@@ -155,7 +155,7 @@ f is the struck fraction of the width, starting at the z = 0 wall. The 0.40 eV c
 | S1-4 | B over z 0..W/2, B′ over W/2..W | 1 | 0.00625 | 54639708 / 3 | coupling test only: one step or two | ½(B + B′) |
 | S1-5 | S1-1 repeated | 0.25 | 0.0016 | 54639707 / 4 | step bracket: the p trend of S1-1 | ½(N0 + B) at p 0.0016 |
 
-**Submission (Dec 8, 10:19; running at 14:04).** Study file `params/r3dS1.csv` in HEMTRAD-FANGS.
+**Submission (Dec 8, 10:19; S1-1 completed by 14:21 in 3:47 h, the rest running at 15:28).** Study file `params/r3dS1.csv` in HEMTRAD-FANGS.
 - **54639707:** `fangs-r3d/runs/20261208_r3dS1a`, 32 GB, 2 d; tasks 0 (S1-1, 0.025 V steps) and 4 (S1-5, 0.00625 V steps).
 - **54639708:** `fangs-r3d/runs/20261208_r3dS1b`, 64 GB, 2 d; tasks 1-3 (S1-2, S1-3, S1-4, all at 0.025 V steps).
 - **FANGS settings:** 3D, STRUMPACK, 8 CPU, LOAD_FAST, fill_iters 4; Vd 0-2 V at Vg +1 V; a 15 nm z line at W/2 (the strike edge); z profiles (zprof) at y 0.55 µm, as in G3.
@@ -287,20 +287,20 @@ After stage 1 (every task's logs checked, then a checked read): a progress entry
 
 ## Decisions for Ian
 
-**Ian's decisions (2026-12-08, after the batch read; progress.md 10:13).** Put to him at 10:09. He approved the sbatch of all three items below, and all three were submitted the same morning (progress.md 10:17-10:19). A and C were read on Dec 8 (Status); Ian answered decisions D-F from that read (Vg −2 V depth, band-only route, recovery after the fall) at 14:06 with D1, E1 and F1 ([[current-status]]); none of them is a 3D run.
+**Ian's decisions (2026-12-08, after the batch read; progress.md 10:13).** Put to him at 10:09. He approved the sbatch of all three items below, and all three were submitted the same morning (progress.md 10:17-10:19). A and C were read on Dec 8 (Status); Ian answered decisions D-F from that read (Vg −2 V depth, band-only route, recovery after the fall) at 14:06 with D1, E1 and F1, and decisions G-I from their results at 15:48 with G1 (band-only route closed), H1 (depth quoted as 3.72-5.25 decades) and I1 (recovery a stated limitation) ([[current-status]]); none of them is a 3D run.
 - **Decision B, the re-targeted stage 1** (Sweep, Cost): **approved as proposed and submitted** (54639707, 54639708; task map under Sweep).
   - The set: S1-1 B half-width at W 0.25; S1-2 the same at W 1; S1-3 the 0.40 eV strike half-width at W 1; S1-4 B|B′ at W 1, as a coupling test only; S1-5 = S1-1 at p 0.0016, the step bracket.
   - All other tasks run at p 0.00625 to 2 V, Vg +1. Estimate: about 200-370 CPU-h (≤ 560 with margin); the longest task is about 13 h.
   - Not chosen: B2 (replace B′ with y 0.60 at 2.4e18) and B3 (all of stage 1 at p 0.0016).
 - **Decision A, the damage scale: A1.**
   - Dense strikes carry the SiN collapse (band 2e17 + B). Under the converged protocol the 28 V stress-only band 6e17 becomes a smooth current loss.
-  - A damage-scale check runs alongside, so a band-only collapse stays open for the paper: R in r3dChkQ 54639706 tasks 0-5, T in convChk 54639674 tasks 0-2 (case list in [[p-convergence]] section 11; read Dec 8; decision E1 records band 1.25e18 as the band-only alternative). Stage 1 is unaffected.
+  - A damage-scale check ran alongside, so a band-only collapse stayed open for the paper: R in r3dChkQ 54639706 tasks 0-5, T in convChk 54639674 tasks 0-2 (case list in [[p-convergence]] section 11; read Dec 8; decision G1 then closed the band-only route as a collapse model, superseding E1). Stage 1 is unaffected.
   - Not chosen: A2 (refit the band to 1.5e18 now) and A3 alone (check first, then decide).
 - **Decision C, a converged Vg −2 V check: submitted, done and read on Dec 8** (Status).
   - SiN B, the 0.40 eV strike and HighK B, at p 0.00625 and 0.0016, on T (convChk tasks 3-5 at 0.025 V steps, 6-8 at 0.00625 V steps) and R.
   - References at 0.025 V steps: SiN and HighK pre-irradiation; no-strike SiN 2e17, SiN 3e17 at 0.40 eV and HighK 2e17 (convChk tasks 9-13).
   - On R, r3dChkQ tasks 6-16 are the same cases as convChk 3-13.
-- **Jobs (all pending on priority at about 10:25, Dec 8; convChk and r3dChkQ done and read the same day, stage 1 still running at 14:04):**
+- **Jobs (all pending on priority at about 10:25, Dec 8; convChk and r3dChkQ done and read the same day; stage 1: S1-1 done by 14:21, the rest still running at 15:28):**
   - convChk 54639674: FLOOXS T, 14 tasks, `sweeps/params_convChk.txt` (ddd2913), `results/20261208_convChk`. The first submit, 54639305, failed at once on a wrong PARAMS path; nothing ran.
   - r3dChkQ 54639706: FANGS 2D R, 17 tasks, `fangs-r3d/runs/20261208_r3dChkQ`, labels `q_` + the FLOOXS label.
   - Stage 1: 54639707 and 54639708 (Sweep).
@@ -420,8 +420,16 @@ After stage 1 (every task's logs checked, then a checked read): a progress entry
 - **Bias:** every run here, and stage 1, is at Vg +1 V. The converged 2D check at the target Vg −2 V (convChk 54639674 tasks 3-13 on T, r3dChkQ 54639706 tasks 6-16 on R, read Dec 8; [[p-convergence]] section 12) puts B's onset 0.056 V later and its fall 0.67-0.71 decades deeper at p 0.0016 than at Vg +1 V, so onsets and depths cannot be carried over to the target bias (inference).
 - **Cost:** Newton iterations grow about 1.8× per halving of the step (the re-targeted stage-1 estimate is in Cost).
 
+**Stage 1, S1-1 first look (progress.md 2026-12-08 15:28; unverified: one task, no checked read).** S1-1 = 54639707_0: B over z 0..W/2 at W 0.25, p 0.00625, Vg +1 V, FANGS 3D (rectangles). COMPLETED by 14:21 in 3:47 h with RADIV DONE, NEWTON MAX 12, and a clean FANGS task check; rsynced to `results/fangs_r3d/20261208_r3dS1a/task_0` with its 81 zprof files.
+- **No drop at all:** DD 0, no negative step and no hyst hit. Id 93.9 / 160.8 / 311.5 / 439.1 mA/mm at 0.25 / 0.45 / 1 / 2 V.
+- **Against the R references at p 0.00625:** S1-1/N0 holds at 0.919 from 0.1 to 0.5 V, then falls slowly to 0.907 at 1 V and 0.778 at 2 V. The parallel-column curve ½(N0+B) instead steps 121.6 → 83.7 mA/mm at 0.40-0.425 V.
+- **f_eff** is about 0.08 at 0.45 V, which is the pre-fall conductance offset only, against 0.5 for parallel columns (hypothesis H1 in the table above); it is about 0.22 at 2 V.
+- **z profiles at y 0.55 µm:** the struck half stays depleted but not pinched off (n2DEG 6.0e18 at the struck wall against 1.8e19 at the clean wall at 2 V) and stays cold (Te 300 K against 332 K on the clean wall).
+- **Inference:** at W 0.25 the clean neighbour holds the struck half below its switching point, as H2 (current spreading) predicts.
+- The full checked read waits for the other four tasks: S1-5 (54639707_4, the p 0.0016 bracket of S1-1) and the W 1 tasks S1-2 to S1-4 (54639708_1-3).
+
 ## First steps (done)
 
-Branch r3d written and merged (c7e7486, Dec 5); batch A Dec 5; port spec sent (to HEMTRAD-FANGS on Dec 7); S0-3 passed Dec 7; batch B submitted Dec 7; the p series run and read Dec 7; the 2D batch (convBatch, r3dBatchQ) submitted Dec 7 and read Dec 8; the re-targeted stage 1 approved and submitted Dec 8 (54639707, 54639708), with the 2D scale and Vg −2 V checks (convChk 54639674, r3dChkQ 54639706; read Dec 8).
+Branch r3d written and merged (c7e7486, Dec 5); batch A Dec 5; port spec sent (to HEMTRAD-FANGS on Dec 7); S0-3 passed Dec 7; batch B submitted Dec 7; the p series run and read Dec 7; the 2D batch (convBatch, r3dBatchQ) submitted Dec 7 and read Dec 8; the re-targeted stage 1 approved and submitted Dec 8 (54639707, 54639708; S1-1 completed the same day), with the 2D scale and Vg −2 V checks (convChk 54639674, r3dChkQ 54639706; read Dec 8) and their 2D follow-ups (convFol 54680029, r3dFolQ 54680074; read Dec 8).
 
 Related: [[p-convergence]] (the converged-limit tables of the p series and the 2D batch), [[fangs-port-spec]] (what FANGS must build, levers, output contract, gates), [[3d-plan]] (FLOOXS 3D support, the brick-gradient fix, the Nov 12-18 runs), [[step-search-28v]], [[step-mechanism]], [[damage-region-map]], [[critical-strike]], [[damage-model]], [[levers]], [[mesh]], [[flooxs-builds]], [[stress-library]], [[hpg-workflow]].

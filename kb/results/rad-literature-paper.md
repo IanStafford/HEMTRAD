@@ -2,7 +2,7 @@
 title: Literature for a candidate paper claim (stepped collapse, passivation, biased ions)
 tags: [results, literature, radiation, rad-model]
 date: 2026-11-24
-source: review workflow wf_20e6b15b-290 (six readers, two fact-checkers, one critic; 84 source entries, about 81 distinct, 39 read in full; 48 claims fact-checked: 35 confirmed, 12 partly, 1 unverifiable, none wrong), two readers on a local Zotero library (64 PDFs, 29 papers read), own spot-checks; scratch copies under scratchpad/lit and scratchpad/zot
+source: review workflow wf_20e6b15b-290 (six readers, two fact-checkers, one critic; 84 source entries, about 81 distinct, 39 read in full; 48 claims fact-checked, 35 confirmed, 12 partly, 1 unverifiable, none wrong), two readers on a local Zotero library (64 PDFs, 29 papers read), own spot-checks; scratch copies under scratchpad/lit and scratchpad/zot
 ---
 # Literature for a candidate paper claim
 
