@@ -2792,3 +2792,35 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 
 - **09:40 — HPG master was down; Ian asked to reconnect: `bin/hpg_reconnect.sh` run once, approved.** The batch waiter had stopped with the previous session.
 - **convBatch 54566907 (33 tasks, FLOOXS triangles) and r3dBatchQ 54567288 (11 tasks, FANGS rectangles): all COMPLETED, logs clean** (every task `RADIV DONE` at its Vd_max; no give-ups, failed retries, Tcl errors or cores; FANGS no retries). Longest: the fs5 runs at 0.00625 V steps, 3.8 and 4.2 h. rsynced to `results/20261207_convBatch` and `results/fangs_r3d/20261207_r3dBatchQ`. Next: the checked read (limit check, dense-strike map, HighK with dense strikes, damage-scale scan, fs5), then Ian's decisions on the damage scale and the re-targeted stage 1.
+- **10:15 — Checked read of the batch (workflow wf_accb8cb6-87c: limit, map and scale analysts, each checked by a skeptic that recomputed every number; synthesis).** All 44 batch logs and every reference run used are clean. Drops are compared by drawdown (largest fall from the running maximum). T = triangles (FLOOXS), R = rectangles (FANGS init_2d=quad = the 3D slice), p = Vd_step / 4, Vg +1 V, cut at 4 V. Figures updated (`figures/rad/fpfix/pconv_series.png`, `pconv_tri_quad.png`, 6f99397).
+  - **Limit check, p 0.00078 (convBatch 0-4, r3dBatchQ 0-4):**
+    - The stress-only band 6e17 is gone as a drop: drawdown 3.6 (T) / 8.0 (R) mA/mm, and the sub-grid rule finds nothing on either.
+    - N1 and N2 are residual dips, 10.9 / 24.2 and 13.5 / 31.2, still shrinking. They are upper bounds; the extrapolated limits drift.
+    - **B: the fall is converged**: 92.6 / 91.1, within 0.2% per halving; onset 0.397 / 0.378 V. **The depth is not converged**: 2.96 / 4.42 decades, still falling by about 0.3 per halving. Id at 4 V is 48.9 / 6.6 and still rising.
+    - 0.40 eV strike: falls 83 / 101; depth 0.61 / 1.17 decades; the floor (27 / 7.4) is still rising.
+  - **Element type is now the larger uncertainty:**
+    - R dips are about 2.2x the T dips at both of the finest p.
+    - The T-R gap in B's depth is 1.46 decades and growing.
+    - Away from the falls the two agree within about 1% (N2 within 5% at 2 V).
+    - Depths, floors and dips are therefore quoted as a T-R bracket. At the finest p, depths are upper bounds and floors are lower bounds.
+  - **Dense-strike map (T, p 0.00625, convBatch 5-13):**
+    - Full collapses near 0.4 V: y 0.55 at 1.6e18 (0.425 V, 3.3 decades), y 0.485 at 2.4e18 (0.375 V, 3.9) and B (0.375 V, 4.6).
+    - Early channel kills at 0.15-0.25 V from 19-50 mA/mm: y 0.485 at 3.2e18, y 0.55 at 2.4e18 and at 3.2e18.
+    - Partial falls: y 0.60 at 2.4e18 (0.575 V, 1.1 decades) and B′ (0.70 V).
+    - Residual dip: y 0.60 at 1.6e18 (31).
+    - **B′ is not converged**: 173 / 120 / 80 at p 0.025 / 0.00625 / 0.0016.
+    - Full-width B+B′ gives one collapse at 0.425-0.475 V (convBatch 14, 16, r3dBatchQ 6). It is not a coupling bound for the half-width pair, which has twice less damage.
+  - **HighK with B, B′ and the 0.40 eV strike, p 0.0016 (convBatch 17-19, r3dBatchQ 8-10):** no drop on T or R. Loss at 4 V against pre is 14 / 7 / 8%; B is a gradual knee, and above 4 V is untested.
+  - **Damage-scale scan (T only, p 0.0016, convBatch 25-29):**
+    - SiN 7e17: a gradual 19 mA/mm dip.
+    - SiN 1e18: an abrupt partial fall at 0.94 V (158 mA/mm, 0.62 decades) that recovers x2.2.
+    - SiN 1.5e18: collapses 5.0 decades at 0.57 V. It is already 44-52% below pre before the fall. It sinks another 0.9 decades to 1.09 V and is back near its post-fall level by 4 V. Its limit depth, extrapolated, is 3.4-4.9 decades.
+    - HighK 1e18 / 1.5e18: flat, 9 / 11% below pre, independent of p.
+    - The deep-collapse threshold rose from 7e17-1e18 (p 0.025) to 1e18-1.5e18. Rectangles were not scanned (likely deeper there, an inference).
+  - **fs5 (convBatch 30-32):** agrees with lean within about 1.5%: band drawdown 5.1 at p 0.0016, N1 dip 13.0.
+  - **Correction to the Dec 7 entries:** "none at p 0.0016" for N1 (T) and the stress-only band (R) was the native-grid hyst rule. On the 0.1 V sub-grid they are 12.2 and 8.9 mA/mm.
+  - **Not covered:** no converged-protocol run at the target Vg −2 V.
+  - **Put to Ian:**
+    - the damage scale (dense strikes carry the collapse / refit the band to 1.5e18 / check the scale on rectangles first);
+    - stage 1 (B half-width W 0.25 and W 1, the 0.40 eV strike half-width W 1, B|B′ as a coupling test, a W 0.25 B bracket at p 0.0016; p 0.00625 to 2 V; about 200-370 CPU-h, longest task about 13 h);
+    - further 2D checks (a Vg −2 V converged check of about 12 short tasks, a rectangle scale check, finer-p runs of the map candidates).
