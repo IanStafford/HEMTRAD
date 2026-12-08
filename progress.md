@@ -2893,3 +2893,6 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - KB updated: damage-model, highk-vs-sin, p-convergence §7, current-status, analysis-scripts.
 - **12:00 — Ian (Dec 8): run the HighK m = 2 robustness check.** It is HighK band + B at m = 2 (convExp task 1), on triangles at p 0.00078 (study convExpChk, 1 task) and on rectangles at p 0.0016 (FANGS). Not chosen: the exact-B refit rerun.
 - **12:00 — Submitted convExpChk 54654341** (1 task, 5b0ca15, `results/20261208_convExpChk`). The rectangle task q_conv_exp_m2_hk_c3d_B (p 0.0016) went to HEMTRAD-FANGS; its job ID is pending.
+- **12:02 — FANGS rectangle half submitted: r3dExpQ 54654646** (q_conv_exp_m2_hk_c3d_B; 1 task, 4 CPU / 8 GB, `fangs-r3d/runs/20261208_r3dExpQ`; Ian confirmed it in that session).
+  - The row is convExp task 1 plus init_2d quad. Both checks passed: FANGS applies the band and strike exponents separately; its placed strike peak is 5.4796e18 (FLOOXS 5.48e18) and its band peak 6.065e17 (FLOOXS 6.06e17).
+  - Waiting on convExpChk 54654341 and r3dExpQ 54654646.
