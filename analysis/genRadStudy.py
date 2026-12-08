@@ -40,6 +40,7 @@ Studies (STUDIES, in build order; each writes sweeps/params_<name>.txt; driver r
                  the p-convergence series, p = Vd_step / fillIters), convBatch (the 2D batch Ian approved after it:
                  limit check, dense-strike map, HighK with dense strikes, damage-scale scan, fs5 spot checks)
   2026-12-08     convChk (Ian's decisions on the batch read: damage-scale check, converged check at Vg -2 V)
+                 convExp (the exponent scan m = 2 / 6 for the SISPAD 2027 plan, SiN peaks held at m = 4)
 Each function's docstring says what the study is for. Results and job IDs are in progress.md and the KB
 (kb/results/damage-region-map.md, kb/results/step-search-28v.md, kb/results/fp-contact-fix.md).
 
@@ -1463,6 +1464,35 @@ def convChk(ld, g1):
     rows += [(f"conv_vgm2_dv0.025_{k}", v + ";Vg_out=-2.0;Vd_step=0.025;Vd_max=4.0") for k, v in refs]
     return rows
 
+
+def convExp(ld, g1):
+    """The exponent scan for the SISPAD 2027 plan (Ian, 2026-12-08: run it now, at the converged fill step, rather than
+    after the rectangle scale check). The damage law is N = base (E/5e5)^m for the band (damM) and for the field-scaled
+    strike B (gaussFieldMF); every fixed-contact study so far uses m = 4. FLOOXS 2D, triangles, lean c3d mesh, the 28 V
+    states, p 0.0016 (0.00625 V steps x 4 fill passes), to 4 V at Vg +1, for m = 2 and 6. The m = 4 rows are existing
+    runs: SiN B pConv 8, HighK B convBatch 17 (same lines and protocol), and the no-strike bands costLeanLoad 0 and 6
+    (p-independent).
+    Refit at each m: the SiN placed-damage peaks are held at their m = 4 values, so base_m = base_4 (E_SiN/5e5)^(4-m)
+    with E_SiN the stored field at the SiN peak (m = 4 run summaries, GaN: band 2e17 -> 1.817e18 in costLeanLoad 0,
+    E/5e5 = 1.736; strike B 3.2e18 -> 1.339e19 in pConv 8, E/5e5 = 1.430). Band 6.03e17 / 6.63e16 and B 6.54e18 /
+    1.56e18 at m = 2 / 6. HighK then gets (E_HighK/E_SiN)^m times SiN: SiN/HighK peak ratio 3.0 / 9.0 / 26.9 for the
+    band and 2.3 / 5.2 / 11.9 for B at m = 2 / 4 / 6 (HighK m = 4 peaks 2.02e17 in costLeanLoad 6, 2.57e18 in
+    convBatch 17). The run summaries report the placed peaks, which checks the refit (the peak may move slightly with m).
+    Per m: SiN band + B, HighK band + B, SiN band only, HighK band only."""
+    base, g = by_label(ld), by_label(g1)
+    sin0, hk0 = base["cost_lean_sin_c3d_d2e17_b8e17_N0"], base["cost_lean_hk_c3d_d2e17_b8e17_N0"]
+    sinB = g["r3dg1_sin_c3d_B_y0.600_b3.2e18"]
+    stp = ";Vd_step=0.00625;Vd_max=4.0"
+    rows = []
+    for m, band, nb in ((2, "6.03e17", "6.54e18"), (6, "6.63e16", "1.56e18")):
+        lev = f";damM={m};damPeak={band}"
+        strike = f";damGaussF={{{{0.6 0.0 0.03 {nb}}}}};gaussFieldMF={m}.0"
+        rows += [(f"conv_exp_m{m}_sin_c3d_B", sinB + lev + strike + stp),
+                 (f"conv_exp_m{m}_hk_c3d_B", hk0 + lev + strike + stp),
+                 (f"conv_exp_m{m}_sin_c3d_N0", sin0 + lev + stp),
+                 (f"conv_exp_m{m}_hk_c3d_N0", hk0 + lev + stp)]
+    return rows
+
 # ---------------------------------------------------------------- registry, in build (and history) order
 # base sets for --show, as (name, levers)
 B1104 = ("BASE_1104", BASE_1104)
@@ -1571,6 +1601,7 @@ STUDIES = [
     Study("pConv", pConv, ("costLeanLoad", "r3dG1"), base=LOADSIN),
     Study("convBatch", convBatch, ("fxFsMeshLoad", "costLeanLoad", "r3dG1"), base=LOADSIN),
     Study("convChk", convChk, ("costLeanLoad", "r3dG1"), base=LOADSIN),
+    Study("convExp", convExp, ("costLeanLoad", "r3dG1"), base=LOADSIN),
 ]
 if R_28V is not None:
     STUDIES += [Study("fx" + n[0].upper() + n[1:], fx28_study(n), (n,), base=LOADSIN) for n in FX28_ROUNDS]

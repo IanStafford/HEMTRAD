@@ -2856,3 +2856,12 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - **10:31 — KB updated with the verified batch read and Ian's Dec 8 decisions** (workflows wf_8fa3c5d2-925 and wf_61db86cd-9b1: a writer per note, a checker that re-verified every number against the read, then a cross-note consistency pass).
   - New note [[p-convergence]] (`kb/results/p-convergence.md`): what p is, the runs, the limit tables, convergence per quantity, element type, the dense-strike map, HighK with dense damage, the scale scan, fs5, how to quote numbers under the converged protocol, and the Dec 8 decisions and jobs.
   - Updated: current-status, model-caveats, run-cost, step-search-28v, rad-model (collapse model = band 2e17 + B; the 6e17 band is kept as the p 0.025 record), 3d-strike-sweep (stage-1 jobs and task map), fangs-port-spec and index.
+- **10:41 — Ian's SISPAD 2027 decisions (Dec 8):**
+  - (1) Run the **exponent scan (m = 2 / 4 / 6) now**, at the converged fill step, rather than after the rectangle scale check.
+  - (2) **Framing:** the paper leads with the strikes (field-placed damage, dense strike B carrying the SiN collapse while HfO2 stays flat). The convergence series becomes the verification section.
+  - The private plan (`~/HEMT-paper-draft/sispad2027/plan.md`) is being updated.
+  - **Study convExp written, not submitted (waits on Ian's yes):** 8 tasks, triangles, lean c3d, 0.00625 V steps x 4 (p 0.0016) to 4 V, Vg +1.
+    - m = 2 and 6, set through damM and gaussFieldMF, for SiN band 2e17 + B, HighK band 2e17 + B, and the band alone on each deck.
+    - Refit: the SiN placed-damage peaks are held at their m = 4 values (band 1.82e18, B 1.34e19). That gives band 6.03e17 / 6.63e16 and B 6.54e18 / 1.56e18 at m = 2 / 6.
+    - HighK then gets a SiN/HighK peak ratio of 3.0 / 9.0 / 26.9 for the band and 2.3 / 5.2 / 11.9 for B at m = 2 / 4 / 6.
+    - The m = 4 rows are existing runs: pConv 8, convBatch 17, costLeanLoad 0 / 6.
