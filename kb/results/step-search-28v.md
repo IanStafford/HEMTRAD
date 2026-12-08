@@ -2,7 +2,7 @@
 title: Stepped collapse at the 28 V stress (fixed-contact remakes, field-scaled strikes, mesh checks)
 tags: [results, rad-model, strikes]
 date: 2026-12-08
-source: progress.md 2026-11-17 to 2026-12-08; commits b8f8497, f770289, 92b11c7, bb531c0, 321ae69, 992ea67, 5a7f2ef, 55bbe89. Converged protocol - vdStep 54545785, pConv 54551690, FANGS r3dPquad 54551704, convBatch 54566907, FANGS r3dBatchQ 54567288 (checked read wf_accb8cb6-87c); queued 2026-12-08 - convChk 54639674, FANGS r3dChkQ 54639706. Fixed contact - fpFixScale28 52354341/52385669, fpFixScale28b 52585664, 28 V remakes 52610347-52610365, fxFieldStrike1 52761027, data pack 52800059 and 53609574, fxFsMeshStress 54018785, fxFsMeshResume 54243913, fxFsMeshLoad 54018786 (fs2p5 read by workflow wf_dc9e3342-36b). Old box - rad28strikeL 51763582, radStepA-K, radStepM 52044406, radStepM2 52072550, meshChkStress 51883722, meshChkLoad 51939191/51939192; test register https://claude.ai/artifact/QEhm71DSp92bNCYGRHNXTm
+source: progress.md 2026-11-17 to 2026-12-08; commits b8f8497, f770289, 92b11c7, bb531c0, 321ae69, 992ea67, 5a7f2ef, 55bbe89. Converged protocol - vdStep 54545785, pConv 54551690, FANGS r3dPquad 54551704, convBatch 54566907, FANGS r3dBatchQ 54567288 (checked read wf_accb8cb6-87c); Dec 8 checks - convChk 54639674, FANGS r3dChkQ 54639706 (checked read wf_d4a010bb-b7c, progress.md 2026-12-08 14:03-14:04); Ian's D1 / E1 / F1 and convFol 54680029, FANGS r3dFolQ 54680074 (progress.md 14:06-14:08). Fixed contact - fpFixScale28 52354341/52385669, fpFixScale28b 52585664, 28 V remakes 52610347-52610365, fxFieldStrike1 52761027, data pack 52800059 and 53609574, fxFsMeshStress 54018785, fxFsMeshResume 54243913, fxFsMeshLoad 54018786 (fs2p5 read by workflow wf_dc9e3342-36b). Old box - rad28strikeL 51763582, radStepA-K, radStepM 52044406, radStepM2 52072550, meshChkStress 51883722, meshChkLoad 51939191/51939192; test register https://claude.ai/artifact/QEhm71DSp92bNCYGRHNXTm
 ---
 # Stepped SiN collapse at the 28 V stress with ion strikes
 
@@ -21,10 +21,14 @@ Goal set by Ian on 2026-11-17: reproduce stepped Id-Vd curves at the 28 V stress
     - B's fall is converged (92.6 / 91.1 mA/mm, onset 0.397 / 0.378 V). Its depth is not: 2.96 / 4.42 decades are upper bounds, still falling about 0.3 per halving of p.
     - Correction: the Dec 7 readings "none at p 0.0016" for N1 (T) and the stress-only band (R) were artifacts of the native-grid rule. On the 0.1 V sub-grid they are 12.2 and 8.9 mA/mm.
   - **HighK with dense strikes (convBatch 17-19, r3dBatchQ 8-10, p 0.0016):** no drop with B, B′ or the 0.40 eV strike, on T or R. The loss against pre at 4 V is 14 / 7 / 8%; for B it is a gradual knee. Above 4 V is untested.
-  - **Damage scale (T only):** the deep-collapse threshold rose to between 1e18 and 1.5e18 (28 V damage scale section below). Ian decided on Dec 8 (Decision A, progress.md 10:13): dense strikes carry the SiN collapse (band 2e17 + B), and a damage-scale check runs alongside (queued; its runs are in the 28 V damage scale section below).
-  - **Vg −2 V (Decision C, Dec 8):** no converged-protocol run at the target Vg −2 V yet. Queued:
-    - SiN B, the 0.40 eV strike and HighK B at p 0.00625 and 0.0016: convChk 54639674 tasks 3-8 (T), r3dChkQ 54639706 tasks 6-11 (R);
-    - references at 0.025 V steps (SiN and HighK pre; no-strike SiN 2e17, SiN 3e17 at 0.40 eV, HighK 2e17): convChk 9-13, r3dChkQ 12-16.
+  - **Damage scale:** with convergence the deep-collapse threshold rose from between 7e17 and 1e18 (p 0.025) to between 1e18 and 1.25e18 at p 0.0016, on T and R (Dec 8 scale check; 28 V damage scale section below). Ian decided on Dec 8 (Decision A, progress.md 10:13): dense strikes carry the SiN collapse (band 2e17 + B). The scale check found a band-only collapse at 1.25e18 at Vg +1 V; Ian kept A1 and recorded 1.25e18 as the band-only alternative for the paper (decision E1, Dec 8 14:06), with HighK 1.25e18 and SiN 1.25e18 at Vg −2 V submitted as checks (convFol 54680029, r3dFolQ 54680074).
+  - **Vg −2 V, the target bias (Decision C; convChk 54639674 tasks 3-13 on T, r3dChkQ 54639706 tasks 6-16 on R; read Dec 8, [[p-convergence]] section 12):**
+    - SiN B collapses inside the target's 0.4-0.5 V window on T and R: at p 0.0016, onset 0.450 / 0.4375 V and DD 79.4 / 78.4 mA/mm, both converged (onset within 0.0125 V and DD within 2.4% of p 0.00625).
+    - B's depth is 3.97-5.39 decades at p 0.0016 (T-R, upper bounds), still falling with p. The target drops about 1000× (about 3 decades), so the depth match is open (Ian chose D1: B at p 0.00078 on T and R, submitted in convFol / r3dFolQ).
+    - After the fall B sags another 0.4-1.0 decades, then recovers 0.8-1.1 decades by 2 V (unconverged, growing as p shrinks). That is more than the target's slight creep (Ian chose F1, a `vdCuts` diagnostic with no physics change, submitted in convFol).
+    - The 0.40 eV strike also falls inside the window but only 1.66-2.45 decades deep (p 0.0016, T-R, upper bounds).
+    - HighK B has no drop on T or R at either p, so the deck contrast holds at the target bias.
+    - Against Vg +1 V (p 0.0016) B falls 0.056 V later and 0.67-0.71 decades deeper, so the Vg +1 V onsets and depths in this note do not carry to the target bias (inference).
     - Still open (not chosen on Dec 8): finer-p runs of the map candidates (y 0.55 at 1.6e18, y 0.485 at 2.4e18) and the missing R references (B′, B+B′, 0.40 eV no-strike at p 0.0016).
   - **fs5:** within about 1.5% of lean at small p (mesh-check section below).
   - **Still holds below:**
@@ -37,7 +41,7 @@ Goal set by Ian on 2026-11-17: reproduce stepped Id-Vd curves at the 28 V stress
 - **Field-scaled strikes give the deck contrast but no staircase** (fxFieldStrike1 52761027): HighK is flat in all 36 runs; SiN has one drop in most runs and two only with a single dense strike (base 8e17). Two or three strikes inside y 0.47-0.65 µm act as one pocket.
 - **The data pack uses the field-scaled model** (Ian, 2026-11-30). Its 8 curves (6 from job 53609574, 2 run locally) equal the study runs to 0.0000 mA/mm (N1-3 = fxFieldStrike1, N0 = fpFixScale28; details below): SiN 0 / 2 / 1 / 1 drops for 0-3 strikes, HighK flat.
 - **Mesh check of the field-scaled strikes: done (fs5 2026-12-05, fs2p5 2026-12-06).** On fs2p5 (2.5 nm at the strikes) the single-strike second drop is gone (no late fall of 8 mA/mm or more; the late loss shrinks 98 → 55 → 14 mA/mm from the library mesh to 5 to 2.5 nm), and the first drop keeps its onset in every case. Its size converges for near-full collapses (2 strikes, trap 0.40) but not for the partial 1-strike drop (131 → 105 → 90 mA/mm). The 28 V field (within 0.03%) and the integrated placed damage (within 0.5%) agree on all three meshes; damage peaks agree within about 1% and local values within a few percent. Details in the mesh-check section below.
-- **Accepted (Ian):** the 2D results on 2026-12-05; on 2026-12-06 the unconverged 1-strike drop depth (131 / 105 / 90 mA/mm on library / fs5 / fs2p5) as is, recorded as at least 14% too deep on 5 nm, with no refinement series, because the onsets and counts are converged. Next step: the 3D strike sweep ([[3d-strike-sweep]]). Its stage 1 was re-targeted after the 2D batch, and Ian approved it as planned on Dec 8 (Decision B, progress.md 10:13). It is queued as FANGS 54639707 (S1-1, S1-5) and 54639708 (S1-2 to S1-4).
+- **Accepted (Ian):** the 2D results on 2026-12-05; on 2026-12-06 the unconverged 1-strike drop depth (131 / 105 / 90 mA/mm on library / fs5 / fs2p5) as is, recorded as at least 14% too deep on 5 nm, with no refinement series, because the onsets and counts are converged. Next step: the 3D strike sweep ([[3d-strike-sweep]]). Its stage 1 was re-targeted after the 2D batch, and Ian approved it as planned on Dec 8 (Decision B, progress.md 10:13). It is running as FANGS 54639707 (S1-1, S1-5) and 54639708 (S1-2 to S1-4).
 - **fs5 (2026-12-05, all 8 fs5 tasks):** with the strike on a true 5 nm mesh the first drop holds (same voltage, similar size) but the second does not: the library's 6.8-8.0 V drop is gone, replaced by two drops of about 25 mA/mm at 10.1-12.0 V (trap 0.30), and the trap 0.40 case keeps only its first drop. 0, 2 and 3 strikes give the same drops as the library mesh (same count and onset; after the 3-strike drop 149 vs 128 mA/mm); HighK stays flat (961 mA/mm, within 0.1 mA/mm of the library curves, stopping at the same voltages). So the field-scaled model gives SiN one mesh-robust drop and HighK flat; fs2p5 (2.5 nm, 2026-12-06, bullet above) confirms it. Section below, `figures/rad/fpfix/fsmesh_check.png` (`analysis/plot_fxFsMesh.py`).
 - Every old-box round below was remade on the fixed contact, except rad28strike (Nov 15, superseded by round S) and round E's three rows on the 30 V state (vs30).
 
@@ -48,24 +52,24 @@ Goal set by Ian on 2026-11-17: reproduce stepped Id-Vd curves at the 28 V stress
 At p 0.025, SiN stress-only at 6e17 is the fixed-contact curve closest to the old C_p1.5_N0 (395 → 281 mA/mm at 1.6-2.0 V, 432 at 12 V): 398 → 266 at 1.6-2.0 V, 428 at 11.9 V, rms 11.8. HighK has no drop at any scale from 1e17 to 1.5e18. Figure `figures/rad/fpfix/scale28_fit.png` (`analysis/plot_fxScale28.py`); the scan table is in [[fp-contact-fix]].
 
 - **Converged-protocol scan (convBatch 54566907 tasks 20-29, read 2026-12-08; T = triangles only, lean mesh, p 0.025 and 0.0016, to 4 V; [[p-convergence]]):**
-  - **The deep-collapse threshold rose with convergence:** from between 7e17 and 1e18 at p 0.025 to between 1e18 and 1.5e18 at p 0.0016. No scale between 1e18 and 1.5e18 was run (1.25e18 is queued, below).
+  - **The deep-collapse threshold rose with convergence:** from between 7e17 and 1e18 at p 0.025 to between 1e18 and 1.5e18 at p 0.0016. The Dec 8 scale check (below) narrowed it to between 1e18 and 1.25e18, on T and R.
   - At p 0.0016: 6e17 leaves no drop (drawdown 4.9 mA/mm), 7e17 a gradual 19 mA/mm dip, and 1e18 an abrupt partial fall at 0.94 V (158 mA/mm, 0.62 decades) that recovers ×2.2 by 4 V. By analogy with the 0.40 eV strike, the 1e18 fall size and depth are probably upper bounds (inference).
   - At p 0.0016, **1.5e18** peaks at 103 mA/mm at 0.53 V and falls about 4 decades within about 0.04 V at 0.57 V.
     - It then sinks another 0.9 decades to its floor at 1.09 V, 5.0 decades below the peak.
-    - By 4 V it has recovered to about its level just after the fall. So this is a further decline and a recovery, not a monotonic slight creep. The floor and the recovery are not converged.
-    - Its limit depth, extrapolated, is 3.4-4.9 decades.
+    - From that floor it recovers 0.41 decades by 2 V (unconverged; quoted only to 2 V, [[p-convergence]] section 10). So this is a further decline and a recovery, not a monotonic slight creep. The floor and the recovery are not converged.
+    - At p 0.00078 (Dec 8 scale check) its depth is 4.82 (T) / 5.76 (R) decades, upper bounds; a three-point fit gives a T limit of about 4.4 decades (extrapolation), so it is too deep.
   - Caveats on 1.5e18:
     - its current before the fall is already 44-52% below pre (at 0.25-0.5 V);
-    - the fall at 0.57 V sits just above the target window (~0.4-0.5 V in CLAUDE.md), and these runs are at Vg +1 V, not the target's −2 V (no converged-protocol run at Vg −2 V yet; one is queued, Decision C: convChk 54639674 tasks 3-13, r3dChkQ 54639706 tasks 6-16);
-    - it was run on T only; on R, B collapses deeper, so R may collapse at a lower scale (inference).
+    - the fall at 0.57 V sits just above the target window (~0.4-0.5 V in CLAUDE.md), and these runs are at Vg +1 V, not the target's −2 V. At Vg −2 V only B, the 0.40 eV strike and HighK B have been read (Current answer above); SiN band 1.25e18 at Vg −2 V was submitted on Dec 8 (E1, convFol).
   - HighK at 1e18 / 1.5e18 stays flat, 9 / 11% below pre, and does not depend on p.
   - The lean mesh reproduces the library scan at p 0.025: onsets identical, drawdowns within 3.5 mA/mm.
-  - **Decision A (Ian, Dec 8, progress.md 10:13):** dense strikes carry the SiN collapse (band 2e17 + B), and the 6e17 band becomes a smooth current loss.
-    - A damage-scale check runs alongside, so a band-only collapse (a band of about 1.5e18) stays open for the paper.
-    - R (r3dChkQ 54639706 tasks 0-5): SiN 1e18 / 1.25e18 / 1.5e18 and HighK 1.5e18 at p 0.0016; SiN 1.25e18 and 1.5e18 at p 0.00078.
-    - T (convChk 54639674 tasks 0-2): SiN 1.25e18 at p 0.0016; SiN 1.25e18 and 1.5e18 at p 0.00078.
-    - Queued on Dec 8 (pending on priority); no results yet.
-    - Not chosen: A2 (refit the band to 1.5e18 now) and A3 alone (check first, then decide).
+  - **Decision A (Ian, Dec 8, progress.md 10:13):** dense strikes carry the SiN collapse (band 2e17 + B), and the 6e17 band becomes a smooth current loss. Not chosen: A2 (refit the band to 1.5e18 now) and A3 alone (check first, then decide).
+  - **Damage-scale check (run alongside A; read 2026-12-08; Vg +1 V; [[p-convergence]] section 8).** R: r3dChkQ 54639706 tasks 0-5 (SiN 1e18 / 1.25e18 / 1.5e18 and HighK 1.5e18 at p 0.0016; SiN 1.25e18 and 1.5e18 at p 0.00078). T: convChk 54639674 tasks 0-2 (SiN 1.25e18 at p 0.0016; SiN 1.25e18 and 1.5e18 at p 0.00078). Logs clean.
+    - The threshold at p 0.0016 lies between 1e18 and 1.25e18 on both T and R. R 1e18 is an abrupt partial fall (1.29 decades, floor 5% of the peak; T 0.62 decades), run at one p only.
+    - 1.25e18 collapses fully: DD 143.7 (T) / 143.1 (R) mA/mm at p 0.00078 (≤ 0.6% change per halving), 50% point 0.713 / 0.682 V, 0.28-0.29 V after B's; depth 2.66-3.85 decades (T-R, upper bounds). Its current before the fall is 36.7% below pre at 0.25 V (B 40.0%).
+    - 1.5e18 is too deep (above). R is 0.67-1.19 decades deeper and 24-47 mV earlier than T at every SiN scale.
+    - HighK 1.5e18 has no drop on R either (T-R within 0.1%). At equal damPeak HighK carries about 9× less peak trap density than SiN (field scaling), so "HighK flat" compares equal damPeak, not equal damage.
+    - So a band-only collapse is possible at about 1.25e18 (inference; HighK 1.25e18 and SiN 1.25e18 at Vg −2 V are submitted, not yet read). Ian recorded it as the paper's band-only alternative without switching to it (decision E1, Dec 8 14:06); HighK 1.25e18 at Vg +1 V and SiN 1.25e18 at Vg −2 V are submitted (convFol 54680029 rows 1-2, r3dFolQ 54680074).
 
 ### The 28 V remakes (2026-11-24/25, 262 tasks, jobs 52610347-52610365, commit c77b59f)
 

@@ -143,7 +143,7 @@ From the batch read of 2026-12-08 ([[p-convergence]]). p = `Vd_step` / `fillIter
 
 **Re-targeted stage 1 (decision B, approved by Ian on 2026-12-08 and submitted; [[3d-strike-sweep]]):**
 - Tasks, all to 2 V at Vg +1, at p 0.00625 except S1-5: S1-1 B half-width at W 0.25; S1-2 B half-width at W 1; S1-3 the 0.40 eV strike half-width at W 1; S1-4 B|B′ at W 1, as a coupling test only; S1-5 = S1-1 at p 0.0016 (the step bracket).
-- Jobs (FANGS 3D, STRUMPACK, 8 CPU, LOAD_FAST, fill_iters 4; queued on priority as of about 10:25, Dec 8):
+- Jobs (FANGS 3D, STRUMPACK, 8 CPU, LOAD_FAST, fill_iters 4; started about 10:20-10:26 on Dec 8 and still running at 14:08, about 3.8 h in, with no retries):
   - 54639707 (`20261208_r3dS1a`, 32 GB): task 0 = S1-1, task 4 = S1-5;
   - 54639708 (`20261208_r3dS1b`, 64 GB): tasks 1-3 = S1-2, S1-3, S1-4.
 - Estimate: about 200-370 CPU-h, or 560 or less with a 50% bisection margin. The longest task takes about 13 h. The measured cost will come from these two jobs.
@@ -152,7 +152,11 @@ From the batch read of 2026-12-08 ([[p-convergence]]). p = `Vd_step` / `fillIter
 **2D (planning estimates from the r3dPquad and r3dBatchQ timings, not measured wall times):**
 - a 2D task at p 0.0016 or 0.00078 costs about 3-15 CPU-h;
 - each missing R reference for stage 1 (B′, B+B′ and the 0.40 eV no-strike case at p 0.0016, to 2 V) costs about 2 CPU-h. These were not chosen on Dec 8 and stay open items.
-- The Dec 8 2D checks are queued: convChk 54639674 (T, 14 tasks) and r3dChkQ 54639706 (R, 17 tasks), down to p 0.00078. Their wall times will give measured small-p 2D costs.
+- **Measured Dec 8 small-p 2D wall times** (logs clean, to 4 V unless stated):
+  - convChk 54639674 (FLOOXS T, 14 tasks): 3-106 min per task. The Vg −2 V collapses at p 0.0016 took about 49 min (SiN B and the 0.40 eV strike), HighK B 34 min.
+  - r3dChkQ 54639706 (FANGS R, 17 tasks): 4 min to 3.2 h. The p 0.00078 scale tasks (SiN 1.25e18 and 1.5e18) took 3.2 h each, and the Vg −2 V SiN B at p 0.0016 took 2.2 h.
+  - convExp 54642442 (T, p 0.0016, 8 tasks): 28-52 min. convExpChk 54654341 (T, p 0.00078): 1.5 h. r3dExpQ 54654646 (R, p 0.0016, 4 CPU): 1.1 h.
+  - So one 2D task at p ≤ 0.0016 takes about 0.5-3.2 h of wall time (FANGS R tasks run on 4 CPUs, so in CPU-h they reach the upper end of the 3-15 CPU-h planning range).
 
 ## Defaults (Ian decided on 2026-12-05)
 

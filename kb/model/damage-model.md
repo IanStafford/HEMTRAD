@@ -87,6 +87,7 @@ The two radFine studies share a name: the Oct 24 one (job 47562303, field damage
   - The m = 4 rows are pConv 8, convBatch 17 and costLeanLoad 0 / 6.
   - Figure: `figures/rad/fpfix/convexp.png` (`analysis/plot_convExp.py`).
   - Checked read on 2026-12-08: an analyst, then a skeptic who recomputed every number.
+  - **HighK m = 2 robustness check** (Ian, Dec 8; the convExp task 1 case, HighK band + B at m = 2): convExpChk 54654341 (T, p 0.00078, 1 task) and FANGS r3dExpQ 54654646 (R, `init_2d=quad`, p 0.0016, 1 task). Both clean: `RADIV DONE` at 4 V, no RETRY, give-ups or errors. The placed damage is identical in the three runs (band + B peak 6.05e18 in GaN, 7.77e18 in AlGaN). Checked read 2026-12-08; panel (f) of `figures/rad/fpfix/convchk.png` (`analysis/plot_convChk.py`).
 - **What the refit actually held** (placed peaks from the run summaries):
   - **SiN band GaN peak:** within 0.1%.
   - **SiN strike B GaN peak:** −8.4% at m = 2 and +13.8% at m = 6. The strike Gaussian is centred at the AlGaN top, so the GaN peak at x ≈ 0.016 µm sits where the Gaussian factor is about 0.87. The refit read that attenuation as field. The maximum of G·(E/5e5)^m is log-convex in m, so the miss follows from the formula (predicted 0.919 / 1.139 of plan, got 0.916 / 1.138). Bases that hold it exactly: about 7.14e18 at m = 2 and 1.37e18 at m = 6.
@@ -103,12 +104,23 @@ The two radFine studies share a name: the Oct 24 one (job 47562303, field damage
   | Band only, loss at 2 V: SiN / HighK | 10.8 / 8.6% (no drop) | 8.7 / 5.7% | 7.9 / 5.0% |
 
 - **The contrast holds at m = 2, 4 and 6:** SiN band + B collapses abruptly (one fall, 1-2 native steps wide), and HighK band + B never drops. HighK has DD 0, no negative step and no hyst hit on either grid. Three points do not establish every m from 2 to 6.
-- **The HighK m = 2 curve is a hot, gradual loss, not a collapse:**
+- **The HighK m = 2 curve is a hot, gradual loss, not a collapse** (Vg +1 V):
   - It runs at about 0.90 of the m = 4 curve to 1 V. Then a knee at 1.25-1.5 V: the slope falls 161 → 33 mA/mm/V while Te rises 347 → 438 K. It saturates near 380-413 mA/mm.
-  - It resembles the SiN stress-only 6e17 smooth loss (pConv 11): within 0.4% to 1 V, at most 3.7% at 1.5 V.
-  - It is the only hot HighK curve so far. Its p and element-type dependence is untested; a small rectangle dip near the knee cannot be excluded (inference).
-  - A regular ripple with a period of 4 native steps (amplitude about 0.07 mA/mm) runs over 1.9-3.5 V. pConv 11 has the same ripple.
+  - It resembles the SiN stress-only 6e17 smooth loss (pConv 11): within 0.4% to 1 V, at most 3.7% at 1.5 V. It knees about 0.25 V earlier, without pConv 11's dip, and both reach about 53.6-53.7% loss at 4 V.
+  - It is the only HighK curve with a sharp knee so far.
+  - **Robust in p (T, p 0.0016 → 0.00078):** the curve changes by ≤ 0.165% (largest +0.632 mA/mm at 1.650 V) and the loss by ≤ 0.03 points at 1 / 2 / 4 V. The knee centre stays at 1.4375 V (Te 404 K).
+  - **Robust in element type (p 0.0016):**
+    - R/T ≥ 0.989 everywhere; the largest gap, 1.14%, is at 1.619 V in the knee.
+    - R heats first (400 K reached 25 mV earlier) and has a sharper knee, with two near-flat shoulders at 1.4625 and 1.581 V. Its negative steps sit there and give DD 0.0645 mA/mm, an upper bound by inference (R at p 0.00078 was not run).
+    - No curve has a hyst hit on either grid. T has DD 0 at p 0.0016 and 0.0036 at p 0.00078 (two ripple troughs). Every DD is ≤ 0.062% of the SiN m = 2 fall (103.7 mA/mm).
+    - R runs hotter past the knee: peak Te 888 against 735 K at 2 V, 1386 against 1286 K at 4 V.
+    - Inference: the R-T gap (4.38 mA/mm) is 6.9× T's last-halving change, so here element type matters more than p.
+  - **Loss vs pre, T-R bracket** (p 0.0016; T also at p 0.00078): 18.7% at 1 V, 36.5-36.8% at 2 V, 53.5-53.7% at 4 V. The R losses use the T pre; no rectangle pre exists at Vg +1 V.
+  - **Knee and Te.** The knee lies at Te about 400-435 K (centre 404 K on T, 417 K on R; end 433-435 K). But HighK B at m = 4 (T and R) and the HighK band alone at m = 2 pass 400 K with only weak curvature and bend at 406-488 K, so reaching about 400 K is not sufficient. Inference: hot capture becomes effective around 400-490 K, and the trap density sets the size of the knee.
+  - **Ripple.** A regular ripple with a period of about 4 native steps runs over about 2.0-3.0 V. Read as peak-to-peak in 2.0-2.7 V (the earlier "about 0.07 mA/mm"), its amplitude is about 0.05-0.1 mA/mm (median 0.052, largest 0.099; T, p 0.0016). At p 0.00078 the period stays 3.8-4.0 steps, so in Vd it halves (23.9 → 11.9 mV), and the amplitude about halves (rms 0.0188 → 0.0105 mA/mm). Inference: a numerical stepping signature. Whether it is tied to fillIters = 4 is untested. pConv 11 has a similar ripple, not the same one: 4.8 steps (30.1 mV), placed at 2.56-3.94 V.
+  - **Untested:** above 4 V (the slope at 4 V is still +7.8 (T) and +6.4 (R) mA/mm/V and rising; a turnover is neither indicated nor excluded); any Vg other than +1 V (HighK m = 2 is not in the Vg −2 V check); whether the hot knee comes from the shape of the law or from the refit (below).
 - **The SiN trends with m are confounded:** onset earlier and fall deeper as m rises. The B miss (−8% / +14%) and the AlGaN shift (−20% / +34%) point the same way, so these runs cannot separate the shape of the law from the refit. The m = 2 vs m = 4 depth gap (0.45 dec) is about one halving of p at m = 4 (0.34 dec) and well inside the T-R gap.
-- **Quoting:** after a full fall, the current is quoted only to 2 V ([[p-convergence]] §10). Onset and fall size are converged for B at m = 4; at m = 2 and 6 that is an inference.
+- **Quoting:** after a full fall, the current is quoted only to 2 V ([[p-convergence]] §10). Onset and fall size are converged for B at m = 4; at m = 2 and 6 that is an inference. The SiN m = 2 collapse exists on T at p 0.0016 only: no R run, no finer p.
+- **At m = 2 the deck contrast is "abrupt SiN collapse vs gradual hot HighK loss"** (inference for the paper): HighK loses as much as SiN band 6e17 by 4 V, so it is not "collapse vs nearly flat" as at m = 4 ([[highk-vs-sin]]).
 
 Related: [[levers]], [[stress-library]], [[trap-model]], [[rad-model]], [[fp-contact-fix]].

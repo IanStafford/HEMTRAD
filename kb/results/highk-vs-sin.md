@@ -26,7 +26,14 @@ date: 2026-12-08
 - **Placed damage and the exponent (2026-12-08):**
   - On the lean mesh at m = 4 the SiN/HighK placed-damage peak ratio is 9.0 for the band and 5.2 for strike B.
   - With converged sweeps HighK stays flat with B, B′ and the 0.40 eV strike ([[p-convergence]]).
+  - **Equal damPeak is not equal damage.** The damage is field-scaled (m = 4), so at the same damPeak HighK carries about 9× less peak trap density than SiN: band damPeak 1.5e18 places 1.52e18 cm⁻³ in HighK GaN (stress field 5.0e5 V/cm) against 1.36e19 in SiN (8.7e5 V/cm). This is how the model separates the decks; "HighK flat" compares equal damPeak, not equal damage.
+  - **At the target bias, Vg −2 V** (converged protocol, p 0.00625 and 0.0016; convChk 54639674 on T, r3dChkQ 54639706 on R; checked read 2026-12-08):
+    - HighK B never drops on T or R at either p: DD 0, every native step rises, no hyst episode on either grid. It does not depend on p (≤ 3e-4 mA/mm).
+    - It is within 0.5% of the HighK no-strike line (N0) from 1 V up (0.51 / 0.19 / 0.18% below at 1 / 2 / 4 V, T; R within 0.01 points) and about 4% below it at 0.1-0.25 V. Most of its 10.8-11.0% loss against HighK pre at 1-4 V is the no-strike damage.
+    - SiN B collapses at the same bias inside the 0.4-0.5 V target window: onset 0.450 V (T) / 0.4375 V (R), depth 3.97-5.39 dec (T-R, upper bounds), at p 0.0016 ([[model-caveats]]).
+  - **Band only (damage-scale check, Vg +1 V):** HighK 1.5e18 is flat on R too (r3dChkQ 54639706 task 3, p 0.0016): every native step rises, no hyst hit, loss against HighK pre 11.1 / 10.9 / 11.1% at 1 / 2 / 4 V (the pre is the T curve), R-T within 0.10%. SiN at the same damPeak collapses 4.82-5.76 dec at p 0.00078 (T-R, upper bounds).
   - **Exponent scan** (convExp 54642442, T, p 0.0016; [[damage-model]]): the contrast holds at m = 2, 4 and 6. SiN band + B collapses; HighK band + B never drops.
-  - At m = 2 the SiN/HighK peak ratio falls to 3.0 (band) and 2.2 (B). HighK then loses 36.5% at 2 V through a hot, gradual knee (Te 735 K), which is untested in p and on rectangles.
+  - At m = 2 the SiN/HighK peak ratio falls to 3.0 (band) and 2.2 (B). HighK then loses 36.5% at 2 V through a hot, gradual knee (Te 735 K on T). The knee is robust in p and element type (convExpChk 54654341, T, p 0.00078; r3dExpQ 54654646, R, p 0.0016): the curve moves ≤ 0.165% over one halving of p, R/T ≥ 0.989, no drop (DD ≤ 0.0645 mA/mm, ≤ 0.062% of the SiN m = 2 fall), loss 36.5-36.8% at 2 V and 53.5-53.7% at 4 V (T-R). All at Vg +1 V.
+  - **So at m = 2 the robust contrast is abrupt SiN collapse against a gradual, hot HighK loss** (inference): HighK loses as much as SiN band 6e17 by 4 V, unlike the nearly flat HighK at m = 4. The SiN m = 2 collapse exists on T at p 0.0016 only.
 
 Related: [[rad-model]], [[step-search-28v]], [[fp-contact-fix]], [[trap-sensitivity]], [[gate-bias]].

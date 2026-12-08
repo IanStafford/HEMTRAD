@@ -30,6 +30,10 @@ Branches `explore/field-capture` and `explore/gate-injection` (on GitHub; workst
   - **Consequence:** late onsets (Vg ≥ −1.25) are upper-bound-like estimates that move earlier with coarser steps. The early onsets (≤ 0.6 V) are reached within a few steps from rest and agree between runs.
   - Tests proposed to Ian: (1) same fills per volt, different jump (Vd_step 0.05 with fillIters 2 vs 0.1 with 4), plus a 0.025 V step, to see if the onset converges as the step shrinks; (2) a model option to iterate each Vd point to self-consistency (until TeTrap is within a tolerance of its target, as the Te ramp does) instead of a fixed 4 rounds. That changes what a point stands for (4 pulses → steady state), so it is a modelling decision.
 
+## Converged check on the fixed contact (Dec 8)
+- At the converged protocol (p 0.0016, [[p-convergence]] §12) the field-scaled strike B collapses at Vg +1 V with onset 0.394 V (T) / 0.381 V (R), and at Vg −2 V with onset 0.450 V (T) / 0.4375 V (R). So the model's collapse still comes **earlier at more positive Vg**, the opposite of the measured trend, as in section A.
+- Only two biases were run, and Vg +1 V lies outside the measured bias range. Whether the onset moves monotonically between them is untested (inference).
+
 ## Reading
 Only a mechanism that sees **Vd − Vg** (the gate-edge field) gives the measured trend, and it needs positive feedback to collapse sharply; a trap sheet along the surface supplies both. This is the classic "virtual gate" (Vetury et al., IEEE TED 2001). The hot-electron energy balance explains the measured onset voltage only for access-region traps, which are current-driven.
 
