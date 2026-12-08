@@ -2984,3 +2984,15 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - FANGS zprof at y 0.55: the struck half stays depleted but not pinched off (n2DEG 6.0e18 at the struck wall against 1.8e19 at the clean wall at 2 V), and it stays cold (Te 300 K against 332 K on the clean wall).
   - Inference: at W 0.25 the clean neighbour holds the struck half below its switching point (hypothesis H2, current spreading).
   - Unverified first look. The checked read of stage 1 waits for S1-5 and the W 1 tasks (54639707_4, 54639708_1-3, about 5 h in).
+- **15:32 — Checked read of the F1 diagnostic** (convFol 54680029 task 3: SiN B at Vg −2 V, T, p 0.0016, vdCuts; workflow wf_08f657c3-1f0, analyst then skeptic, 9 claims confirmed and 7 corrected; figure `figures/rad/fpfix/vgm2_cuts.png`, `analysis/plot_vgm2Cuts.py`). What releases the current after the fall:
+  - **No trap empties.** This holds by construction: the fill-only ratchet, IonAcceptor = max(TrapFrozen, live), runs after every solve.
+    - The GaN-row damage in the pocket (y 0.45-0.75 µm) is full from rest: 1.17e14 cm⁻² at every Vd.
+    - The fall is the barrier cells at y 0.610-0.625 filling with hot electrons between 0.475 and 0.4875 V.
+  - **The current is set by an electrostatic barrier along the channel row.** B = (∫|Ey| over the row − Vd)/2, the uphill potential that electrons climb.
+    - Over 0.50-2 V, log Id against B gives r −0.9996 and −15.4 dec/eV, 92% of the 300 K thermionic slope. Transport uses lattice-temperature statistics; Te enters only the trap occupancy.
+    - In the sag, B rises 25.7 meV and predicts −0.431 dec; −0.433 dec is observed.
+    - From the floor to 2 V, B falls 72.9 meV (57.8 meV/V) and predicts +1.23 dec; +1.13 dec is observed.
+  - **The recovery is the drain lowering that barrier**, about 0.99 of each extra volt landing across the pocket. It is partly offset by new hot-electron capture at a fill front that moves drainward one 5 nm cell at a time (y 0.625 → 0.650 µm). Each cell opening knocks Id back (−0.36, −0.13 and −0.03 dec, then none). That is the post-fall sawtooth; its period is probably the 5 nm mesh spacing (inference).
+  - **The current probably passes under the newest front cell** (inference: the x 0.016 row there carries 4-620× too few electrons for vsat transport, and the hottest GaN is off the cut rows). No depth cut confirms it.
+  - **Why the recovery grows as p → 0** (inference; cuts at one p only): coarser p captures more charge per front cell, so the barrier sits higher. Id at 2 V is 4.2e-3 / 0.116 / 0.237 at p 0.00625 / 0.0016 / 0.00078 (unconverged).
+  - **What a slight creep (≤ 0.1 dec/V) would need:** a net barrier fall ≤ 6.5 meV/V. That means more sustained capture at the front (about 6-32e12 cm⁻²/V, poorly constrained, against 4.3e12 now), a longer fixed-charge barrier that the drain couples to weakly, or a pinch the current cannot pass under. These are inferences; no physics change is proposed.
