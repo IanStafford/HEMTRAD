@@ -3026,3 +3026,7 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - (H1) No further p refinement at Vg −2 V. Quote B's depth as 3.72-5.25 dec (T-R upper bounds at p 0.00078), with element type as the main depth uncertainty.
   - (I1) The recovery after the fall goes in the paper as a known model limitation, with its mechanism: the drain lowers a barrier over a fixed-charge pocket (thermionic, about 1 dec/V), unlike the slight measured creep. No runs.
   - Next: KB and paper-plan updates. Stage 1 is still running (S1-1 done).
+- **16:00 — KB updated** with the F1 and D1 / E1 reads and G1 / H1 / I1 (workflow wf_5070b9ea-fc2: two writers and a checker; a2eb3d6).
+  - Notes: p-convergence §5, §8, §10-12; model-caveats; step-mechanism (F1 at Vg −2 V); current-status; rad-model; highk-vs-sin; step-search-28v; 3d-strike-sweep (S1-1 first look); analysis-scripts; index. Also a pre-existing YAML fix in rad-literature-paper.
+  - The private paper plan and its memory are updated too.
+  - Waiting on stage 1 only: 54639707_4 (S1-5) and 54639708_1-3 (S1-2 to S1-4). The FANGS session reports when they finish, and its checked read follows.
