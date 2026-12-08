@@ -2824,3 +2824,11 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
     - the damage scale (dense strikes carry the collapse / refit the band to 1.5e18 / check the scale on rectangles first);
     - stage 1 (B half-width W 0.25 and W 1, the 0.40 eV strike half-width W 1, B|B′ as a coupling test, a W 0.25 B bracket at p 0.0016; p 0.00625 to 2 V; about 200-370 CPU-h, longest task about 13 h);
     - further 2D checks (a Vg −2 V converged check of about 12 short tasks, a rectangle scale check, finer-p runs of the map candidates).
+- **10:13 — Ian's decisions (Dec 8):**
+  - (A) **Dense strikes carry the SiN collapse:** band 2e17 + strike B. The 6e17 stress-only band becomes a smooth current loss. A **rectangle damage-scale check** runs alongside, so a band-only collapse stays open for the paper: SiN 1e18 / 1.25e18 / 1.5e18 and HighK 1.5e18 on rectangles at p 0.0016; 1.25e18 and 1.5e18 at p 0.00078 on both element types; 1.25e18 on triangles at p 0.0016.
+  - (B) **Stage 1 submitted as planned** (FANGS 3D, read against rectangles, 0.025 V steps x 4 to 2 V):
+    - B half-width at W 0.25 and at W 1;
+    - the 0.40 eV strike half-width at W 1;
+    - B|B′ at W 1, as a coupling test only;
+    - W 0.25 B at 0.00625 V steps as the step bracket.
+  - (C) **A converged Vg −2 V check:** SiN B, the 0.40 eV strike and HighK B, at p 0.00625 and 0.0016, on triangles and rectangles. Sbatch of (A)-(C) approved. Next: the study files, then submission (the FANGS half goes to the HEMTRAD-FANGS session).
