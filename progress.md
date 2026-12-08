@@ -2896,3 +2896,4 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - **12:02 — FANGS rectangle half submitted: r3dExpQ 54654646** (q_conv_exp_m2_hk_c3d_B; 1 task, 4 CPU / 8 GB, `fangs-r3d/runs/20261208_r3dExpQ`; Ian confirmed it in that session).
   - The row is convExp task 1 plus init_2d quad. Both checks passed: FANGS applies the band and strike exponents separately; its placed strike peak is 5.4796e18 (FLOOXS 5.48e18) and its band peak 6.065e17 (FLOOXS 6.06e17).
   - Waiting on convExpChk 54654341 and r3dExpQ 54654646.
+- **12:06 — convChk 54639674 done:** all 14 tasks COMPLETED in 3-106 min with logs clean (RADIV DONE at 4 V; no give-ups, retries, errors or cores). rsynced to `results/20261208_convChk`. The combined checked read with r3dChkQ waits on its last 3 tasks (4, 5, 9).
