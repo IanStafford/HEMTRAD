@@ -2952,3 +2952,8 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - (E1) Keep A1 (band 2e17 + strike B) and record band 1.25e18 as the band-only alternative for the paper. Check it with HighK 1.25e18 at Vg +1 V and SiN 1.25e18 at Vg −2 V, T + R, p 0.0016.
   - (F1) The vdCuts diagnostic of the post-fall recovery: B at Vg −2 V, T, p 0.0016, to 2 V. No physics change.
   - Study convFol (`analysis/genRadStudy.py`, `sweeps/params_convFol.txt`, 4 T tasks). The 3 R tasks (q_ + the D1 and E1 labels) go to HEMTRAD-FANGS.
+- **14:08 — Submitted.**
+  - convFol 54680029: T, 4 tasks, `results/20261208_convFol`.
+  - FANGS r3dFolQ 54680074: R, 3 tasks (convFol rows 0-2 with init_2d quad), `fangs-r3d/runs/20261208_r3dFolQ`. Ian confirmed it in the FANGS session, which diffed each task against its r3dChkQ source.
+  - Stage 1 is still running at about 3.8 h, with no retries.
+  - Waiting on convFol, r3dFolQ and stage 1.
