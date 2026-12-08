@@ -2962,3 +2962,5 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - **Observation for Ian:** at the converged protocol B still collapses earlier at more positive Vg (onset 0.394 V at Vg +1 against 0.450 V at Vg −2; T, p 0.0016). That is the opposite of the measured trend ([[vg-dependence]]). Two biases only; no decision asked.
   - The private paper plan has its Vg −2 V and scale-check slots drafted.
   - Waiting on convFol 54680029, r3dFolQ 54680074 and stage 1.
+- **14:21 — Stage 1 S1-1 (54639707_0, B half-width at W 0.25, p 0.00625) COMPLETED** in 3:47 h with RADIV DONE and NEWTON MAX 12. It will be read together with its step bracket S1-5 (54639707_4, still running) and the W 1 tasks (54639708_1-3, still running at about 4 h).
+  - convFol 54680029 (4 tasks) and r3dFolQ 54680074 started at about 14:10.
