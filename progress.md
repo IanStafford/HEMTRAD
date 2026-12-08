@@ -2873,3 +2873,9 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - convExp running now (54642442).
   - It also rewrites the outline, the figure list, the abstract draft (slots for the pending results) and the timeline.
   - **KB:** `kb/model/damage-model.md` gains an "Exponent scan" section (m = 4 placed peaks, refit rule, SiN/HighK ratios, convExp); `kb/results/highk-vs-sin.md` gains the ratios.
+- **11:40 — convExp 54642442 done:** all 8 tasks COMPLETED in 28-52 min, with logs clean (RADIV DONE, no give-ups, retries, errors or cores). rsynced to `results/20261208_convExp`.
+  - **Refit check** (placed GaN peaks against m = 4):
+    - SiN band within 0.1% (1.818e18 / 1.816e18).
+    - SiN B 8% low at m = 2 (1.23e19) and 14% high at m = 6 (1.52e19); the peak position inside the strike moves with m.
+    - HighK B 5.48e18 / 1.20e18, so SiN/HighK = 2.2 / 12.7.
+  - First look (Id at 4 V): m = 2 HighK band + B 413 mA/mm, against 765 at m = 4 (to be read). A checked read (analyst + skeptic, figure `figures/rad/fpfix/convexp.png`) is running.
