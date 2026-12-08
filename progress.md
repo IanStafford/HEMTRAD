@@ -3009,3 +3009,15 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
     - At the target bias the onset window separates the routes: dense strike B falls inside it, and the band alone 0.2 V too late.
     - The ~3 dec criterion separates neither, since B's upper bounds are also above 3.
     - The window result is 2D (z-uniform strike). The only 3D result so far (S1-1, Vg +1 V, half-width at W 0.25) does not collapse at all.
+- **15:46 — Decisions for Ian (from the F1 and D1 / E1 reads; asked in session and by push):**
+  - **(G) Band-only route.** At Vg −2 V, band 1.25e18 falls 0.2-0.24 V after the window, while B falls inside it. Options:
+    - (G1, recommended) Close it as a collapse model. The paper uses it as support for strikes: a band alone falls too late at the target bias.
+    - (G2) Keep it as the alternative (as E1).
+    - (G3) A band scan at Vg −2 V (1.5e18 and 2e18, T + R, p 0.0016; 4 tasks, about 6 h), to test whether any band scale reaches the window, and how deep.
+  - **(H) Depth at Vg −2 V.** B is at 3.72-5.25 dec at p 0.00078 (upper bounds), and the T-R gap of 1.5 dec dominates. Options:
+    - (H1, recommended) Stop refining p; quote the bracket with element type as the main uncertainty.
+    - (H2) One more halving, p 0.00039, B at Vg −2 V, T + R, to 1 V: 2 tasks, a few CPU-h.
+  - **(I) Recovery after the fall.** F1 shows a drain-lowered barrier over a fixed-charge pocket (thermionic), not trap release. Options:
+    - (I1, recommended) State it in the paper as a known model limitation, with the mechanism; no runs.
+    - (I2) Locate the conduction path: a new default-off driver lever writing depth cuts across the pocket, then 1 T run (no physics change).
+    - (I3) Ian proposes a physics change.
