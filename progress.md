@@ -2845,3 +2845,11 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - **10:19 — convChk resubmitted as 54639674.** The first submit (54639305) failed in 8 s on every task. I passed `PARAMS=sweeps/params_convChk.txt`, but the template prepends `sweeps/`, and I also left out `--output/--error`. Nothing ran. The stray logs are moved to `results/20261208_convChk/failed_54639305`. The resubmit uses the template's own form (`PARAMS=params_convChk.txt`, logs in `results/$RUN`).
   - HEMTRAD-FANGS has already submitted 54639706 (17 tasks), 54639707 (2 tasks) and 54639708 (3 tasks); its job breakdown is still to come.
   - Everything is pending on priority.
+- **10:19 — The FANGS half is submitted** by HEMTRAD-FANGS, and Ian confirmed both in that session. All jobs are pending on priority.
+  - **r3dChkQ 54639706** (17 tasks): 2D rectangles, fill_iters 4, 4 CPU / 8 GB; `fangs-r3d/runs/20261208_r3dChkQ`; labels `q_` + the FLOOXS label.
+    - Tasks 0-5, the scale check: SiN 1e18 / 1.25e18 / 1.5e18 and HighK 1.5e18 at p 0.0016; SiN 1.25e18 and 1.5e18 at p 0.00078.
+    - Tasks 6-16 = convChk 3-13, the Vg −2 V check with its pre and no-strike references.
+  - **Stage 1 (`params/r3dS1.csv`):** 3D, STRUMPACK, 8 CPU, LOAD_FAST, fill_iters 4, Vd 0-2 V at Vg +1, a 15 nm z line at W/2, zprof at y 0.55 as in G3.
+    - **54639707** (`20261208_r3dS1a`, 32 GB, 2 d): task 0 = S1-1, B half-width, W 0.25, 0.025 V steps; task 4 = S1-5, the same at 0.00625 V steps.
+    - **54639708** (`20261208_r3dS1b`, 64 GB, 2 d): tasks 1-3 = S1-2 (B half-width, W 1), S1-3 (0.40 eV strike half-width, W 1) and S1-4 (B on one half and B′ on the other, W 1), all at 0.025 V steps.
+  - HEMTRAD-FANGS keeps ~/HEMTRAD read-only and will report each job with its task check. I rsync from HPG.
