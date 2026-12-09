@@ -3041,3 +3041,11 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - f_eff is 0.30–0.37 before the reference falls and about 0.10 just after it.
 - **Reading (inference, to be checked):** at W 0.25 and at W 1, half a strike does not collapse. The undamaged half keeps carrying current around the struck half.
 - **Waiting on:** S1-2 (B half, W 1) and S1-4 (B|B′, W 1), both about 11.8 h in. The checked read (analyst + skeptic) follows when they finish.
+
+### 2026-12-09 17:06 — stage 1 complete; all task logs clean; checked read running
+- **54639708 finished.** S1-2 (task 1, 12.7 h, 39.2 GB), S1-3 (task 2, 10.8 h, 40.3 GB) and S1-4 (task 3, 14.9 h, 41.4 GB) all COMPLETED, with `RADIV DONE` to 2 V and no GAVE UP, errors or cores. NEWTON MAX 13 / 5 / 27.
+  - S1-4 logged three `RETRY … failed` bisections (D 0.675→0.7, 0.95→0.975, 1.7→1.725; a −inf dDevPsi/dDevPsi Jacobian entry in AlGaN). Each recovered, and all 81 Vd points are present.
+  - All five stage-1 tasks are copied to `results/fangs_r3d/20261208_r3dS1a` and `20261208_r3dS1b` (cores and str excluded).
+- **HEMTRAD-FANGS's quick read (unverified):** S1-2 shows no drop. S1-4 falls from 145.8 mA/mm at 0.525 V to 29.3 at 0.725 V (drawdown 118); its z profile at 1 V shows the B′ half pinched off.
+- **Restart:** the workstation restarted at 16:34 and took down the HEMTRAD-FANGS tmux session, the HPG master connection and my stage-1 waiter. HEMTRAD-FANGS was resumed in tmux `fangs` with Remote Control on. HPG reconnected after Ian approved the Duo push in that session.
+- **Next:** the stage-1 checked read (workflow wf_d2964947-5d7: analyst, skeptic and the figure `analysis/plot_r3dStage1.py` → `figures/rad3d/stage1.png`). Then the KB, a notification, and the stage-2 choices for Ian.
