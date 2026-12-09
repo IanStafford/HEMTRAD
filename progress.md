@@ -3030,3 +3030,14 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - Notes: p-convergence §5, §8, §10-12; model-caveats; step-mechanism (F1 at Vg −2 V); current-status; rad-model; highk-vs-sin; step-search-28v; 3d-strike-sweep (S1-1 first look); analysis-scripts; index. Also a pre-existing YAML fix in rad-literature-paper.
   - The private paper plan and its memory are updated too.
   - Waiting on stage 1 only: 54639707_4 (S1-5) and 54639708_1-3 (S1-2 to S1-4). The FANGS session reports when they finish, and its checked read follows.
+
+### 2026-12-08 22:10 — stage 1: S1-5 and S1-3 done; S1-2 and S1-4 still running (first look, unverified)
+- **Logs:** S1-5 (54639707_4, 11.7 h, 18.7 GB) and S1-3 (54639708_2, 10.8 h, 40.3 GB) are clean: `RADIV DONE` to 2 V, no RETRY / GAVE UP / errors / cores, NEWTON MAX 6 and 5. Copied to `results/fangs_r3d/20261208_r3dS1a` and `20261208_r3dS1b` (cores and str excluded).
+- **S1-5** (B half-width, W 0.25, p 0.0016): no drop. It matches S1-1 (p 0.00625) within 0.2% to 2 V, so S1-1 is step-converged.
+  - Against the matched-p rectangle references (r3dPquad N0 and B at p 0.0016): S1-5/N0 = 0.917–0.919 up to 0.5 V, then 0.907 at 1 V and 0.779 at 2 V.
+  - f_eff = (N0 − S1)/(N0 − B) is 0.24–0.26 before B falls and 0.08 just after it. Parallel columns would give 0.5.
+- **S1-3** (0.40 eV strike half-width, band 3e17, W 1, p 0.00625): no drop either (drawdown 0), although the full-width reference collapses 98.8% at 0.575 V.
+  - Against the matched-p references (r3dBatchQ lev0.4 N0, r3dPquad lev0.4 N1): S1-3/N0 = 0.91 up to 0.5 V, then 0.78 at 1 V and 0.59 at 2 V.
+  - f_eff is 0.30–0.37 before the reference falls and about 0.10 just after it.
+- **Reading (inference, to be checked):** at W 0.25 and at W 1, half a strike does not collapse. The undamaged half keeps carrying current around the struck half.
+- **Waiting on:** S1-2 (B half, W 1) and S1-4 (B|B′, W 1), both about 11.8 h in. The checked read (analyst + skeptic) follows when they finish.
