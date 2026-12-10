@@ -3198,3 +3198,8 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - Submitted by HEMTRAD-FANGS (Ian confirmed there; tables 350e370). Both jobs were pending when checked.
 - **S3-tileov's mesh has 23 z planes** (15 nm cells from z 0.44 to 0.56), against 15 in the touching tile. From the earlier runs' MaxRSS (about planes^1.5) it needs about 70-75 GiB, more than its 64 GB, and about 16 h. Asked HEMTRAD-FANGS to raise it to 128 GB and 2 days while it is pending.
   - The two tiles are on different z meshes, so compare their size with that in mind.
+
+### 2026-12-10 14:26 — KB updated for stage 2, M1 and L2
+- KB updated from the stage-2 read (workflow wf_546adff1-ec8: a writer and a checker; links and YAML clean), then with M1, L2 and r3dS3.
+- `figures/rad3d/stage2.png` re-rendered: its header no longer calls S2-7b "not run".
+- **Waiting on:** S1-3x (54968357_4), S2-7b (55121350) and r3dS3 (55131181 / 55131182).

@@ -1,7 +1,7 @@
 ---
 title: HEMTRAD knowledge base
 tags: [moc]
-date: 2026-12-09
+date: 2026-12-10
 ---
 # HEMTRAD knowledge base
 
@@ -27,9 +27,9 @@ Second brain for the FLOOXS model of radiation effects in an AlGaN/GaN HEMT (HfO
 - [[damage-model]] — rad-era damage laws (E⁴ stress damage, plain and field-scaled strikes), which field each uses, the fixed-contact rescaling, which runs used them
 - [[energy-balance]] — ETemp PDE, optional (`eTemp 1`); the local-field model (`eTemp 0`) is standard since 2026-10-16; thermo term parked
 - [[levers]] — every model/driver knob and its default
-- [[model-caveats]] — what the model leaves out or gets wrong, including what was and was not rerun on the fixed FP contact, the converged-protocol and element-type caveats, and the 3D stage-1 caveats (Te not converged in p, the y 0.55 cut, z-mesh edge resolution, no z-convergence check)
+- [[model-caveats]] — what the model leaves out or gets wrong, including what was and was not rerun on the fixed FP contact, the converged-protocol and element-type caveats, and the 3D caveats (Te not converged in p, where the z profiles cut, z mesh checked at W 0.25 only, the tile's unresolved seam)
 - [[3d-plan]] — 3D slice of the gate width: FLOOXS support, phases, the brick-gradient fix, results (Nov 12-18; parked, old FP box)
-- [[3d-strike-sweep]] — plan and results of the 3D strike sweep (Dec 5 on): partial-width, location, depth and multiple half-width strikes on FANGS, validation gates, cost, Ian's decisions; stage 1 (54639707 / 54639708, Vg +1 V, read against rectangles) done and read Dec 9: a half-width strike does not fall (B at W 0.25 and 1, the 0.40 eV strike at W 1), parallel columns rejected (f_eff 0.08-0.10 just after the full-width fall and 0.21-0.36 before it, against 0.5; p 0.00625), current spreading supported, B|B′ at W 1 one whole-width fall; stage 2 (r3dS2: coverage f 0.75 / 0.9 / 0.95 and tiling at W 1, S1-3 to 4 V, S2-7 halved z, R references) approved by Ian Dec 9 (J1, K all, L1)
+- [[3d-strike-sweep]] — plan and results of the 3D strike sweep (Dec 5 on): partial-width, location, depth and multiple half-width strikes on FANGS, validation gates, cost, Ian's decisions; stages 1 and 2 read Dec 9 and 10 (Vg +1 V, rectangles, p 0.00625): a half-width strike does not fall; a fall comes back between 50 and 75% coverage (at most 0.56 dec at 95%, W 1 µm); two strikes tiling the width give one fall of more than a decade; parallel columns rejected, current spreading supported; S1-3x, S2-7b and the Vg −2 V set r3dS3 (decision M1) on HPG; paper wording decided (L2: width-spanning damage, not one track)
 - [[fangs-port-spec]] — what the HEMTRAD-FANGS agent builds so FANGS runs the accepted 2D model in 3D (Dec 5): every lever with its value and source, the c3d mesh and z rule, the C1 strike entry, the FP box, the 2D-to-3D stress copy, the bias protocol, the output file contract (IdVd, z profiles; stripe currents skipped for now, Ian Dec 7), HPG-home runs, gates S0-3 / G2a / G2b / G3 and the lean-mesh FLOOXS references (54341307); its open points settled on Dec 5
 
 ## FLOOXS (the simulator, `~/flooxs`)
@@ -44,11 +44,11 @@ Second brain for the FLOOXS model of radiation effects in an AlGaN/GaN HEMT (HfO
 - [[flooxs-gotchas]] — FLOOXS behaviours that bite
 - [[munmap-crash]] — root cause of the old crash
 - [[retry-bisection]] — catch + store/restore + Vd bisection
-- [[run-cost]] — where 2D run time goes (Dec 5): mesh size, Milan vs Rome nodes, FillStep, failed solves at iterLimit 300, Vd range; what each is needed for; tests C1-C6 and their results (iterLimit 50 + retryDepth 3, lean mesh, adaptive stress step pass; threads, fillIters 3, updateLimit 2e-3 do not); the decided defaults; the cost of small p and the measured 3D stage-1 cost (431 CPU-h; 29-30 s per iteration and 39-41 GB at W 1)
+- [[run-cost]] — where 2D run time goes (Dec 5): mesh size, Milan vs Rome nodes, FillStep, failed solves at iterLimit 300, Vd range; what each is needed for; tests C1-C6 and their results (iterLimit 50 + retryDepth 3, lean mesh, adaptive stress step pass; threads, fillIters 3, updateLimit 2e-3 do not); the decided defaults; the cost of small p and the measured 3D cost (stage 1 431 CPU-h; stage 2 431.0 + 13.1 so far; 86-119 CPU-h per W 1 task to 2 V)
 - [[te-ramp]] — the stall fix at the runaway
 
 ## Workflow and tools
-- [[hpg-workflow]] — HiPerGator connection, environment, SLURM rules, storage (the ee1 `/blue` at its 1 TB quota since 2026-11-30)
+- [[hpg-workflow]] — HiPerGator connection, environment, SLURM rules, storage (the ee1 `/blue` at its 1 TB quota since 2026-11-30), maintenance (Dec 15-17)
 - [[sweep-pattern]] — params.txt / task dirs / checks / rsync (index of the current params files: `sweeps/README.md`; pre-fix files and one-shot templates: `archive/sweeps/README.md`)
 - [[stress-library]] — saved off-state stress states: the fixed-box library and mesh states, the fsmesh states in the HPG home, the old-box library (`fpBoxOld=1` only; deleted from HPG Dec 5, copy on the workstation); save, load, resume, the `fpBox` stamp
 - [[local-runs]] — running FLOOXS on the workstation
@@ -68,7 +68,7 @@ Rad-era runs submitted after the fix (2026-11-20 afternoon, commit 591715e) use 
 - [[step-search-28v]] — stepped SiN collapse at the 28 V stress with strikes, on the fixed contact: the plain-strike staircase that survives 5 / 2.5 nm but also drops HighK, field-scaled strikes (fxFieldStrike1, the data pack), the fs5 / fs2p5 mesh check; the old-box rounds S, A-K, M (Nov 17-20) as history
 - [[step-mechanism]] — why the strike curves step: each damaged pocket switches at ~0.5 V across it (barrier traps fill with hot electrons); pockets in series share the drain voltage (Nov 19; re-checked on the fixed contact Dec 3: 0.46-0.60 V)
 - [[p-convergence]] — converged sweep protocol (Dec 7-8): the collapse depends on p = Vd_step/fillIters (every earlier result used p 0.025); limit tables down to p 0.00078 on triangles and rectangles (vdStep, pConv, r3dPquad, convBatch, r3dBatchQ); what converges (onsets, dense fall sizes) and what does not (dips, depths, floors, recovery); the element-type bracket, the dense-strike map, HighK with dense damage, the damage-scale scan, fs5; how to quote numbers; Ian's Dec 8 decisions A-C (dense strikes carry the SiN collapse; 3D stage 1; a converged Vg −2 V check) and their results: the damage-scale check on T and R (band-only threshold between 1e18 and 1.25e18, §8), the converged Vg −2 V check (B collapses in the 0.4-0.5 V window, HighK flat, §12), HighK m = 2 robust (§7); decisions D1 / E1 / F1 and their follow-ups convFol 54680029 / r3dFolQ 54680074, done and read Dec 8 (B's fall converged at Vg −2 V, depth 3.72-5.25 dec, T-R upper bounds at p 0.00078; band 1.25e18 falls 0.2 V after the window at Vg −2 V; HighK 1.25e18 flat; the recovery after the fall is the drain lowering a barrier over a fixed-charge pocket); Ian's G1 / H1 / I1 (band-only route closed as a collapse model, depth quoted as that bracket, recovery a stated limitation) (§11-12)
-- [[rad-model]] — pre/post-irradiation model, HPD vs SiN (qualitative): the current model on the fixed contact (28 V stress; since Dec 8 the SiN collapse is carried by band 2e17 + dense strike B, which falls inside the target window at Vg −2 V; the band-only route is closed (G1), the recovery after the fall is a stated limitation (I1), and the damPeak 6e17 stress-only fit is a p 0.025 record; in 3D a half-width strike does not fall, so the 2D strike stands for width-continuous damage, inference), the data-pack model, superseded versions and the dated history
+- [[rad-model]] — pre/post-irradiation model, HPD vs SiN (qualitative): the current model on the fixed contact (28 V stress; since Dec 8 the SiN collapse is carried by band 2e17 + dense strike B, which falls inside the target window at Vg −2 V; the band-only route is closed (G1), the recovery after the fall is a stated limitation (I1), and the damPeak 6e17 stress-only fit is a p 0.025 record; in 3D a half-width strike does not fall and 95% of the width falls at most 0.56 dec, so the 2D strike stands for damage with no clean gap, inference), the data-pack model, superseded versions and the dated history
 - [[damage-region-map]] — what damage in each device region does, one to five sites (Nov 2026; placed damage, old FP box, not rerun)
 - [[ron-increase]] — Ron rise after biased irradiation: candidates and simulations (Nov 2026; old FP box, not rerun)
 - [[see-plan]] — single-event transient (ion strike): method as run and results (Oct 29 – Nov 25), with the fixed-contact strike maps, the field during a strike and the gate-only control

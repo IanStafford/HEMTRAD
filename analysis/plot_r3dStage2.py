@@ -19,7 +19,7 @@ trapfill_x0.008_cm3, Te_K, Ey_Vcm) and run.json (the FANGS argv), found by glob 
       54639707 (results/fangs_r3d/20261208_r3dS1a) task 0 = S1-1 (S1-1_B_half_W0.25_dv0.025), the 9-plane case.
   R references: r3dPquad 54551704 (results/fangs_r3d/20261207_r3dPquad): N0 pq_dv0.025_f4_N0 (task 7); B
       pq_dv0.025_f4_B (12) and pq_dv0.00625_f4_B (19).
-Left out: S1-3x (54968357 task 4, still running on 2026-12-10) and S2-7b (17 z planes, not run yet).
+Left out: S1-3x (54968357 task 4) and S2-7b (55121350, 17 z planes), not finished on 2026-12-10.
 Damage: N0 = band 2e17 (field-scaled stress damage), no strike; B = N0 + strike at y 0.60 um, 3.2e18, sigma 0.03 um;
 the partner = N0 + y 0.485 at 2.4e18; erf edges in z, sigma_z 0.03 um. The script prints, from run.json, the arguments
 in which each 3D case differs from its references.
@@ -241,7 +241,7 @@ def main(out="figures/rad3d/stage2.png"):
     fig.legend(handles, names, loc="upper left", bbox_to_anchor=(0.005, 0.968), ncol=4, frameon=False, fontsize=8.3,
                handlelength=2.8, columnspacing=1.6, labelcolor=RAD_LABEL)
     fig.text(0.01, 0.938, "DD: largest fall (mA/mm); partner: strike at y 0.485 um, 2.4e18; p = Vd step / 4 fill passes; "
-             "model output only. Left out: S1-3x (still running) and S2-7b (17 z planes, not run).", fontsize=8.0,
+             "model output only. Left out: S1-3x and S2-7b (17 z planes).", fontsize=8.0,
              ha="left", va="top", color=RAD_LABEL)
     fig.tight_layout(rect=(0, 0, 1, 0.925), w_pad=2.0)
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)

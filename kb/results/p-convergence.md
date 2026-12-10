@@ -1,8 +1,8 @@
 ---
 title: Converged sweep protocol (p-convergence of the collapse)
 tags: [results, numerics, rad-model]
-date: 2026-12-09
-source: progress.md 2026-12-07 and 2026-12-08 10:09; vdStep 54545785, pConv 54551690, FANGS r3dPquad 54551704, convBatch 54566907, FANGS r3dBatchQ 54567288; references costLeanLoad 54341307, r3dG1 54379369, r3dMap 54373873, fpFixScale28 52354341/52385669, fpFixScale28b 52585664, fxFsMeshLoad 54018786; checked reads wf_7c4d286d-d93 (Dec 7) and wf_accb8cb6-87c (Dec 8, every number recomputed by a skeptic); analysis/plot_pConv.py (6f99397); Ian's decisions and the queued checks, progress.md 2026-12-08 10:13-10:19 (`sweeps/params_convChk.txt` ddd2913; stage 1 54639707 / 54639708); the Dec 8 checks (progress.md 2026-12-08 12:06-14:04) convChk 54639674 (T), FANGS r3dChkQ 54639706 (R), convExp 54642442, convExpChk 54654341 (T), FANGS r3dExpQ 54654646 (R), read in the checked read wf_d4a010bb-b7c (Dec 8, every number recomputed by a skeptic); analysis/plot_convChk.py (bb55868); decisions D / E / F asked 2026-12-08 14:04 and answered 14:06 (D1, E1, F1), runs convFol 54680029 (T) and FANGS r3dFolQ 54680074 (R) submitted 14:08 and done 15:09 / 15:27, read in the checked reads wf_08f657c3-1f0 (F1) and wf_4a96d3d6-497 (D1 / E1) (progress.md 2026-12-08 15:32 and 15:45); analysis/plot_vgm2Cuts.py (53d13fb) and analysis/plot_convFol.py (ce6e509); decisions G / H / I asked 15:46 and answered 15:48 (G1, H1, I1; progress.md); 3D stage 1 status from the checked read wf_d2964947-5d7 (progress.md 2026-12-09 22:39)
+date: 2026-12-10
+source: progress.md 2026-12-07 and 2026-12-08 10:09; vdStep 54545785, pConv 54551690, FANGS r3dPquad 54551704, convBatch 54566907, FANGS r3dBatchQ 54567288; references costLeanLoad 54341307, r3dG1 54379369, r3dMap 54373873, fpFixScale28 52354341/52385669, fpFixScale28b 52585664, fxFsMeshLoad 54018786; checked reads wf_7c4d286d-d93 (Dec 7) and wf_accb8cb6-87c (Dec 8, every number recomputed by a skeptic); analysis/plot_pConv.py (6f99397); Ian's decisions and the queued checks, progress.md 2026-12-08 10:13-10:19 (`sweeps/params_convChk.txt` ddd2913; stage 1 54639707 / 54639708); the Dec 8 checks (progress.md 2026-12-08 12:06-14:04) convChk 54639674 (T), FANGS r3dChkQ 54639706 (R), convExp 54642442, convExpChk 54654341 (T), FANGS r3dExpQ 54654646 (R), read in the checked read wf_d4a010bb-b7c (Dec 8, every number recomputed by a skeptic); analysis/plot_convChk.py (bb55868); decisions D / E / F asked 2026-12-08 14:04 and answered 14:06 (D1, E1, F1), runs convFol 54680029 (T) and FANGS r3dFolQ 54680074 (R) submitted 14:08 and done 15:09 / 15:27, read in the checked reads wf_08f657c3-1f0 (F1) and wf_4a96d3d6-497 (D1 / E1) (progress.md 2026-12-08 15:32 and 15:45); analysis/plot_vgm2Cuts.py (53d13fb) and analysis/plot_convFol.py (ce6e509); decisions G / H / I asked 15:46 and answered 15:48 (G1, H1, I1; progress.md); 3D stage 1 status from the checked read wf_d2964947-5d7 (progress.md 2026-12-09 22:39); 3D stage 2 status and the R references of FANGS r3dS2q 54968358 from the checked read wf_055b6a20-be9 (progress.md 2026-12-10 14:17)
 ---
 # Converged sweep protocol: p-convergence of the collapse
 
@@ -68,7 +68,8 @@ Model output only. Curves are cut at 4 V (the map runs at 2 V). p 0.0031, 0.0016
   - (B) 3D stage 1 as planned: five tasks at Vg +1 V to 2 V, p 0.00625, with one step bracket at p 0.0016.
   - (C) A converged check at Vg −2 V on T and R.
 - **Done (Dec 8, logs clean):** convChk 54639674 (T), r3dChkQ 54639706 (R), convExpChk 54654341 (T) and r3dExpQ 54654646 (R), read in the checked read wf_d4a010bb-b7c. r3dChkQ task 2 has 3 normal RETRY bisections after its collapse.
-- **Stage 1 (54639707 / 54639708, 3D): done and read Dec 9** (checked read wf_d2964947-5d7; Vg +1 V, R, p 0.00625 unless stated; [[3d-strike-sweep]]). No half-width strike falls: B over half of W 0.25 and W 1 and the 0.40 eV strike over half of W 1 give DD 0 to 2 V, and the W 0.25 result is step-converged (S1-5 at p 0.0016 within 0.194% of S1-1). f_eff is 0.08-0.10 just after the full-width fall, against 0.5 for parallel columns. Ian chose stage 2 on Dec 9 (J1 coverage and tiling, all K extras, L1; [[3d-strike-sweep]]).
+- **Stage 1 (54639707 / 54639708, 3D): done and read Dec 9** (checked read wf_d2964947-5d7; Vg +1 V, R, p 0.00625 unless stated; [[3d-strike-sweep]]). No half-width strike falls: B over half of W 0.25 and W 1 and the 0.40 eV strike over half of W 1 give DD 0 to 2 V, and the W 0.25 result is step-converged (S1-5 at p 0.0016 within 0.194% of S1-1). f_eff is 0.08-0.10 just after the full-width fall, against 0.5 for parallel columns.
+- **Stage 2 (r3dS2, 3D): read Dec 10** (54968356 and the R references 54968358; checked read wf_055b6a20-be9; same conditions, W 1 µm; [[3d-strike-sweep]]). A fall comes back between 50% and 75% coverage and deepens to at most 0.56 dec at 95%; two strikes tiling the width give one fall of more than a decade (single-p upper bounds). S1-3x (54968357_4) and S2-7b (55121350) are still running.
 - **Decided (Ian, 2026-12-08 14:06; section 11):** D1, E1 and F1, from the read's decisions D (depth at Vg −2 V), E (band-only route) and F (recovery after the fall). A1 stays. E1 (band 1.25e18 as the band-only alternative) is superseded by G1.
 - **Done and read (Dec 8):** convFol 54680029 (T, 4 tasks, 15:09) and FANGS r3dFolQ 54680074 (R, 3 tasks, 15:27), all 7 logs clean: SiN B at Vg −2 V at p 0.00078 to 2 V (D1); HighK 1.25e18 at Vg +1 V and SiN 1.25e18 at Vg −2 V, p 0.0016 (E1); the vdCuts diagnostic of B at Vg −2 V, T only (F1). Checked reads wf_08f657c3-1f0 (F1) and wf_4a96d3d6-497 (D1 / E1); figures `figures/rad/fpfix/vgm2_cuts.png` and `figures/rad/fpfix/convfol.png`.
 - **Decided (Ian, 2026-12-08 15:48; section 11):**
@@ -106,6 +107,7 @@ Model output only. Curves are cut at 4 V (the map runs at 2 V). p 0.0031, 0.0016
 | r3dPquad | 54551704 | R | 21 tasks to 4 V: N0, N1, N2, 0.40 eV strike, HighK N1, B, band 6e17 at p 0.025 (tasks 0-6), 0.00625 (7-13), 0.0016 (14-20) | `results/fangs_r3d/20261207_r3dPquad` |
 | convBatch | 54566907 | T | 33 tasks, listed below | `results/20261207_convBatch` |
 | r3dBatchQ | 54567288 | R | 11 tasks, listed below | `results/fangs_r3d/20261207_r3dBatchQ` |
+| r3dS2q | 54968358 | R | 6 tasks to 2 V (task 5 to 4 V): y 0.485 at 2.4e18 at p 0.00625 / 0.0016 (0, 1); B′ (2), B+B′ (3) and the 0.40 eV no-strike line (4) at p 0.0016; the 0.40 eV no-strike line at p 0.00625 (5) | `results/fangs_r3d/20261209_r3dS2q` |
 | fpFixScale28 / 28b (reference) | 52354341, 52385669 / 52585664 | T, library mesh | damage-scale scans at p 0.025 | `results/20261122_fpFixScale28`, `results/20261124_fpFixScale28b` |
 | fxFsMeshLoad (reference) | 54018786 | T, fs5 | N0 and N1 on fs5 at p 0.025 | `results/20261203_fxFsMeshLoad` |
 
@@ -333,20 +335,19 @@ The code is not a confounder: FANGS on triangles equals FLOOXS, and FANGS on rec
   - y 0.485 at 3.2e18 is essentially the same.
   - B is close but not equal: DD 86.8 vs 90.4, onset 0.40 vs 0.375 V.
   - The r3dMap y 0.55 strikes at 2.4e18 used σx 0.01, so they are a different strike.
-- **Not run at a finer p:**
-  - y 0.55 at 1.6e18 (convBatch 8): onset 0.425 V, inside the target window, and shallower than B at the same p.
-  - y 0.485 at 2.4e18 (convBatch 6).
-
-  Calling them converged is only an inference from B. B is the closest to the target among the strikes with a convergence check, not necessarily overall.
+- **At a finer p (Dec 10):** y 0.485 at 2.4e18 (convBatch 6) falls like B on R. From p 0.00625 to 0.0016 (r3dS2q 0 and 1) its onset goes 0.375 → 0.369 V, v50 0.411 → 0.396 V and DD 92.7 → 93.4 mA/mm; its depth is not converged.
+- **Not run at a finer p:** y 0.55 at 1.6e18 (convBatch 8): onset 0.425 V, inside the target window, and shallower than B at the same p. Calling it converged is only an inference from B. B is the closest to the target among the strikes with a convergence check, not necessarily overall.
 
 **B′ is not converged.**
 - T: DD 173 / 120 / 80, depth 1.23 / 0.43 / 0.23 dec and Id at 2 V 33 / 115 / 154 at p 0.025 / 0.00625 / 0.0016 (r3dG1 4, convBatch 5, convBatch 15). The onset stays put: 0.700 / 0.700 / 0.706 V.
-- R at p 0.00625 (r3dBatchQ 5): 185.9 → 26.8 at 0.675-0.825 V, DD 159, 0.84 dec, 68.6 at 2 V. There is no R run of B′ at a finer p.
-- B′ shrinks by a steady factor of about 0.68 per 4× drop in p and shows no flattening, so its limit is unknown (extrapolation). It is not like N1, which flattens into a residual dip.
+- R at p 0.00625 (r3dBatchQ 5): 185.9 → 26.8 at 0.675-0.825 V, DD 159, 0.84 dec, 68.6 at 2 V.
+- R at p 0.0016 (r3dS2q 2): onset 0.675 V as at p 0.00625, v50 0.736 → 0.722 V, DD 159.1 → 130.9, 110.7 at 2 V. So its size is not converged on R either.
+- On T, B′ shrinks by a steady factor of about 0.68 per 4× drop in p and shows no flattening, so its limit is unknown (extrapolation). It is not like N1, which flattens into a residual dip.
 
 **Full-width B+B′ is a separate device, not a coupling bound.**
 - It gives one collapse and no second step:
   - R, p 0.00625 (r3dBatchQ 6): 89.0 → 0.015 at 0.425-0.475 V, 5.40 dec, 0.0018 at 2 V.
+  - R, p 0.0016 (r3dS2q 3): onset 0.425 → 0.419 V, v50 0.456 → 0.440 V, DD 89.0 → 90.4, like B.
   - T, p 0.00625 (convBatch 14): 90.5 → 0.03, 4.52 dec.
   - T, p 0.0016 (convBatch 16): peak 91.7 at 0.431 V, down to 0.325 by 0.469 V, minimum 0.039 at 0.69 V (3.37 dec), 0.8 at 2 V.
 - It falls 0.05 V after B alone at p 0.00625, and 0.0375 V after at p 0.0016. That B′ delays it by lowering the current before the fall is an inference.
@@ -383,7 +384,7 @@ The code is not a confounder: FANGS on triangles equals FLOOXS, and FANGS on rec
   - the 0.40 eV strike (r3dPquad 10);
   - the 0.40 eV no-strike line (r3dBatchQ 7).
 - They also exist at finer p: N0 (r3dPquad 14), B (r3dPquad 19, r3dBatchQ 3) and the 0.40 eV strike (r3dPquad 17, r3dBatchQ 2).
-- Missing at p 0.0016, about 2 CPU-h each: B′, B+B′ and the 0.40 eV no-strike line. They are needed only if the pair or the 0.40 eV case gets a bracket. Stage 1 brackets only W 0.25 B, so they were not run on Dec 8 and stay open (section 11).
+- Since Dec 10 also at p 0.0016: B′, B+B′ and the 0.40 eV no-strike line (r3dS2q 54968358, tasks 2-4). The no-strike line does not depend on p (within 0.005%), and task 5 takes it to 4 V at p 0.00625. Stage 2's tiling partner, y 0.485 at 2.4e18, is tasks 0 and 1.
 
 ## 7. HighK with dense damage
 
@@ -412,7 +413,7 @@ Loss is measured against HighK pre (r3dG1 task 1): 376.2 / 615.3 / 888.7 mA/mm a
   - HK band 1e18 and 1.5e18, which agree within 0.014 between two p.
 - **SiN with the same damage collapses at p 0.0016.**
   - B: DD 92.4 at 0.394 V, 3.30 dec (pConv 8); on R 91.0 and 4.68 dec.
-  - B′: 79.8 at 0.706 V, 0.23 dec (convBatch 15); on R it was run only at p 0.00625.
+  - B′: 79.8 at 0.706 V, 0.23 dec (convBatch 15); on R 130.9 at 0.675 V (r3dS2q 2).
   - 0.40 eV strike: 88.5 at 0.450 V, 0.71 dec (pConv 5); on R 102.7 and 1.31 dec.
 
   So the SiN vs HighK contrast holds at the converged protocol on both element types.
@@ -557,7 +558,7 @@ Ian decided on Dec 7 to adopt the converged protocol for quoted 2D and 3D number
 - **Half-width steps at p 0.00625 read about 10% small** (½(N0+B) 37.9 against about 42).
 - **3D:** compare at matched p against the R references (section 6).
 - **Bias:** every number in sections 1-9 is at Vg +1 V. The converged check at Vg −2 V now exists (section 12, convChk 3-13 and r3dChkQ 6-16): quote target-bias onsets, v50 and depths from there, with the same rules (depth an upper bound at the finest p, T-R bracket, post-fall current only to 2 V). For B the finest p there is 0.00078: quote 3.72-5.25 dec, with element type as the main depth uncertainty (H1: no further p refinement).
-  - 3D stage 1 and every Vg +1 V onset and depth still cannot be carried to the target bias. At Vg −2 V, B falls 0.056 V later and 0.67-0.71 dec deeper (p 0.0016); that 3D would shift the same way is an inference.
+  - 3D stages 1 and 2 and every Vg +1 V onset and depth still cannot be carried to the target bias. At Vg −2 V, B falls 0.056 V later and 0.67-0.71 dec deeper (p 0.0016); that 3D would shift the same way is an inference.
   - Comparisons with the measured target stay qualitative.
 
 ## 11. Decisions (2026-12-08), the checks run, the follow-up runs and open items
@@ -579,7 +580,7 @@ Source: progress.md 2026-12-08 10:13. Ian approved the sbatch for (A)-(C).
 - **(C) A converged check at Vg −2 V,** to 4 V, on T and R (read in section 12):
   - SiN B, the 0.40 eV strike and HighK B, at p 0.00625 and 0.0016;
   - references at p 0.00625 (0.025 V steps): SiN and HighK pre; no-strike SiN 2e17, SiN 3e17 at 0.40 eV and HighK 2e17.
-- **Not chosen:** A2 (refit the band to 1.5e18 now), A3 alone (check first, then decide), B2 (swap the B′ partner), B3 (all of stage 1 at p 0.0016). The finer-p map runs and the missing R references were not run either; they stay open (below).
+- **Not chosen:** A2 (refit the band to 1.5e18 now), A3 alone (check first, then decide), B2 (swap the B′ partner), B3 (all of stage 1 at p 0.0016). The finer-p map runs and the missing R references were not run then either; r3dS2q 54968358 has since run the R references and y 0.485 at 2.4e18 (section 6), and y 0.55 at 1.6e18 stays open (below).
 
 ### Jobs run for the decisions (Dec 8; all done, stage 1 on Dec 9)
 
@@ -622,7 +623,7 @@ Asked at 14:04 (progress.md) from the Dec 8 checked read; Ian chose the recommen
 - Logs: all 7 tasks clean (RADIV DONE at Vd_max; no RETRY, GAVE UP, failed lines, errors, NaN or cores). Each new comparison changes one lever against an earlier run, and F1 reproduces convChk task 6 bit for bit to 2 V.
 - Read in the checked reads wf_08f657c3-1f0 (F1; section 12) and wf_4a96d3d6-497 (D1 / E1; sections 8 and 12).
 
-Stage 1 (S1-1 to S1-5) finished and was read with a checked read on Dec 9 ([[3d-strike-sweep]]).
+Stage 1 (S1-1 to S1-5) finished and was read with a checked read on Dec 9, stage 2 (r3dS2) on Dec 10 ([[3d-strike-sweep]]).
 
 ### Decided (Ian, 2026-12-08 15:48): G1, H1 and I1
 
@@ -641,12 +642,12 @@ Asked at 15:46 (in session and by push) from the F1 and D1 / E1 reads; Ian chose
 
 ### Open items (not run)
 
-- **Finer-p runs of the map candidates:** y 0.55 at 1.6e18, y 0.485 at 2.4e18, y 0.60 at 2.4e18, and B′ on R.
-- **Missing R references at p 0.0016:** B′, B+B′ and the 0.40 eV no-strike line (section 6). The Vg −2 V R references exist at p 0.00625 only; more of them are of low value (inference).
+- **Finer-p runs of the map candidates:** y 0.55 at 1.6e18 and y 0.60 at 2.4e18. (y 0.485 at 2.4e18, and B′, B+B′ and the 0.40 eV no-strike line on R, were done at p 0.0016 in r3dS2q; section 6.)
+- **Finer-p R references at Vg −2 V:** the references of section 12 exist at p 0.00625 only; more of them are of low value (inference).
 - **Recovery after the fall** (both biases): the model sags further after the fall, then recovers about 1 dec/V (B at Vg −2 V, T, 0.975 / 1.016 dec/V over 1-2 V at p 0.0016 / 0.00078, unconverged), growing as p → 0, against the target's slight creep. F1 explains it (section 12), and by Ian's decision I1 it is a stated model limitation, not a parameter to tune. Not run: depth cuts to locate the conduction path (I2).
 - **Scale-check follow-ups:** HighK 1.25e18 (Vg +1 V) and SiN 1.25e18 at Vg −2 V are done (E1, sections 8 and 12). With the band-only route closed (G1), 1e18 at p 0.00078, a band 1.1-1.2e18 scan and a band scan at Vg −2 V (G3) are not run. The first post-fall knock-backs coincide with the fill front opening a new 5 nm cell (F1, section 12); whether the sawtooth is physical is untested.
 - **Vg −2 V follow-ups:** B at p 0.00078 is done (D1); by H1 there is no further p refinement (p 0.00039, H2, not run). A damage level between the 0.40 eV strike and B is not run.
-- **3D at the target bias:** that strikes set the onset inside the window is a 2D, z-uniform result. In 3D stage 1 (Vg +1 V, R, read Dec 9; [[3d-strike-sweep]]) no half-width strike falls; 3D has not run at Vg −2 V, so the 3D outcome at the target bias is open (inference).
+- **3D at the target bias:** that strikes set the onset inside the window is a 2D, z-uniform result. In 3D stages 1 and 2 (Vg +1 V, R, p 0.00625, read Dec 9-10; [[3d-strike-sweep]]) no half-width strike falls and 95% of the width falls at most 0.56 dec; 3D has not run at Vg −2 V, so the 3D outcome at the target bias is open (inference).
 - **Mechanism test.** The `fillRelax`-at-fixed-p test of the mechanism was not run.
 - **Untested at converged p:** HighK B and HighK m = 2 above 4 V, HighK m = 2 at Vg −2 V, and the late fs5 drops.
 
@@ -685,7 +686,7 @@ The read's option write-up, kept as the record of what was weighed. Ian chose A1
 **Further 2D checks:**
 - **A converged check at Vg −2 V.** At the time no converged-protocol run existed at the target bias (it now does, section 12), and the Vg −2 V curve-tracer checks were not rerun on the fixed contact ([[fp-contact-fix]]). It needs about 12 short tasks: SiN B, the 0.40 eV strike and HighK B, at p 0.00625 and 0.0016, on T and R. Chosen as (C), with pre and no-strike references added.
 - **A rectangle scale check** (A3 above). Run alongside A1.
-- **Finer-p runs of the map candidates:** y 0.55 at 1.6e18, y 0.485 at 2.4e18, y 0.60 at 2.4e18, and B′ on R. Not run; open.
+- **Finer-p runs of the map candidates:** y 0.55 at 1.6e18, y 0.485 at 2.4e18, y 0.60 at 2.4e18, and B′ on R. Since done on R at p 0.0016 for y 0.485 at 2.4e18 and B′ (r3dS2q, section 6); the other two are open.
 
 ## 12. Converged check at Vg −2 V
 

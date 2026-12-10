@@ -1,12 +1,12 @@
 ---
 title: FANGS port spec for the 3D strike sweep
 tags: [model, plan, 3d, fangs, spec]
-date: 2026-12-09
+date: 2026-12-10
 source: kb/model/3d-strike-sweep.md (plan, approved by Ian 2026-12-05); drivers/radIV.tcl, drivers/biasRetry.tcl, model/*.tcl, analysis/radparams.py, analysis/genRadStudy.py, sweeps/params_costLeanLoad.txt and params_costLeanStress.txt, all at 277f30a; results/20261205_costLeanLoad (job 54341307) and 20261205_costLeanStress (54341306) on the workstation; ~/HEMTRAD-FANGS kb/ and progress.md (read only, to 5ac617e); FLOOXS ~/flooxs/src (field/Utils/dvpram.cc, field/PermStore/Tensor.cc)
 ---
 # FANGS port spec for the 3D strike sweep
 
-**What this is.** The list of what the HEMTRAD-FANGS agent builds so that FANGS runs the accepted 2D model in a 3D slice, as step "HEMTRAD-FANGS" of [[3d-strike-sweep]] asks. It gives every setting with its value and where that value comes from in this repo, the mesh, the strike format, the stress transfer, the bias protocol, the output files, and the gates FANGS must pass. Written 2026-12-05. Built by HEMTRAD-FANGS on 2026-12-07 (4eb8d58, c990e84, 5155144): S0-3 passes, batch B (54530403-54530407) ran on Dec 7, and stage 1 (54639707 / 54639708) ran Dec 8-9 and was read on Dec 9 ([[3d-strike-sweep]]). The stripe output (section 8, decisions 1-2, the stripe checks in G2a/G3) was dropped by Ian on 2026-12-07. The points Ian still has to decide are at the end, each with options.
+**What this is.** The list of what the HEMTRAD-FANGS agent builds so that FANGS runs the accepted 2D model in a 3D slice, as step "HEMTRAD-FANGS" of [[3d-strike-sweep]] asks. It gives every setting with its value and where that value comes from in this repo, the mesh, the strike format, the stress transfer, the bias protocol, the output files, and the gates FANGS must pass. Written 2026-12-05. Built by HEMTRAD-FANGS on 2026-12-07 (4eb8d58, c990e84, 5155144): S0-3 passes, batch B (54530403-54530407) ran on Dec 7, stage 1 (54639707 / 54639708) ran Dec 8-9 and was read on Dec 9, and stage 2 (r3dS2: 54968356 and 54968358) was read on Dec 10, with S1-3x (54968357_4) and S2-7b (55121350) still running ([[3d-strike-sweep]]). The stripe output (section 8, decisions 1-2, the stripe checks in G2a/G3) was dropped by Ian on 2026-12-07. The points Ian still has to decide are at the end, each with options.
 
 **Line numbers** refer to commit 277f30a, the base of branch `r3d`. origin/main has since moved on: 6749826 added the `fillSmooth` lever to `model/Poisson.tcl` (default off, section 2), which shifts the Poisson.tcl line numbers on main. Branch `r3d` is changing `drivers/radIV.tcl` (C1 strike entries, C2 state checks), so its line numbers will shift; the C1 definition below is the plan's and matches the r3d comments.
 
@@ -16,7 +16,7 @@ source: kb/model/3d-strike-sweep.md (plan, approved by Ian 2026-12-05); drivers/
 - **FANGS tree.** 3D runs need the brick-gradient fix: tree `fangs-3af77fc` (FANGS PR #2) or later. As of 2026-11-20 the `fangs` symlink on HPG and the local `fangs/` checkout point at `c385a37`, which has the bug ([[3d-plan]]). Any 3D result from a tree without the fix is invalid.
 - **No FANGS code in this repo** (it is public). FANGS tables and code stay in `~/HEMTRAD-FANGS`. Results come back as CSV files (section 8).
 - **New FANGS options default to the old behaviour**, with one exception that follows Ian's decision of 2026-11-20: the fixed FP contact box is the default in HEMTRAD (`fpBoxOld` 0). If FANGS's own rules require the old box as default, every r3d table sets the fixed box explicitly.
-- **Approvals.** Ian approved batches A and B on 2026-12-05. Batch B covers G1-G3 and the FANGS 2D runs, so G2a, G2b and G3 may be submitted (S0-3 and G4 are local). Ian approved stage 1 (batch C), re-targeted after the 2D batch, on 2026-12-08; it was submitted that day as 54639707 and 54639708, finished on Dec 9 and was read the same day ([[3d-strike-sweep]]). Stage 2 waits on Ian's decision J. The rectangle half of the Dec 8 2D checks is r3dChkQ 54639706 ([[p-convergence]]). Ask before any `scancel`.
+- **Approvals.** Ian approved batches A and B on 2026-12-05. Batch B covers G1-G3 and the FANGS 2D runs, so G2a, G2b and G3 may be submitted (S0-3 and G4 are local). Ian approved stage 1 (batch C), re-targeted after the 2D batch, on 2026-12-08; it was submitted that day as 54639707 and 54639708, finished on Dec 9 and was read the same day ([[3d-strike-sweep]]). He approved stage 2 (r3dS2, decision J1) on Dec 9; it was read on Dec 10. He approved the Vg −2 V set (r3dS3, decision M1) on Dec 10; it is submitted as 55131181 and 55131182. The rectangle half of the Dec 8 2D checks is r3dChkQ 54639706 ([[p-convergence]]). Ask before any `scancel`.
 - **Workstation.** One simulation process at a time (FLOOXS or FANGS): check `pgrep -x flooxs` and any FANGS process before a local run.
 
 ## 1. What FANGS has and what it lacks
@@ -284,7 +284,7 @@ Every file goes in the task folder, prefixed by the label (= tag). Values have a
 - **In 2D (G2 runs):** K = 1, edges `0 1`, so I_1 = Id tests the integrator.
 - **The cut y and the stripe edges** are run settings. Their values are decisions 1 and 2.
 
-**`<label>_zprof_Vd<vd>.csv`** (`<vd>` printed `%.2f`, e.g. `_zprof_Vd1.30.csv`):
+**`<label>_zprof_Vd<vd>.csv`** (`<vd>` printed `%.2f`, e.g. `_zprof_Vd1.30.csv`; since HEMTRAD-FANGS 2774496, a run with several y values writes `<label>_zprof_y0.550_Vd0.025000.csv`, so names at fine Vd steps no longer collide):
 - **Header:** `z_um, n2deg_cm3, trapfill_x0.008_cm3, Te_K, Ey_Vcm`.
 - **Rows:** one per z plane, node values (no z interpolation), at the strike-centre y.
 - **Columns:**

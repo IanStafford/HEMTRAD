@@ -1,7 +1,7 @@
 ---
 title: HiPerGator workflow
 tags: [workflow, hpg]
-date: 2026-12-07
+date: 2026-12-10
 ---
 # HiPerGator (HPG) workflow
 
@@ -55,6 +55,7 @@ $FLXSHOME/release/flooxs script.tcl
 - `radIV.slurm` asks for 1 CPU, 4 GB and 24 h; override `--mem`/`--time` on the `sbatch` line ([[sweep-pattern]]). A run that loads a saved 28 V state (`stressLoad`) and measures takes a few hours; the 28 V remakes of 2026-11-24 asked 8 GB and a 2-day limit (fxRadStepM3 on the 2.5 nm mesh 12 GB and 4 days).
 - A 28 V stress solve on 1 CPU takes about a day on the mesh-check meshes (old-box m5fix 24 h; HighK fs5 19.2 h) and about two days on the library mesh (fixed-box SiN 47.8 h); the old-box 2.5 nm mesh (157k points) reached Vd 20 in 21.6 h. Stress jobs ask 8 GB (16 GB on the 2.5 nm m2p5 mesh; fxFsMeshStress, fs2p5 included, 8 GB) and the 4-day limit. In the 84 V library (stressLib 51459840) the SiN task hit that limit and was resumed with `stressResume` (stressLibResume 51998839); HighK finished.
 - 3D slices (`deviceDim 3`): the rad3dTrack1 track runs (51061334, z spacing 20 nm at the track, BiCGSTAB) took about 1-1.5 h per Vd point. UMFPACK already fails at 5 z lines (test 51061333, 128 GB): above roughly 50k points it hits its 32-bit index limit, not RAM. Those runs used stock FLOOXS before the brick-gradient bug was found; 3D now needs a build with the brick fix (`~/flooxs-brickfix` locally, or FANGS with the fix on HPG; `CLAUDE.md` §6, [[3d-plan]]).
+- **Maintenance:** `scontrol show reservation` lists planned downtime; a job whose time limit reaches past its start does not start until after it. Next: Tue 2026-12-15 05:00 to Thu 2026-12-17 23:59, so a 2-day job has to start by Dec 13 05:00.
 - Raise `--mem` on OOM; don't change the deck. Poll every 5 min with a background `sleep 300` loop.
 
 Related: [[sweep-pattern]], [[repo-locations]], [[stress-library]].
