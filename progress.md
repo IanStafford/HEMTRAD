@@ -3160,3 +3160,26 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - **Mesh:** 17 z planes, cells 26.8 nm at the walls to 7.7 nm at the edge (S1-1: 9 planes, 51.9 to 15.4 nm). That is S1-1 halved to within a few nm, so it stays as submitted.
 - HEMTRAD-FANGS's own check of 54968356 and 54968358 agrees with mine (S2-tile gave up at 1.3 V; the rest are clean).
 - **Running:** S1-3x (54968357_4) and S2-7b. **Open with Ian:** whether to run c95 and the tile at Vg −2 V before Dec 15.
+
+### 2026-12-10 14:17 — stage 2 read (checked: workflow wf_055b6a20-be9; 24 claims confirmed, 8 corrected, 1 refuted); decisions M and L for Ian
+- **Conditions:** model output, rectangles (R), Vg +1 V, p 0.00625, W 1 µm. Depths are single-p upper bounds. Figure: `figures/rad3d/stage2.png` (`analysis/plot_r3dStage2.py`). S1-3x (54968357_4) and S2-7b (55121350) are still running and left out.
+- **Coverage:** a fall comes back between 50% and 75% of the width and deepens with coverage.
+
+| Width struck by B | Onset (V) | Drop (mA/mm) | Depth (dec, ≤) | Id/N0 at 1 / 2 V |
+|---|---|---|---|---|
+| 50% (S1-2) | none | 0 | 0 | 0.826 / 0.769 |
+| 75% | 0.550 | 17 | 0.05 | 0.570 / 0.426 |
+| 90% | 0.475 | 51 | 0.23 | 0.246 / 0.159 |
+| 95% | 0.425 | 78 | 0.56 | 0.088 / 0.060 |
+| 100% (B, 2D) | 0.375 | 90 | 2.96-4.42 (T-R, p 0.00078) | about 0 |
+
+  - The remaining current is always more than the clean strip's share of the width, so parallel columns (H1) are rejected at every coverage.
+  - At y 0.60 the struck part pinches off in every case (stage 1 could not see this). That the rest of the current runs through the clean strip is inference.
+- **Tiling (B and y 0.485 at 2.4e18 on opposite halves):** one fall, onset 0.425 V, v50 0.469 V, more than a decade by 1.275 V, where the solver gave up. It is far shallower than a continuous line. The two strikes only touch, each at half strength at the seam, and the seam is one or two z planes wide, so whether tiling blocks like a line stays open.
+- **z mesh:** S2-7 (13 planes) is within 0.61% of S1-1 (9) to 2 V; both show no fall.
+- **R references:** the partner falls like B at both p. B′'s size is still a protocol number. The 0.40 eV no-strike line does not depend on p.
+- **No new run needed for this bound:** even with no spreading, 95% coverage gives at most 1.03 dec at Vg +1 V and 1.08 dec at −2 V (2D references), so 95% cannot reach about three decades at either bias (inference).
+- **Correction to my 14:00 advice** (95% and tiling at −2 V to 2 V, about 200 CPU-h): to 1 V is enough, and the 95% case should only confirm the bound. The tile is the informative one.
+- **Decisions for Ian (asked now):**
+  - **M, 3D at Vg −2 V before the Dec 15 shutdown**, all to Vd 1 V, under 7 h each: M1 half, 95%, tile and an overlapping tile (about 200 CPU-h); M2 the two tiles only (about 105); M3 none.
+  - **L, paper framing** (held until this read): L2 adopt "damage that spans the width with no clean gap, not one ion track"; or keep holding.
