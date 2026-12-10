@@ -3191,3 +3191,10 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - 2D: the partner at full width at Vg −2 V. N0 and B at −2 V exist (r3dChkQ 14 and 6).
   - With a 1-day limit the tasks have to start by Dec 14 05:00.
 - **L2:** the paper says the 2D strike stands for overlapping or width-spanning damage with no clean gap, not one ion track. S2-7b, the z check on the W 0.25 case, is still running.
+
+### 2026-12-10 14:19 — r3dS3 submitted (55131181 / 55131182); S3-tileov needs more memory
+- **55131181** (r3dS3a, 3D, 8 CPU, 64 GB, 1 d; Vg −2 V, to Vd 1 V, p 0.00625), in `fangs-r3d/runs/20261210_r3dS3a`: task 0 S3-half, task 1 S3-c95, task 2 S3-tile, task 3 S3-tileov.
+- **55131182** (r3dS3q, 2D, 4 CPU, 8 GB, 12 h), in `runs/20261210_r3dS3q`: task 0, the partner y 0.485 at 2.4e18 at Vg −2 V.
+- Submitted by HEMTRAD-FANGS (Ian confirmed there; tables 350e370). Both jobs were pending when checked.
+- **S3-tileov's mesh has 23 z planes** (15 nm cells from z 0.44 to 0.56), against 15 in the touching tile. From the earlier runs' MaxRSS (about planes^1.5) it needs about 70-75 GiB, more than its 64 GB, and about 16 h. Asked HEMTRAD-FANGS to raise it to 128 GB and 2 days while it is pending.
+  - The two tiles are on different z meshes, so compare their size with that in mind.
