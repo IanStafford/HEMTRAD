@@ -3110,3 +3110,20 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - FANGS zprof change: a list of y values and collision-free file names, off by default.
 - **KB:** updated from the stage-1 read (workflow wf_60286c57-c16: two writers and a checker; links and YAML clean) and with these decisions. Files: 3d-strike-sweep, current-status, rad-model, model-caveats, run-cost, analysis-scripts, index, p-convergence, step-search-28v, fangs-port-spec, critical-strike. The private plan.md records the stage-1 read and L1.
 - **Waiting on:** job IDs and the task map from HEMTRAD-FANGS.
+
+### 2026-12-09 23:50 — r3dS2 submitted by HEMTRAD-FANGS (Ian confirmed there)
+- **54968356** (r3dS2a, 3D, 8 CPU, 64 GB, 2 d), in `fangs-r3d/runs/20261209_r3dS2a`:
+  - task 0 S2-c75, task 1 S2-c90, task 2 S2-c95, task 3 S2-tile, task 5 S2-7.
+- **54968357** (r3dS2b, 3D, 3 d), in `runs/20261209_r3dS2b`: task 4, S1-3x (to 4 V).
+- **54968358** (r3dS2q, 2D quad, 4 CPU, 8 GB), in `runs/20261209_r3dS2q`:
+  - tasks 0 and 1: the partner y 0.485 at 2.4e18, at p 0.00625 and 0.0016;
+  - tasks 2-4: B′, B+B′ and the 0.40 eV no-strike case, all at p 0.0016;
+  - task 5: the 0.40 eV no-strike case to 4 V.
+- **Queue at submission:** tasks 0-3 of 54968356 and all of 54968358 started at once. 54968356_5 and 54968357_4 are pending. ee1 is at 56 CPUs running and 16 pending.
+- **FANGS zprof change:** commit 2774496, tables 9cbb660, recorded through FANGS_PROJECT_SHA in run.json's env block. With several y values the files are named `<tag>_zprof_y0.550_Vd0.025000.csv`; a single y keeps the stage-1 names. A local 2D check gave identical IdVd and identical profiles.
+- **z meshes:**
+  - c75: 15 planes.
+  - c90: 13 planes, 3 strictly inside 0.9..1.0.
+  - c95: z_spacing_at_width was set to 0.0125 for this row only (Ian saw it), giving 14 planes and gaps of 13.7 nm or less between the edge and the wall.
+  - **S2-7: 13 planes, not about 17.** Spacing grades geometrically from 6.9 nm at the edge to 43 nm at the walls, against 15.4 to 51.9 nm in S1-1. Every spacing in the struck half is halved, but the wall cells are only 17% smaller, so this is mostly an edge refinement. Asked Ian whether to add a second task that halves every spacing.
+- **Waiting on:** a background waiter (5 min polls). HEMTRAD-FANGS reports each job's task check.
