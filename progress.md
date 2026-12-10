@@ -3049,3 +3049,28 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - **HEMTRAD-FANGS's quick read (unverified):** S1-2 shows no drop. S1-4 falls from 145.8 mA/mm at 0.525 V to 29.3 at 0.725 V (drawdown 118); its z profile at 1 V shows the B′ half pinched off.
 - **Restart:** the workstation restarted at 16:34 and took down the HEMTRAD-FANGS tmux session, the HPG master connection and my stage-1 waiter. HEMTRAD-FANGS was resumed in tmux `fangs` with Remote Control on. HPG reconnected after Ian approved the Duo push in that session.
 - **Next:** the stage-1 checked read (workflow wf_d2964947-5d7: analyst, skeptic and the figure `analysis/plot_r3dStage1.py` → `figures/rad3d/stage1.png`). Then the KB, a notification, and the stage-2 choices for Ian.
+
+### 2026-12-09 22:39 — stage 1 read (checked: workflow wf_d2964947-5d7, 28 claims confirmed, 4 corrected); decisions J / K / L for Ian
+- **Conditions:** model output on rectangles (R), Vg +1 V, Vd 0-2 V, p 0.00625 unless stated. Figure: `figures/rad3d/stage1.png` (`analysis/plot_r3dStage1.py`).
+- **Half-width strikes do not fall.** S1-1, S1-5 and S1-2 (B over half the width, at W 0.25, 0.25 and 1) and S1-3 (the 0.40 eV strike over half, W 1) all have DD 0 and no hyst episode on either grid.
+  - Id/N0 at 0.5 / 1 / 2 V: S1-1 0.919 / 0.907 / 0.778; S1-2 0.900 / 0.826 / 0.769; S1-3 0.907 / 0.775 / 0.587.
+  - At full width, B falls at onset 0.375-0.381 V and v50 0.405-0.412 V, with DD 90-91.
+- **The W 0.25 result is step-converged:** S1-5 (p 0.0016) is within 0.194% of S1-1 to 2 V, and their f_eff agree within 0.006.
+- **Parallel columns (H1) are rejected.** f_eff is 0.08-0.10 just after the full-width fall and 0.21-0.36 before it, against 0.5. Id is 1.8× the parallel-column curve at 0.45-0.5 V.
+- **Current spreading (H2) is supported.** f_eff is below f and rises from W 0.25 to W 1. The struck half only softly switches (a kink in the curve, no fall), at 0.75 V at W 1 and about 1.1 V at W 0.25.
+  - The W trend is confounded with the z spacing, and S2-7 has not run.
+  - S1-3's f_eff climbs to 0.42 at 2 V. Sideways spreading (H3) is not seen to 2 V at the y 0.55 cut.
+- **S1-4 (B|B′, W 1): one fall over the whole width, not two steps.** Onset 0.525 V, v50 0.628 V, between the 2D onsets of B and B′.
+  - At the cut, the B′ half pinches off (n2DEG 2.9e15 at 1 V) and the B half does not. The cut is 50 nm from B's centre, so whether B's half switches stays open.
+  - The fall's size is a B′-half protocol number and is not quoted.
+- **Caveats:**
+  - Peak Te in 3D is not converged in p (1675 against 1911 K at 2 V). Quote it only as of order 1-2e3 K.
+  - zprof_y is 0.55 in every task, so the cut misses B's pocket. S1-5's `%.2f` zprof file names collide, so use only the 0.05 V grid.
+  - The z mesh resolves the edge only to about 15-20 nm.
+- **Cost:** 431 CPU-h, against the 200-370 estimate. The W 1 tasks ran 29-30 s/iteration and took 86-119 CPU-h each.
+- **Implication (inference):** with no sideways mechanism, a struck fraction f lowers the current by at most about −log10(1−f). A ~3 dec collapse therefore needs collapsing damage across essentially the whole width, so in this model the 2D strike stands for damage continuous along the gate width, not a single track.
+- **Decisions for Ian (asked now):**
+  - **J, stage 2:** J1 coverage + tiling at W 1 (about 300 CPU-h); J2 the W scan at f 0.5 (about 490); J3 both; J4 stop 3D.
+  - **K, extras:** any of zprof at the strike-centre y with fixed file names; the missing R references at p 0.0016; S1-3 to 4 V; S2-7.
+  - **L, paper framing:** L1 hold until stage 2; L2 adopt the width-continuous wording now.
+- **KB update** from this read is running (workflow wf_60286c57-c16).
