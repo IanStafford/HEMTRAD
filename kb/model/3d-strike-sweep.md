@@ -1,22 +1,19 @@
 ---
-title: 3D strike sweep (plan)
-tags: [model, plan, 3d, strikes]
-date: 2026-12-08
-source: Ian 2026-12-05 ("we accept the [2D] results ... a sweep of 3d strikes to find locations, depth, etc. maybe multiple 1/2 width strikes"); drafted by workflow wf_26bee5ca-f48 (4 read-only surveys, 2 drafts, a merge, a red-team review), checked by wf_12b8a894-68e (facts, feasibility, science and rules) and corrected; stage 1 re-targeted from the checked batch read of 2026-12-08 (workflow wf_accb8cb6-87c); Ian's decisions and the submitted jobs from progress.md 2026-12-08 10:13-10:19; the Dec 8 checks (scale, Vg −2 V) and decisions D-F from progress.md 2026-12-08 14:03-14:08 (checked read wf_d4a010bb-b7c; Ian chose D1, E1, F1; convFol 54680029, FANGS r3dFolQ 54680074), their reads and Ian's decisions G1 / H1 / I1 (progress.md 15:32-15:48); the S1-1 first look (progress.md 2026-12-08 14:21 and 15:28, unverified)
+title: 3D strike sweep (plan and stage 1 results)
+tags: [model, plan, results, 3d, strikes]
+date: 2026-12-09
+source: Ian 2026-12-05 ("we accept the [2D] results ... a sweep of 3d strikes to find locations, depth, etc. maybe multiple 1/2 width strikes"); drafted by workflow wf_26bee5ca-f48 (4 read-only surveys, 2 drafts, a merge, a red-team review), checked by wf_12b8a894-68e (facts, feasibility, science and rules) and corrected; stage 1 re-targeted from the checked batch read of 2026-12-08 (workflow wf_accb8cb6-87c); Ian's decisions and the submitted jobs from progress.md 2026-12-08 10:13-10:19; the Dec 8 checks (scale, Vg −2 V) and decisions D-F from progress.md 2026-12-08 14:03-14:08 (checked read wf_d4a010bb-b7c; Ian chose D1, E1, F1; convFol 54680029, FANGS r3dFolQ 54680074), their reads and Ian's decisions G1 / H1 / I1 (progress.md 15:32-15:48); stage 1 runs and logs from progress.md 2026-12-08 22:10 and 2026-12-09 17:06; the stage-1 checked read (workflow wf_d2964947-5d7, analyst + skeptic recompute; progress.md 2026-12-09 22:39) and its figure figures/rad3d/stage1.png (analysis/plot_r3dStage1.py)
 ---
-# 3D strike sweep (plan approved 2026-12-05; under way)
+# 3D strike sweep (plan approved 2026-12-05; stage 1 done and read 2026-12-09; stage 2 waits on Ian)
 
-**Status (2026-12-08):**
+**Status (2026-12-09):**
 - **Gates:** S0-1, S0-2, S0-3, the M maps, G1, G2a (with the G1 cases) and G2b pass. G3: the 3D slice equals FANGS 2D on rectangles to the printed digit, so the 3D code is right; against the triangle references it fails for N1 because of the element type (Results so far). **Ian (Dec 7): the 3D sweep is read against FANGS 2D on rectangles.**
 - **p series and 2D batch: done and read.** p = Vd_step / fillIters (fillIters 4) is the drain voltage added per fill pass; every result before Dec 7 used p 0.025 (0.1 V steps). The series (vdStep 54545785, pConv 54551690, r3dPquad 54551704) and the 2D batch (convBatch 54566907 on triangles, r3dBatchQ 54567288 on rectangles) are read (Dec 7 and Dec 8); Ian adopted the converged protocol for quoted numbers (Dec 7). The 3D-relevant findings are under Results so far; the full tables are in [[p-convergence]].
-- **Stage 1 (batch C) is running; S1-1 is done** (Ian, Dec 8, decision B as proposed; progress.md 2026-12-08 10:13 and 10:19). The HEMTRAD-FANGS session submitted it at 10:19. S1-1 completed by 14:21; the other four tasks were about 5 h in at 15:28:
-  - **54639707** (`fangs-r3d/runs/20261208_r3dS1a`): task 0 = S1-1, B (y 0.60 µm at 3.2e18) half-width at W 0.25 (done; first look under Results so far: no drop, f_eff about 0.08, unverified); task 4 = S1-5, the same at p 0.0016 (the step bracket).
-  - **54639708** (`fangs-r3d/runs/20261208_r3dS1b`): task 1 = S1-2, B half-width at W 1; task 2 = S1-3, the 0.40 eV strike half-width at W 1; task 3 = S1-4, B|B′ at W 1 (B′ = y 0.485 µm at 1.6e18 on the other half), a coupling test only.
-  - S1-1 to S1-4 run at p 0.00625. All run Vd 0-2 V at Vg +1 V. FANGS settings and memory asks are under Sweep.
+- **Stage 1 (batch C): complete and read (Dec 9).** 54639707 (S1-1, S1-5) and 54639708 (S1-2, S1-3, S1-4) all reached `RADIV DONE` at 2 V; every task's log was checked (S1-4's three RETRY bisections recovered); outputs are in `results/fangs_r3d/20261208_r3dS1a` and `20261208_r3dS1b`; read with a checked read (wf_d2964947-5d7). Headline (model output, Vg +1 V, R, p 0.00625): **half-width strikes do not fall** (DD 0 for half of B at W 0.25 and 1 and half of the 0.40 eV strike at W 1; step-converged at W 0.25), H1 rejected, H2 supported, and S1-4 (B|B′) gives one whole-width fall, not two steps. Details under Results so far; figure `figures/rad3d/stage1.png`.
 - **Damage scale (decision A, Dec 8): A1.** Dense strikes carry the SiN collapse (band 2e17 + B). The damage-scale check that ran alongside (convChk 54639674 tasks 0-2 on T, r3dChkQ 54639706 tasks 0-5 on R) was read on Dec 8: band 1.25e18 also collapses at Vg +1 V. Its 2D checks (decision E1; convFol 54680029 / r3dFolQ 54680074, read Dec 8) found that at Vg −2 V it falls 0.20-0.24 V after the 0.4-0.5 V window (p 0.0016, T-R), so Ian closed the band-only route as a collapse model (decision G1, Dec 8 15:48; [[current-status]]). Stage 1 is unaffected.
 - **Vg −2 V check (decision C, Dec 8): done and read** (convChk 54639674 tasks 3-13 on T, r3dChkQ 54639706 tasks 6-16 on R; [[p-convergence]] section 12). B collapses inside the target's 0.4-0.5 V window on T and R, and HighK B stays flat. At p 0.00078 (decision D1, read Dec 8) B's fall is converged and its depth is 3.72-5.25 decades (T-R upper bounds), quoted as is (decision H1). Its recovery after the fall is a stated model limitation (decision I1). These are 2D, z-uniform results.
-  - **Bias note for stage 1:** stage 1 runs at Vg +1 V. At the converged 2D protocol (p 0.0016, T and R), B's onset is 0.056 V later and its fall 0.67-0.71 decades deeper at Vg −2 V than at Vg +1 V. So 3D onsets and depths at Vg +1 V do not carry to the target bias (inference).
-- **Waiting on:** S1-5 and the W 1 tasks (54639707_4, 54639708_1-3); then the whole of stage 1 is read with a checked read after every task's logs are checked. The 2D follow-ups D1, E1 and F1 (convFol 54680029 on T, r3dFolQ 54680074 on R) are done and read, and Ian's decisions G1, H1 and I1 (15:48) need no runs; none of them is a 3D run ([[current-status]]).
+  - **Bias note for stage 1:** stage 1 ran at Vg +1 V. At the converged 2D protocol (p 0.0016, T and R), B's onset is 0.056 V later and its fall 0.67-0.71 decades deeper at Vg −2 V than at Vg +1 V. So 3D onsets and depths at Vg +1 V do not carry to the target bias (inference).
+- **Stage 2 decided and approved (Ian, Dec 9):** J1 (coverage f 0.75 / 0.9 / 0.95 and tiling at W 1; Ian added f 0.95), all four K extras, L1 (paper framing held until stage 2 is read), tiling partner y 0.485 at 2.4e18, S2-7 on S1-1 (W 0.25). Batch r3dS2 (Stage 2 as approved, under Sweep) was sent to HEMTRAD-FANGS to build and submit; no job ID yet.
 - Stripe currents are skipped for now (Ian, Dec 7). Ian's decisions are at the end.
 
 ## Why, and what 3D can show
@@ -36,7 +33,7 @@ A 2D strike spans the whole gate width. The 3D question is what happens when a s
 **Measure.** A partial drop is hard to see in the total current, because the undamaged part of the width keeps rising through the drop. On the accepted 5 nm curves (strike A, p 0.025), the parallel-column estimate gives only a 23 mA/mm drop at f 0.5, and at f 0.25 the drop falls below the 8 mA/mm rule. The 3D runs are therefore judged by three things:
 - **The effective switched fraction** f_eff(Vd) = (Id_N0 − Id_3D) / (Id_N0 − Id_full). Id_N0 is the band with no strike and Id_full the full-width strike, both on the same mesh and stress. It is used only where the denominator is at least 20 mA/mm.
 - **The onset Vd.**
-- **The current per z stripe:** Jn,y integrated over depth at a y cut in the drift, for each z. It shows directly whether the struck stripe drops and whether its neighbour takes over. Skipped for now (Ian, 2026-12-07: FANGS exposes only contact currents); the multi-strike cases are read from the contact current, f_eff and the z profiles, and stripes are reconsidered if stage 1 shows a staircase.
+- **The current per z stripe:** Jn,y integrated over depth at a y cut in the drift, for each z. It shows directly whether the struck stripe drops and whether its neighbour takes over. Skipped for now (Ian, 2026-12-07: FANGS exposes only contact currents); the multi-strike cases are read from the contact current, f_eff and the z profiles. Stripes were to be reconsidered if stage 1 showed a staircase; it did not (S1-4 gave one fall). A zprof at each strike-centre y on new tasks is the option now on the table for seeing which half carries the current (decision K).
 
 **What each picture predicts.** The 2D mechanism: a damaged pocket switches once about 0.5 V sits across it ([[step-mechanism]]).
 
@@ -49,7 +46,9 @@ A 2D strike spans the whole gate width. The 3D question is what happens when a s
 | H4 | staircase from partial strikes | two half-width strikes in opposite halves, with separate 2D onsets, each drop their own stripe at their own Vd; this needs W large next to the coupling length λ_z |
 | H5 | position and depth | the 2D y and depth maps carry over, weighted by f_eff |
 
-**Prior (old FP box, plain rods, FANGS, Nov 19).** A 3e18 rod (σ 40 nm) at y 0.8 µm in a 0.5 µm slice, with no stress damage. At 4 V the current was 758 mA/mm with the rod over the full width, 876 over half and 885 over a quarter. A half-width rod acted almost like no rod, which points to H2 at small W. This is not the accepted model; it is the reason the W scan matters.
+**Stage-1 verdicts (Dec 9, Vg +1 V, R; details under Results so far):** H0 rests on G3 and was not retested; H1 rejected; H2 supported; H3 not seen to 2 V at the y 0.55 cut; H4 not seen at W 1; H5 untested.
+
+**Prior (old FP box, plain rods, FANGS, Nov 19).** A 3e18 rod (σ 40 nm) at y 0.8 µm in a 0.5 µm slice, with no stress damage. At 4 V the current was 758 mA/mm with the rod over the full width, 876 over half and 885 over a quarter. A half-width rod acted almost like no rod, which points to H2 at small W. This is not the accepted model; stage 1 is consistent with it (Results so far).
 
 ## Route
 
@@ -76,9 +75,9 @@ A 2D strike spans the whole gate width. The 3D question is what happens when a s
   - 5 nm, not 10: after the first drop, the library mesh (10 nm at the strike) and fs5 differ by 12-17% at 1.5-4 V, and the 0.40 eV case by 2-3× at 12 V. From 5 to 2.5 nm (fs2p5, 2026-12-06) the onsets stay, the 1-strike drop shrinks by 14%, and the level after a full collapse moves by 6.5-12% with 2 strikes (3-12 V) and by 11-17% (2-3 mA/mm) at 3-4 V with the trap 0.40 strike.
 - **z:** a z line of 15 nm at each strike edge, graded by FLOOXS (ratio ≤ 1.5) to the walls. The walls need no refinement (see C1). Plane counts from FLOOXS's line rule: 9 / 13 / 15 / 19 / 21 at W 0.25 / 0.5 / 1 / 2 / 4. That gives 0.21 / 0.30 / 0.35 / 0.44 / 0.49M points.
   - Far from the edge the z spacing grows to 0.3-1 µm at W 2-4. That is enough for the stripe currents and f_eff. A sideways front (H3) would be checked with the halved-z case S2-7.
-  - S0-2 confirms these counts by building the meshes.
+  - S0-2 confirms these counts by building the meshes. In stage 1 the z spacing runs from 15.4 nm at the edge to 51.9 nm at the walls at W 0.25 and from 15.5 nm to 177 nm at W 1.
 
-**Bias:** Vg +1 V. Planned on Dec 5 as Vd 0-4 V in 0.1 V steps (p 0.025, the step of the accepted runs, which went to 12 V). Under Ian's Dec 7 and Dec 8 decisions, stage 1 runs at 0.025 V steps × 4 fill passes (p 0.00625) to 2 V, with one step bracket at p 0.0016 (Sweep). The target bias is Vg −2 V; the 2D check there (read Dec 8) moves B's onset and depth, so stage 1 at Vg +1 V does not give target-bias onsets or depths (bias note under Status).
+**Bias:** Vg +1 V. Planned on Dec 5 as Vd 0-4 V in 0.1 V steps (p 0.025, the step of the accepted runs, which went to 12 V). Under Ian's Dec 7 and Dec 8 decisions, stage 1 ran at 0.025 V steps × 4 fill passes (p 0.00625) to 2 V, with one step bracket at p 0.0016 (Sweep). The target bias is Vg −2 V; the 2D check there (read Dec 8) moves B's onset and depth, so stage 1 at Vg +1 V does not give target-bias onsets or depths (bias note under Status).
 
 ## Code changes (all new options off by default)
 
@@ -140,34 +139,36 @@ A failed gate stops the ladder. Fixes are solver-side only (CLAUDE.md §5).
 
 f is the struck fraction of the width, starting at the z = 0 wall. The 0.40 eV cases use band 3e17, as in 2D.
 
-**Re-targeted strikes (Dec 8).** Same strike law, x0 and σ as the defaults; band 2e17 and trap 0.30 eV unless stated:
+**Re-targeted strikes (Dec 8).** Same strike law, x0 and σ (σ = σz = σx = 30 nm) as the defaults; band 2e17 and trap 0.30 eV unless stated:
 - **B** = y 0.60 µm at 3.2e18;
 - **B′** = y 0.485 µm at 1.6e18 (coupling test only);
-- **the 0.40 eV strike** = y 0.55 µm at 8e17 on band 3e17, trap 0.40 eV (the 2D "0.40 eV N1").
+- **the 0.40 eV strike** = y 0.55 µm at 8e17 on band 3e17, trap 0.40 eV (the 2D "0.40 eV N1"). At full width on R it is a steep but shallow fall (0.61-1.17 dec, T-R upper bounds at p 0.00078), not a collapse.
 
-**Stage 1, re-targeted** (5 tasks, all to Vd 2 V). Proposed on Dec 8 after the 2D batch, **approved by Ian the same day (decision B, as proposed) and submitted at 10:19** as batch C by the HEMTRAD-FANGS session. T = triangles (FLOOXS), R = rectangles (FANGS init_2d=quad, which equal the 3D slice); the 3D runs are read against R.
+**Stage 1, re-targeted** (5 tasks, all to Vd 2 V). Proposed on Dec 8 after the 2D batch, approved by Ian the same day (decision B, as proposed), submitted at 10:19 as batch C by the HEMTRAD-FANGS session, completed on Dec 9 and read the same day (checked read wf_d2964947-5d7). T = triangles (FLOOXS), R = rectangles (FANGS init_2d=quad, which equal the 3D slice); the 3D runs are read against R. Results are model output at Vg +1 V on R.
 
-| ID | Case | W (µm) | p | Job / task | Tests | Read against (R) |
-|---|---|---|---|---|---|---|
-| S1-1 | B, z 0..W/2 | 0.25 | 0.00625 | 54639707 / 0 | H1-H3 at small W | ½(N0 + B), N0, B |
-| S1-2 | B, z 0..W/2 | 1 | 0.00625 | 54639708 / 1 | W trend | as S1-1 |
-| S1-3 | 0.40 eV strike, z 0..W/2 | 1 | 0.00625 | 54639708 / 2 | does half a deep-trap collapse collapse? | ½(0.40 eV no-strike + 0.40 eV strike) |
-| S1-4 | B over z 0..W/2, B′ over W/2..W | 1 | 0.00625 | 54639708 / 3 | coupling test only: one step or two | ½(B + B′) |
-| S1-5 | S1-1 repeated | 0.25 | 0.0016 | 54639707 / 4 | step bracket: the p trend of S1-1 | ½(N0 + B) at p 0.0016 |
+| ID | Case | W (µm) | p | Job / task | Tests | Read against (R) | Result (Dec 9) |
+|---|---|---|---|---|---|---|---|
+| S1-1 | B, z 0..W/2 | 0.25 | 0.00625 | 54639707 / 0 | H1-H3 at small W | ½(N0 + B), N0, B | no fall (DD 0); f_eff 0.081 just after B's full-width fall, 0.222 at 2 V; soft switch about 1.1 V |
+| S1-2 | B, z 0..W/2 | 1 | 0.00625 | 54639708 / 1 | W trend | as S1-1 | no fall; f_eff 0.098 / 0.231; soft switch 0.75 V |
+| S1-3 | 0.40 eV strike, z 0..W/2 | 1 | 0.00625 | 54639708 / 2 | does half of the 0.40 eV fall fall? | ½(0.40 eV no-strike + 0.40 eV strike) | no fall; f_eff 0.096-0.098 / 0.422, still rising; soft switch 0.775 V |
+| S1-4 | B over z 0..W/2, B′ over W/2..W | 1 | 0.00625 | 54639708 / 3 | coupling test only: one step or two | ½(B + B′) | one whole-width fall, onset 0.525 V, v50 0.628 V (size not quoted) |
+| S1-5 | S1-1 repeated | 0.25 | 0.0016 | 54639707 / 4 | step bracket: the p trend of S1-1 | ½(N0 + B) at p 0.0016 | within 0.194% of S1-1 to 2 V: the no-fall result is step-converged |
 
-**Submission (Dec 8, 10:19; S1-1 completed by 14:21 in 3:47 h, the rest running at 15:28).** Study file `params/r3dS1.csv` in HEMTRAD-FANGS.
-- **54639707:** `fangs-r3d/runs/20261208_r3dS1a`, 32 GB, 2 d; tasks 0 (S1-1, 0.025 V steps) and 4 (S1-5, 0.00625 V steps).
-- **54639708:** `fangs-r3d/runs/20261208_r3dS1b`, 64 GB, 2 d; tasks 1-3 (S1-2, S1-3, S1-4, all at 0.025 V steps).
-- **FANGS settings:** 3D, STRUMPACK, 8 CPU, LOAD_FAST, fill_iters 4; Vd 0-2 V at Vg +1 V; a 15 nm z line at W/2 (the strike edge); z profiles (zprof) at y 0.55 µm, as in G3.
-- The 09:08 workstation reboot on Dec 8 killed the HEMTRAD-FANGS tmux session. It was restarted (tmux `fangs`) before the submission. HEMTRAD-FANGS reports each job with its task check; the outputs are rsynced from HPG.
+**Run (Dec 8 10:19 to Dec 9).** Study file `params/r3dS1.csv` in HEMTRAD-FANGS.
+- **54639707:** `fangs-r3d/runs/20261208_r3dS1a`, 32 GB, 2 d; task 0 (S1-1, 0.025 V steps, 3.8 h) and task 4 (S1-5, 0.00625 V steps, 11.7 h).
+- **54639708:** `fangs-r3d/runs/20261208_r3dS1b`, 64 GB, 2 d; tasks 1-3 (S1-2 12.75 h, S1-3 10.8 h, S1-4 14.9 h; all at 0.025 V steps).
+- **FANGS settings:** FANGS 3af77fcf, 3D, STRUMPACK, 8 CPU, LOAD_FAST, fill_iters 4; Vd 0-2 V at Vg +1 V; a 15 nm z line at W/2 (the strike edge); z profiles (zprof) at y 0.55 µm in every task, as in G3, not at the strike-centre y (caveats under Results so far).
+- **Logs (every task checked):** all five reach `RADIV DONE` at 2 V with every Vd point (CSV equal to the IDVD log lines); no GAVE UP, error, Tcl or core lines; NEWTON MAX 12 / 6 / 13 / 5 / 27 (S1-1 / S1-5 / S1-2 / S1-3 / S1-4). Only S1-4 has `RETRY D … failed (depth 3)` bisections, three of them (0.675→0.7, 0.95→0.975, 1.7→1.725 V: two −inf dDevPsi/dDevPsi Jacobian entries in AlGaN, in the B′ half and in the B half 39 nm from W/2, and one 50-iteration two-cycle). Each recovered with `device restore` plus TrapFrozen and TeTrap; each bisected interval ran 8 fill passes, so p was locally 0.003125 there, and the first lies inside S1-4's fall.
+- **Outputs** rsynced to `results/fangs_r3d/20261208_r3dS1a` and `20261208_r3dS1b` (cores and str excluded).
+- Workstation restarts on Dec 8 (09:08) and Dec 9 (16:34) took down the HEMTRAD-FANGS tmux session; it was restarted in tmux `fangs` each time.
 
-How to read stage 1:
-- **S1-4** is read as one step or two against ½(B + B′) on R, which has a step of 39 mA/mm at 0.40 V and one of 80 at 0.70 V.
-  - The second step is B′'s half. Its size is a protocol number: on T it shrinks 86 / 60 / 40 mA/mm at p 0.025 / 0.00625 / 0.0016. Do not quote the B′ step's size as a result, in 2D or 3D.
-  - Full-width B+B′ is a separate device, not a coupling bound (Results so far).
-- **Bias at p 0.00625:** half-width steps read about 10% small (½(N0 + B) on R gives 37.9 mA/mm, against about 42 at fine p); depths read 1 decade or more too deep on R.
-- **S1-5** gives the trend and a lower bound on the p 0.00625 error, not a converged depth: B's depth on R is 4.68 decades at p 0.0016 and 4.42 at p 0.00078, still falling.
-- **Depths, floors and dips** are quoted as a T-R bracket. The current after a fall is quoted only up to 2 V and marked unconverged.
+**Quoting rules for stage-1 numbers** (from [[p-convergence]] section 10 and the checked read):
+- State p and R with every number. Stage-1 numbers are Vg +1 V model output and do not carry to Vg −2 V (bias note under Status).
+- **S1-4's fall size is a B′-half protocol number:** B′ is not converged in p (on T its full-width DD is 173 / 120 / 80 mA/mm and its half-width parallel-column step 86 / 60 / 40 at p 0.025 / 0.00625 / 0.0016), so do not quote it, in 2D or 3D. Full-width B+B′ is a separate device, not a coupling bound (Results so far).
+- At p 0.00625 half-width steps read about 10% small (½(N0 + B) on R gives 37.9 mA/mm, against about 42 at fine p) and depths on R read 1 decade or more too deep.
+- Depths, floors and dips are quoted as a T-R bracket (depths upper bounds at the finest p). The current after a fall is quoted only up to 2 V and marked unconverged.
+- Peak Te in 3D is not converged in p: quote it only as "of order 1-2×10³ K after the soft switch", plus the Vd where it first exceeds 450 K.
+- S1-5's zprof files: use only the 0.05 V grid (its `%.2f` file names collide).
 
 **R references for stage 1** (Pq = r3dPquad 54551704, BQ = r3dBatchQ 54567288; task numbers after the `/`):
 
@@ -180,10 +181,11 @@ How to read stage 1:
 | 0.40 eV strike | Pq/10 | Pq/17 | BQ/2 |
 | 0.40 eV no-strike (band 3e17) | BQ/7 | **missing** | |
 
-- The three missing runs cost about 2 CPU-h each. They are needed only if the pair or the 0.40 eV case gets a bracket. They were not in Ian's Dec 8 decisions and stay open.
+- All references are 2D quads (UMFPACK, 4 CPU) with the same physics levers as the 3D tasks (checked read). Their retry settings differ (retry_depth 8 or 3, load_iter_limit unset or 50), but no reference retried, so this had no effect. Pq refs and BQ/2-3 run to 4 V, BQ/5-7 to 2 V.
+- **Which missing references matter now:** the half-width no-fall result rests on N0 and B, which exist at p 0.0016. B′ and B+B′ at p 0.0016 would give S1-4's fall its p dependence (open; B′ is not converged), and the 0.40 eV no-strike at p 0.0016 is needed for any p bracket of S1-3. The three cost about 2 CPU-h each and are one of the decision K extras.
 - A possible replacement partner, y 0.60 at 2.4e18, has no R runs yet (T only, at p 0.00625).
 
-After stage 1 (every task's logs checked, then a checked read): a progress entry and a notification with f_eff, the onsets and the z profiles (stripe currents skipped, Dec 7). Ian then picks from stage 2.
+Stage 1 was read on Dec 9 (Results so far); Ian chose stage 2 the same day (J1 and all K extras; Stage 2 as approved, below).
 
 **Stage 1 as planned on Dec 5 (superseded by the re-target above; kept for the record).** It used strike A (N1, y 0.55 at 8e17) at p 0.025; in the p series A's drop shrinks to a residual dip.
 
@@ -208,6 +210,27 @@ After stage 1 (every task's logs checked, then a checked read): a progress entry
 | S2-7 | the conclusion case with the z spacing halved | as the case | z convergence; runs before any conclusion. y convergence rests on the 2D mesh check |
 | S2-8 | HighK N1, z 0..W/2 | 1 | does HighK stay flat? |
 
+**How the Dec 9 options map onto the menu** (costs scaled from stage 1's measured cost, inference; decisions under Decisions for Ian):
+- **J1** (coverage and tiling at W 1, about 300 CPU-h) = S2-2 extended to f 0.75 and f 0.9 with B (about 90-120 CPU-h each), plus a tiling case not in the menu: two strikes that each collapse at full width, on complementary halves of W 1 (chosen Dec 9: B over 0..W/2 and y 0.485 at 2.4e18 over W/2..W, whose full-width onset on T at p 0.00625 is 0.375 V like B's; about 100 CPU-h plus R references at about 2 CPU-h each; the partner has not been run on R or at finer p). It asks how much coverage brings a fall back, and whether tiling the width gives a deep collapse.
+- **J2** (about 490 CPU-h) = S2-1: W 0.5 / 2 / 4 at f 0.5, about 80 / 180 / 230 CPU-h (about 10 / 23 / 29 h; 96 GB ask at W 2). It asks where the soft switch moves, whether a fall comes back, and λ_z.
+- **J3** = J1 and J2; **J4** = no stage 2.
+- **K** holds S2-7 and two runs outside the menu (S1-3 to 4 V; the p 0.0016 R references).
+- S2-3, S2-4 and S2-8 are lower value now (the Dec 9 read); S2-5 and S2-6 are in no J option.
+
+**Stage 2 as approved (r3dS2; Ian, Dec 9; sent to HEMTRAD-FANGS to build and submit).** FANGS, Vg +1 V, Vd step 0.025 V (p 0.00625), fill_iters 4, settings as the matching stage-1 row unless stated. Each 3D task writes z profiles at y 0.55 and at each strike-centre y, using a FANGS zprof change (a list of y values and collision-free file names; off by default). Costs are scaled from stage 1 (inference).
+
+| Task | What | W | Vd max | Question | Read against |
+|---|---|---|---|---|---|
+| S2-c75 | B over z 0..0.75 | 1 | 2 | does 75% coverage bring a fall back? | N0, B (R, p 0.00625) |
+| S2-c90 | B over z 0..0.9 | 1 | 2 | does 90% coverage bring a fall back? | N0, B |
+| S2-c95 | B over z 0..0.95 (added by Ian on Dec 9, in case 90% still does not fall; the edge is 50 nm from the wall, so the z mesh must keep 15 nm spacing to the wall) | 1 | 2 | does 95% coverage bring a fall back? | N0, B |
+| S2-tile | B over 0..W/2, y 0.485 at 2.4e18 over W/2..W | 1 | 2 | do two full-width-collapsing strikes with matched onsets, tiling the width, give a deep collapse? | ½(B + partner), the partner (R) |
+| S1-3x | S1-3 continued | 1 | 4 | does f_eff pass 0.5 above 2 V (H3)? | 0.40 eV no-strike to 4 V, 0.40 eV strike (R) |
+| S2-7 | S1-1 with every z spacing halved (about 17 planes against 9) | 0.25 | 2 | z convergence of the no-fall result (S1-1 is already step-converged) | S1-1 |
+| R refs | partner y 0.485 at 2.4e18 at p 0.00625 and 0.0016; B′, B+B′ and the 0.40 eV no-strike at p 0.0016; the 0.40 eV no-strike at p 0.00625 to 4 V | 2D | 2 or 4 | references; about 2 CPU-h each | |
+
+Total about 700 CPU-h with S2-c95. Memory asks: 64 GB per 3D task (stage 1 used 39-41 GB at W 1 and about 18 GB at W 0.25).
+
 **Stage 3** (optional, only if stages 1-2 point to it): plain strikes, the other strike law.
 - Settings from the plain-strike pack: band 6e17, trap 0.40 eV, 7e18 at y 0.8 µm, σ 40 nm.
 - Both decks: full width at W 0.25, half width at W 1.
@@ -226,7 +249,9 @@ After stage 1 (every task's logs checked, then a checked read): a progress entry
 | 4 | 0.49M | 69 | 55 GB | 9.6-16 | 8 CPU, 96 GB, 2 d |
 | 1, z halved (S2-7) | about 0.67M | 144 | 94 GB | 20-34 | 8 CPU, 160 GB, 4 d |
 
-**Measured 3D cost (batch B):** about 10.7 s per Newton iteration at W 0.25 and about 24-25 s at W 1, on 8 CPUs; memory about 18 GB at W 0.25 and 36 GB at W 1. The Dec 8 estimate below uses 10.7 s and 25 s; the Dec 7 batch B read (Results so far) had given about 9-10 s at W 0.25.
+**Measured 3D cost.**
+- **Batch B (Dec 7):** about 10.7 s per Newton iteration at W 0.25 and about 24-25 s at W 1, on 8 CPUs; memory about 18 GB at W 0.25 and 36 GB at W 1 (the Dec 7 batch B read had given about 9-10 s at W 0.25).
+- **Stage 1 (Dec 8-9):** 10.0 s per iteration at W 0.25 and 29-30 s at W 1, on 8 CPUs. MaxRSS 18.7 GB at W 0.25 (S1-5) and 39-41 GB at W 1 (HEMTRAD-FANGS's reports in progress.md; MaxRSS is not in the rsynced files, so the checked read could not confirm them). The 32 and 64 GB asks fit.
 
 **Newton steps (Dec 5 basis, p 0.025):** 500-850 per 0-4 V curve, from the fs5 SiN 2D collapse runs (506-852 to 4 V; 807-1186 to 6 V). Add 50% for 3D bisections. At smaller p the iteration count grows about 1.8× per halving of the step (p series).
 
@@ -236,49 +261,50 @@ After stage 1 (every task's logs checked, then a checked read): a progress entry
 | FANGS 2D: G2a, G2b | about 26 | about 150 |
 | G3 | 4 | about 120 |
 | **Stage 1** (Dec 5 plan, p 0.025 to 4 V) | 5 | 250-400 |
-| **Stage 1, re-targeted** (Dec 8, submitted; below) | 5 | 200-370 (≤ 560 with margin) |
-| Stage 2 (all 16) | 16 | 1,200-2,000 |
+| **Stage 1, re-targeted** (Dec 8 estimate; run Dec 8-9) | 5 | 200-370 (≤ 560 with margin); **measured 431** |
+| Stage 2 (all 16; Dec 5 estimate) | 16 | 1,200-2,000 |
 | Stage 3 | 4 + 2 stresses | about 200 |
 
-**Re-targeted stage 1 (Dec 8 estimate).** All tasks to 2 V.
-- **Iterations are inferred from the 2D R logs** (NEWTON sums to 2 V), assuming 3D needs about as many as 2D R. One case supports it: W 0.25 N1 at p 0.025 took 707 iterations in 3D and 706 in 2D R.
+**Re-targeted stage 1: the Dec 8 estimate against the measured run.** All tasks to 2 V.
+- **Iterations were inferred from the 2D R logs** (NEWTON sums to 2 V), assuming 3D needs about as many as 2D R. One case supported it: W 0.25 N1 at p 0.025 took 707 iterations in 3D and 706 in 2D R.
 - Each range runs from the N0-like count to the full-strike count. 2D R counts to 2 V: B 617 / 1436 / 4466 / 8026 at p 0.025 / 0.00625 / 0.0016 / 0.00078; N0 605 at p 0.00625 and 1970 at p 0.0016; the 0.40 eV strike 1287 and its no-strike case 745 at p 0.00625; B′ 1171 and B+B′ 1419 at p 0.00625.
 
-| Task | Case | p | Newton iterations to 2 V | CPU-h |
-|---|---|---|---|---|
-| S1-1 | B half-width, W 0.25 | 0.00625 | 605-1436 | 14-34 |
-| S1-2 | B half-width, W 1 | 0.00625 | 605-1436 | 34-80 |
-| S1-3 | 0.40 eV strike half-width, W 1 | 0.00625 | 745-1287 | 41-72 |
-| S1-4 | B on one half, B′ on the other, W 1 | 0.00625 | 1171-1419 | 65-80 |
-| S1-5 | S1-1 repeated as the step bracket | 0.0016 | 1970-4466 | 47-106 |
+| Task | Case | p | Estimated iterations to 2 V | Estimated CPU-h | Measured iterations | Measured CPU-h (wall) |
+|---|---|---|---|---|---|---|
+| S1-1 | B half-width, W 0.25 | 0.00625 | 605-1436 | 14-34 | 1358 | 30 (3.8 h) |
+| S1-2 | B half-width, W 1 | 0.00625 | 605-1436 | 34-80 | 1513 | 102 (12.75 h) |
+| S1-3 | 0.40 eV strike half-width, W 1 | 0.00625 | 745-1287 | 41-72 | 1341 | 86 (10.8 h) |
+| S1-4 | B on one half, B′ on the other, W 1 | 0.00625 | 1171-1419 | 65-80 | 1837 | 119 (14.9 h) |
+| S1-5 | S1-1 repeated as the step bracket | 0.0016 | 1970-4466 | 47-106 | 4227 | 94 (11.7 h) |
 
-- **Total:** 200-370 CPU-h, or 560 or less with the plan's 50% bisection margin.
-- **Longest task:** about 13 h. **Memory:** about 36 GB at W 1 and 18 GB at W 0.25.
-- **Not chosen on Dec 8:** B2 (replace B′ with y 0.60 at 2.4e18) and B3 (all of stage 1 at p 0.0016, about 500-860 CPU-h, inference).
+- **Total:** estimated 200-370 CPU-h (560 or less with the plan's 50% bisection margin); measured **431 CPU-h** (53.9 h × 8 CPU), above the range and inside the margin.
+- **Why it ran over:** the 2D-R iteration basis held at W 0.25 (S1-1 and S1-5 inside their ranges) but not at W 1, where all three tasks took more iterations than the top of their ranges, and W 1 ran at 29-30 s per iteration against the 25 s assumed.
+- **Longest task:** estimated about 13 h; measured 14.9 h (S1-4). **Memory:** estimated about 36 GB at W 1 and 18 GB at W 0.25; 39-41 GB and 18.7 GB as reported in progress.md (not re-checked by the read).
+- **Not chosen on Dec 8:** B2 (replace B′ with y 0.60 at 2.4e18) and B3 (all of stage 1 at p 0.0016, about 500-860 CPU-h, inference). On the measured cost, a p 0.0016 run costs about 3.1× its p 0.00625 run (S1-5 against S1-1).
 - **Asks as submitted:** 32 GB for the W 0.25 job (54639707) and 64 GB for the W 1 job (54639708), 2 d each, 8 CPU.
 
 **Totals (Dec 5 plan):**
 - about 850 CPU-h to the stage 1 answer, and about 3,000 CPU-h in all;
 - every task fits the 4-day limit, and stage 1 runs at once on ee1-b (5 × 8 CPUs, ≤ 64 GB each);
-- these were estimates; G3 has since measured the 3D time per Newton iteration on c3d (above: close to the table at W 0.25, lower at W 1).
+- these were estimates; G3 and stage 1 have since measured the 3D time per Newton iteration on c3d (above).
 
 **Storage:** under 3 GB in the HPG home (23 GB free). That covers CSVs, the 2D states (about 15 MB each) and a few VTK snapshots (about 0.1 GB each), deleted after the rsync. No 3D states are kept.
 
-**Time to the stage 1 answer (Dec 5 estimate):** about 1-2 weeks. Most of it is the code changes, the FANGS port and the gates; stage 1 itself takes under a day.
+**Time to the stage 1 answer (Dec 5 estimate):** about 1-2 weeks. Most of it was to be the code changes, the FANGS port and the gates; stage 1 itself was to take under a day. The answer came on Dec 9, with the stage-1 jobs running from Dec 8 10:19 into Dec 9 (longest task 14.9 h).
 
 ## Risks and fallbacks
 
-- **STRUMPACK diverges in a collapse.** It diverged on 2D stress ramps, which this plan avoids. Try a smaller step, damping and the retries first, then BiCGSTAB at W ≤ 0.5, or a brick-fixed FLOOXS on HPG.
+- **STRUMPACK diverges in a collapse.** It diverged on 2D stress ramps, which this plan avoids. Try a smaller step, damping and the retries first, then BiCGSTAB at W ≤ 0.5, or a brick-fixed FLOOXS on HPG. In stage 1 only S1-4 needed bisections (three, all recovered).
 - **G2 fails (FANGS ≠ FLOOXS).** Compare TrapN and the field cuts, and fix the port. Stop before any 3D science.
 - **The c3d stress stalls** (fs2p5 stalled at 8 V). Resume with a smaller stress step and deeper retries.
-- **Cost over 2× the estimate.** Drop W 4.
+- **Cost over 2× the estimate.** Drop W 4. (Stage 1 came in above its 200-370 CPU-h range but inside the ≤ 560 margin.)
 - **λ_z not reached at W 4.** The full-device answer (about 93 tracks over 200 µm) is then an extrapolation. W 8 would be one more task of 1-2 days.
 - **No checkpoints inside a 3D Id-Vd.** A task that hits its time limit is lost, so the asks above carry a margin.
 
 ## Where things go
 
 - **This note** becomes the results note as the stages finish.
-- **Figures** in `figures/rad3d/`: f_eff against W and f, stripe currents, z profiles, the two-strike curves, the y and depth map, renders.
+- **Figures** in `figures/rad3d/`: stage 1 is `figures/rad3d/stage1.png` (`analysis/plot_r3dStage1.py`); later: f_eff against W and f, stripe currents, z profiles, the two-strike curves, the y and depth map, renders.
 - **Run records:**
   - `sweeps/params_r3dRegress.txt`, `params_r3dMap.txt`, `params_r3dG1.txt` (and `params_costLeanLoad.txt` / `params_costLeanStress.txt`) for the 2D runs; `params_vdStep.txt`, `params_pConv.txt` and `params_convBatch.txt` for the p series and the 2D batch on triangles; `params_convChk.txt` (ddd2913) for the Dec 8 scale and Vg −2 V checks on triangles;
   - FANGS tables stay private and are cited by commit and job ID (stage 1: `params/r3dS1.csv` in HEMTRAD-FANGS; outputs rsynced to `results/fangs_r3d/`, as for batch B);
@@ -287,10 +313,25 @@ After stage 1 (every task's logs checked, then a checked read): a progress entry
 
 ## Decisions for Ian
 
+**Decided 2026-12-09 (asked 22:39, after the stage-1 read; progress.md): J1, all four K extras (Ian: "Not sure, try all") and L1.** In a follow-up the same evening Ian chose the tiling partner y 0.485 at 2.4e18 (full-width onset matched to B's) and S2-7 on S1-1 at W 0.25, and approved the r3dS2 batch (Stage 2 as approved, under Sweep), sent to HEMTRAD-FANGS to submit. The options as put to him: Costs are estimates scaled from stage 1's measured cost (W 1: 29-30 s per iteration, 1341-1837 iterations, 86-119 CPU-h to 2 V; W 0.25: 10 s per iteration; p 0.0016 about 3.1× p 0.00625; other W from the cost model), so they are inference. The mapping onto the stage-2 menu is under Sweep.
+- **J, stage 2 direction (one of):**
+  - **J1:** coverage and tiling at W 1: f 0.75 and f 0.9 with B, and two strikes that each collapse at full width on complementary halves; about 300 CPU-h.
+  - **J2:** the W scan at f 0.5 (W 0.5 / 2 / 4; S2-1); about 490 CPU-h.
+  - **J3:** both; about 790 CPU-h.
+  - **J4:** stop 3D and write the finding up.
+- **K, extras (any of):**
+  - zprof at each strike-centre y, with collision-free file names, on new tasks (no extra cost on a new task; rerunning S1-4 for it would cost about 120 CPU-h);
+  - the missing R references at p 0.0016 (B′, B+B′, the 0.40 eV no-strike case): about 6 CPU-h in all;
+  - S1-3 continued to 4 V, about 220 CPU-h (25-30 h): does its f_eff cross 0.5 above 2 V (H3)?
+  - S2-7 (halved z) on the conclusion case: about 60 h at 144 s per iteration, a 160 GB ask, close to the 4-day limit.
+- **L, paper framing (one of):**
+  - **L1:** hold the framing until stage 2 is read;
+  - **L2:** adopt now that the 2D strike stands for damage continuous along the gate width, and that 3D shows a half-width strike does not collapse (Vg +1 V).
+
 **Ian's decisions (2026-12-08, after the batch read; progress.md 10:13).** Put to him at 10:09. He approved the sbatch of all three items below, and all three were submitted the same morning (progress.md 10:17-10:19). A and C were read on Dec 8 (Status); Ian answered decisions D-F from that read (Vg −2 V depth, band-only route, recovery after the fall) at 14:06 with D1, E1 and F1, and decisions G-I from their results at 15:48 with G1 (band-only route closed), H1 (depth quoted as 3.72-5.25 decades) and I1 (recovery a stated limitation) ([[current-status]]); none of them is a 3D run.
-- **Decision B, the re-targeted stage 1** (Sweep, Cost): **approved as proposed and submitted** (54639707, 54639708; task map under Sweep).
+- **Decision B, the re-targeted stage 1** (Sweep, Cost): **approved as proposed, submitted (54639707, 54639708), done Dec 9 and read the same day** (Results so far).
   - The set: S1-1 B half-width at W 0.25; S1-2 the same at W 1; S1-3 the 0.40 eV strike half-width at W 1; S1-4 B|B′ at W 1, as a coupling test only; S1-5 = S1-1 at p 0.0016, the step bracket.
-  - All other tasks run at p 0.00625 to 2 V, Vg +1. Estimate: about 200-370 CPU-h (≤ 560 with margin); the longest task is about 13 h.
+  - All other tasks ran at p 0.00625 to 2 V, Vg +1. Estimate about 200-370 CPU-h (≤ 560 with margin); measured 431 CPU-h, longest task 14.9 h.
   - Not chosen: B2 (replace B′ with y 0.60 at 2.4e18) and B3 (all of stage 1 at p 0.0016).
 - **Decision A, the damage scale: A1.**
   - Dense strikes carry the SiN collapse (band 2e17 + B). Under the converged protocol the 28 V stress-only band 6e17 becomes a smooth current loss.
@@ -300,11 +341,11 @@ After stage 1 (every task's logs checked, then a checked read): a progress entry
   - SiN B, the 0.40 eV strike and HighK B, at p 0.00625 and 0.0016, on T (convChk tasks 3-5 at 0.025 V steps, 6-8 at 0.00625 V steps) and R.
   - References at 0.025 V steps: SiN and HighK pre-irradiation; no-strike SiN 2e17, SiN 3e17 at 0.40 eV and HighK 2e17 (convChk tasks 9-13).
   - On R, r3dChkQ tasks 6-16 are the same cases as convChk 3-13.
-- **Jobs (all pending on priority at about 10:25, Dec 8; convChk and r3dChkQ done and read the same day; stage 1: S1-1 done by 14:21, the rest still running at 15:28):**
+- **Jobs (all done and read: convChk and r3dChkQ on Dec 8, stage 1 on Dec 9):**
   - convChk 54639674: FLOOXS T, 14 tasks, `sweeps/params_convChk.txt` (ddd2913), `results/20261208_convChk`. The first submit, 54639305, failed at once on a wrong PARAMS path; nothing ran.
   - r3dChkQ 54639706: FANGS 2D R, 17 tasks, `fangs-r3d/runs/20261208_r3dChkQ`, labels `q_` + the FLOOXS label.
   - Stage 1: 54639707 and 54639708 (Sweep).
-- **Still open (not in Ian's Dec 8 answer):** finer-p runs of the dense-map candidates (y 0.55 at 1.6e18, y 0.485 at 2.4e18), and the three missing R references at p 0.0016 (B′, B+B′, the 0.40 eV no-strike case; about 2 CPU-h each, needed only if the pair or the 0.40 eV case gets a bracket).
+- **Still open (not in Ian's Dec 8 answer):** finer-p runs of the dense-map candidates (y 0.55 at 1.6e18, y 0.485 at 2.4e18). The three missing R references at p 0.0016 are now one of the decision K extras.
 
 **Ian's decisions (2026-12-07):**
 - the 3D sweep is read against FANGS 2D on rectangles (triangles stay as the FANGS = FLOOXS check and for onsets);
@@ -333,7 +374,7 @@ After stage 1 (every task's logs checked, then a checked read): a progress entry
 10. **HPG home space:** the 3D runs write there. The Dec 4 deletion list would free about 9 GB, including the merged clean-up worktree in `HEMTRAD-wt`.
 
 **Settled on 2026-12-05 (evening), after the code was written ([[fangs-port-spec]] section 12):**
-- **Ian (2026-12-07):** skip the stripe currents for now. FANGS exposes only contact currents, so G2/G3 and stage 1 use the contact current and z profiles; stripes are reconsidered if stage 1 shows a staircase. The port runs in the HEMTRAD-FANGS session (restarted Dec 7, and again Dec 8 after the workstation reboot).
+- **Ian (2026-12-07):** skip the stripe currents for now. FANGS exposes only contact currents, so G2/G3 and stage 1 use the contact current and z profiles; stripes are reconsidered if stage 1 shows a staircase (it did not). The port runs in the HEMTRAD-FANGS session (restarted Dec 7, and again Dec 8 and Dec 9 after workstation restarts).
 - **Ian:** M1's y 0.70 and 0.725 run on the fs5 SiN state; M2 runs at both 8e17 and 2.4e18 (2.4e18 matches the standard strike's depth integral); stripe currents cut at y 0.80 only; radIV jobs may run on Milan or Turin.
 - **Lead's defaults (engineering):**
   - state checks: an unset lever counts as the deck's default, old files are checked on `occSafe`/`meshY`, and `meshY` is compared entry by entry; no mirror terms at the walls (as specified);
@@ -418,18 +459,80 @@ After stage 1 (every task's logs checked, then a checked read): a progress entry
 - **HighK stays flat with B, B′ and the 0.40 eV strike at p 0.0016, on both element types** (convBatch 17-19, BQ 8-10): no drop; loss against pre at 4 V 14 / 7 / 8%. With B it is a gradual knee; above 4 V is untested.
 - **Element type is now the larger uncertainty:** R dips are about 2.2× the T dips at the two finest p, and the T-R gap in B's depth is 1.46 decades and growing. Away from the falls T and R agree within about 1%. Depths, floors and dips are quoted as a T-R bracket; the 3D runs stay read against R.
 - **Bias:** every run here, and stage 1, is at Vg +1 V. The converged 2D check at the target Vg −2 V (convChk 54639674 tasks 3-13 on T, r3dChkQ 54639706 tasks 6-16 on R, read Dec 8; [[p-convergence]] section 12) puts B's onset 0.056 V later and its fall 0.67-0.71 decades deeper at p 0.0016 than at Vg +1 V, so onsets and depths cannot be carried over to the target bias (inference).
-- **Cost:** Newton iterations grow about 1.8× per halving of the step (the re-targeted stage-1 estimate is in Cost).
+- **Cost:** Newton iterations grow about 1.8× per halving of the step (the stage-1 estimate and its measured cost are in Cost).
 
-**Stage 1, S1-1 first look (progress.md 2026-12-08 15:28; unverified: one task, no checked read).** S1-1 = 54639707_0: B over z 0..W/2 at W 0.25, p 0.00625, Vg +1 V, FANGS 3D (rectangles). COMPLETED by 14:21 in 3:47 h with RADIV DONE, NEWTON MAX 12, and a clean FANGS task check; rsynced to `results/fangs_r3d/20261208_r3dS1a/task_0` with its 81 zprof files.
-- **No drop at all:** DD 0, no negative step and no hyst hit. Id 93.9 / 160.8 / 311.5 / 439.1 mA/mm at 0.25 / 0.45 / 1 / 2 V.
-- **Against the R references at p 0.00625:** S1-1/N0 holds at 0.919 from 0.1 to 0.5 V, then falls slowly to 0.907 at 1 V and 0.778 at 2 V. The parallel-column curve ½(N0+B) instead steps 121.6 → 83.7 mA/mm at 0.40-0.425 V.
-- **f_eff** is about 0.08 at 0.45 V, which is the pre-fall conductance offset only, against 0.5 for parallel columns (hypothesis H1 in the table above); it is about 0.22 at 2 V.
-- **z profiles at y 0.55 µm:** the struck half stays depleted but not pinched off (n2DEG 6.0e18 at the struck wall against 1.8e19 at the clean wall at 2 V) and stays cold (Te 300 K against 332 K on the clean wall).
-- **Inference:** at W 0.25 the clean neighbour holds the struck half below its switching point, as H2 (current spreading) predicts.
-- The full checked read waits for the other four tasks: S1-5 (54639707_4, the p 0.0016 bracket of S1-1) and the W 1 tasks S1-2 to S1-4 (54639708_1-3).
+### Stage 1 (checked read, Dec 9)
+
+**Sources.** 54639707 (S1-1, S1-5) and 54639708 (S1-2 to S1-4), every task's log checked (Sweep); read by workflow wf_d2964947-5d7 (an analyst and a skeptic recompute; 28 claims confirmed, 4 corrected; progress.md 2026-12-09 22:39). All numbers are model output: FANGS 3D slice on rectangles with reflecting walls, Vg +1 V, Vd 0-2 V, p 0.00625 unless stated, read against the R references at the same p (table under Sweep). A strike over z 0..W/2 is a row of stripes of width W with period 2W. **Figure:** `figures/rad3d/stage1.png` (`analysis/plot_r3dStage1.py`): (a) Id-Vd of S1-1, S1-5 and S1-2 with N0, B and ½(N0 + B); (b) f_eff of S1-1, S1-5, S1-2 and S1-3; (c) S1-3 against the 0.40 eV references and their mean; (d) S1-4 against B, B′, ½(B + B′) and N0, retry intervals marked; (e) n2DEG z profiles at Vd 1 V (0.5 V dashed); (f) trap fill at x 0.008 µm at 1 V. Hatching marks the unconverged current after a fall.
+
+**Full-width R references.** B falls at onset 0.375 / 0.381 V and v50 0.412 / 0.405 V, DD 89.9 / 91.0 mA/mm (p 0.00625 / 0.0016); its quotable depth is 2.96-4.42 dec (T-R, upper bounds at p 0.00078). The 0.40 eV strike falls at onset 0.425 V, v50 0.484 V, DD 105.9 (p 0.00625), a steep but shallow fall (0.61-1.17 dec, T-R upper bounds at p 0.00078). The parallel-column (PC) curves step: ½(N0 + B) 37.94 mA/mm at 0.40-0.425 V (p 0.00625) and 41.03 at 0.394-0.4125 V (p 0.0016); ½(0.40 eV no-strike + strike) 39.8 at 0.45-0.50 V; ½(B + B′) 38.9 at 0.40-0.425 V, then B′'s half at 0.675-0.825 V (a protocol size).
+
+**Per task.** Id/N0 is against the no-strike reference at the same p (band 3e17 at 0.40 eV for S1-3). f_eff is drawn only where Id_N0 − Id_full ≥ 20 mA/mm (from 0.15 V for B, 0.225 V for S1-3). The soft switch is a kink, not a fall: a local minimum of the slope ratio dId/dVd(3D) / dId/dVd(N0) (value in brackets), together with a jump in the peak TeTrap.
+
+| Task | Id/N0 at 0.5 / 1 / 2 V | f_eff before the reference onset | f_eff just after the full-width fall | f_eff at 2 V | DD (mA/mm) | Soft switch Vd | Peak Te first > 450 K |
+|---|---|---|---|---|---|---|---|
+| S1-1 (B half, W 0.25) | 0.919 / 0.907 / 0.778 | 0.217-0.259 | 0.081 | 0.222 | 0 | 1.10 V (0.61) | 1.075 V |
+| S1-5 (S1-1 at p 0.0016) | 0.919 / 0.907 / 0.779 | 0.208-0.259 | 0.081 | 0.221 | 0 | 1.081 V (0.55) | 1.069 V |
+| S1-2 (B half, W 1) | 0.900 / 0.826 / 0.769 | 0.261-0.305 | 0.098 | 0.231 | 0 | 0.75 V (0.27) | 0.70-0.75 V |
+| S1-3 (0.40 eV half, W 1) | 0.907 / 0.775 / 0.587 | 0.301-0.355 | 0.096-0.098 | 0.422 | 0 | 0.775 V (0.16) | 0.70-0.75 V |
+| S1-4 (B and B′, W 1) | 0.75-0.78 before the fall; about 0.08-0.11 after it | – | – | – | one fall, size not quoted | fall: onset 0.525 V, v50 0.628 V | – |
+
+- **No fall in four tasks:** S1-1, S1-5, S1-2 and S1-3 have DD 0 and no hyst episode on the native or the 0.1 V grid to 2 V; every native step rises.
+- **Before the fall** f_eff is well below 0.5 and not constant: it falls steadily toward the reference onset and follows the ratio of low-field conductance deficits ((1 − Id/N0)/(1 − Id_full/N0) at 0.1 V is 0.26 / 0.31 / 0.37 for S1-1 / S1-2 / S1-3).
+- **Just after the full-width fall** Id_full ≈ 0, so f_eff = 1 − Id/N0 is only the 8-10% conductance offset. Id is 1.80-1.84× the PC curve at 0.45-0.5 V, and there is no step where the PC curve steps 38-41 mA/mm.
+- **After that f_eff climbs with Vd.** S1-3's climbs almost linearly (0.098 / 0.227 / 0.321 / 0.422 at 0.5 / 1 / 1.5 / 2 V), and its current nearly stops rising at 1.5-2 V (300.9 → 311.0 mA/mm). S1-3's post-fall f_eff uses the unconverged recovery of the 0.40 eV reference, which adds about ±0.02 at 2 V.
+- The global slope-ratio minima lie near 1.9-2 V (S1-1 0.31, S1-5 0.30, S1-3 0.033), where the 3D current saturates more than N0's. That the kink is the struck pocket switching is inference: the y 0.55 cut cannot see B's pocket.
+
+**Step bracket (S1-1 at p 0.00625 against S1-5 at p 0.0016).** Id agrees within 0.194% to 2 V (0.001% up to 0.75 V, 0.053% at 1 V, 0.107% at 1.5 V); f_eff within 0.006 (at 0.40 V, inside B's fall) and 0.001 elsewhere; both have DD 0 and no hyst episode; the soft switch is at 1.075 / 1.069 V (first Vd with peak Te above 450 K). The zprofs on the 0.05 V grid from 0.25 to 2 V agree within 0.59% in n2DEG, 0.37% in trap fill and 0.06% in Te at the cut. So **the no-fall result at W 0.25 is step-converged** across two halvings of p. The W 1 tasks have no p bracket; that they are converged too is inference (a W 1 bracket, S1-2 at p 0.0016, would cost about 320 CPU-h).
+
+**W trend (S1-1 at W 0.25 against S1-2 at W 1).**
+- S1-2/S1-1 in Id: 0.98 up to 0.5 V, 0.95 at 0.75 V, 0.91 at 1 V, 0.95 at 1.5 V, 0.99 at 2 V. Id/N0 up to 0.5 V is 0.900-0.904 at W 1 against 0.917-0.919 at W 0.25.
+- f_eff(W 1) − f_eff(W 0.25) is +0.009 to +0.082 at every common Vd, largest at 0.95-1 V (0.174 against 0.093 at 1 V).
+- The soft switch moves from about 1.1 V at W 0.25 to 0.75 V at W 1; the full-width fall is at 0.375-0.41 V (onset to v50).
+- **Caveat:** the W trend is confounded with the z spacing away from the edge (at most 52 nm at W 0.25, 177 nm at W 1), and S2-7 (halved z) has not run.
+- **Inference:** at larger W the switch should move toward about 0.4 V and its step toward the PC size (about 38 mA/mm at p 0.00625, 41-42 at fine p). Nothing beyond W 1 has run.
+
+**S1-4 (B over z 0..W/2, B′ over W/2..W, W 1): one fall, not two.**
+- **The fall:** from 145.84 mA/mm at 0.525 V to a floor of 27.6 at 0.875 V, v50 0.628 V; one hyst episode per grid (native 0.525-0.725 V, 0.1 V sub-grid 0.5-0.9 V); unimodal, largest single step at 0.600 → 0.625 V. There is no step at 0.40-0.425 V, where ½(B + B′) steps 38.9 (S1-4/PC 1.85-1.86 at 0.425-0.475 V), and no separate second step.
+- **Timing:** onset and v50 are 0.15 / 0.11 V earlier than B′ alone (0.675 / 0.736 V) and 0.15 / 0.22 V later than B alone. B′'s onset is p-stable on T (0.700-0.706 V).
+- **Size:** not quoted. It is the B′ half's fall, a protocol number; p was also locally 0.003125 in 0.675-0.7 V (a recovered bisection).
+- **Before the fall** S1-4/N0 is 0.75-0.78 (0.727 at 0.525 V), and S1-4 is 0.90-0.93 of B′ alone. **After it** (unconverged, single p, to 2 V) S1-4/N0 is about 0.08-0.11, about 2× the PC curve (S1-4/PC 2.0 at 0.8-0.875 V, 1.7 at 1 V); at 2 V S1-4 is 42.1 mA/mm, against 34.3 for ½(B + B′) and 68.6 for B′ alone. These levels inherit B′'s non-convergence (on T, B′'s Id at 2 V is 33 / 115 / 154 mA/mm at p 0.025 / 0.00625 / 0.0016).
+- **Which half pinches at the y 0.55 cut:** the B′ half. Its wall n2DEG falls 1.58e19 / 1.28e19 / 3.83e18 / 5.87e17 / 2.9e15 cm⁻³ at 0.525 / 0.6 / 0.65 / 0.7 / 1 V (9.8e16 at 2 V), with |Ey| 385-502 kV/cm there. The pinch edge sits 40-75 nm inside the B′ half (at 1 V, n relative to the B wall is 0.83 at W/2, 0.53 at z 0.539 µm and 0.022 at z 0.574 µm). The B half is not pinched: it is mildly depleted within 75 nm of the edge (0.88-0.94 of its wall value at 1 V), and its wall n dips 6.5% at 0.525-0.6 V and recovers to 98% of rest by 2 V, unlike S1-2's struck wall, which falls monotonically to 83% of rest. The return toward rest is weak indirect evidence that B's half carries little current at the cut after the fall (inference).
+- **Switching at the cut starts at the edge:** the first barrier trap fill appears at z = W/2 to W/2 + 39 nm (5.5e17 → 1.9e18 cm⁻³ at 0.65 V, 3.6e18 at 0.7 V), while the B′ wall keeps its rest fill until 0.75 V and reaches 3.2e18 only by 1.5-2 V (inference: current crowding at the edge).
+- **What the cut cannot decide:** whether B's half switches, since the cut lies 50 nm on the source side of B's centre (and 65 nm on the drain side of B′'s); which half carries S1-4's current after the fall; and where the hot spot is. Stripe currents or a zprof at y 0.60 would decide it (decision K). S1-4 has no p bracket, and the p dependence of its fall is open.
+
+**z profiles at y 0.55** (struck-wall over clean-wall n2DEG):
+
+| Case | Rest | 0.25 V | 0.5 V | 0.75 V | 1 V | 2 V |
+|---|---|---|---|---|---|---|
+| S1-1 | 0.366 | 0.363 | 0.358 | 0.352 | 0.346 | 0.333 |
+| S1-2 | 0.365 | 0.362 | 0.355 | 0.342 | 0.318 | 0.345 |
+| S1-3 | 0.130 | 0.115 | 0.075 | 0.022 | 0.009 | 0.024 |
+
+- **The B half (S1-1, S1-2)**, cut 50 nm on the source side of B's centre (Gaussian y-factor 0.249 there): depleted about 2.7× against the clean half already at rest, barely changing with Vd, and cold (struck wall ≤ 302 K, clean wall 331-332 K at 2 V).
+- **The 0.40 eV half (S1-3)**, cut at the strike centre: it pinches progressively, from ×7.7 at rest to about ×110 at 1 V, and stays cold (≤ 312 K); at 2 V the lowest n sits 74 nm inside the struck half, not at its wall. The total current shows no fall.
+- **Barrier trap fill (x 0.008 µm) at the current-carrying wall rises:** S1-1 5.29e17 → 9.10e17 cm⁻³ at 2 V, S1-2 9.02e17, S1-3 9.86e17 → 2.3e18. Inference: hot-electron capture in the half that carries the crowded current, which is why f_eff keeps rising with Vd. S1-4's B′ wall (3.2e18 at 2 V) is different: it is the pinched, switched half.
+- **Edge transition (n2DEG 10-90%):** 83-88 nm for B (S1-1, S1-2, 0.25-1 V; 50% point 5-6 nm past W/2 into the clean half) and 82-87 nm for the 0.40 eV strike (up to 1 V; 50% point moving from +9 to +19 nm), against 77 nm for the damage erf (σz 30 nm). In S1-3 at 1 V a weak tail of 2-4% depletion reaches 0.13-0.2 µm past the edge.
+  - **Mesh caveat:** the n2DEG crossings fall in the 23 nm and 35 nm cells next to the edge, not the 15 nm cells, so the 6-11 nm excess over the erf is smaller than a cell and the width is resolved only to about ±15-20 nm (inference). At this cut the depletion follows the damage edge and does not spread ≫ 30 nm past it.
+- **zprof caveats:** zprof_y is 0.55 µm in all five tasks (the port-spec default would have been the strike-centre y plus one file per extra strike y), so the cut misses B's pocket (B at y 0.60; in 2D, F1 at Vg −2 V on T put B's switching cells at y 0.61-0.625, not yet cut at Vg +1 V on R) and lies 65 nm from B′ (y 0.485); only the 0.40 eV strike is cut at its centre. S1-5's `%.2f` file names collide (201 files for 321 Vd), so only its 0.05 V grid is used. The device hot spot is off the cut: peak TeTrap at y 0.55 stays at 332-393 K in S1-1 to S1-3 (1107 K in S1-4).
+
+**Te caveat.** Peak Te in 3D is not converged in p: S1-1 against S1-5 differ by a ratio of 0.80-1.20 over 1.1-2 V, crossing 1 eight times, and S1-1 alone jumps up to 185 K between steps. Quote it only as **of order 1-2×10³ K after the soft switch** (S1-4 runs hotter after its fall; no value quoted), with the Vd where it first exceeds 450 K (table above).
+
+**Hypotheses (Vg +1 V, R).**
+- **H0 (3D equals 2D):** rests on G3, already passed (z-uniform 3D equals FANGS 2D on rectangles to the printed digit at W 0.25; W 1 = W 0.25 was checked pre-irradiation only). Stage 1 has no z-uniform case and does not retest it.
+- **H1 (parallel columns): rejected at W 0.25 and W 1.** f_eff is 0.08-0.10 just after the full-width fall and 0.21-0.36 before it, against 0.5; Id is 1.80-1.84× the PC curve at 0.45-0.5 V; there is no step where the PC curve steps 38-41 mA/mm.
+- **H2 (current spreading): supported.** f_eff < f, f_eff rises with W, and the struck stripe only soft-switches, at 0.75 V at W 1 and about 1.1 V at W 0.25, against 0.375-0.41 V at full width. That the clean neighbour holds the pocket below its ~0.5 V threshold is inference.
+- **H3 (sideways spreading): not seen to 2 V at the y 0.55 cut** (not "rejected"). f_eff never exceeds f to 2 V, and the edge transition stays within about one damage width. But S1-3's f_eff climbs about +0.2 per V from 1 V to 0.42 at 2 V and would reach 0.5 near 2.4 V if the trend continued (extrapolation, inference); the cut misses B's centre, the edge is resolved only by 23-35 nm cells, and S2-7 has not run.
+- **H4 (staircase): not seen at W 1.** S1-4 gives one whole-width fall between the two 2D onsets. Inference: either W 1 is not large next to λ_z, or the staggered pair blocks the width jointly. S1-4 was a coupling test, not a full H4 test.
+- **H5 (the 2D maps carry over, weighted by f_eff): untested.** f_eff is not a constant weight (0.08 → 0.42 with Vd), and half-width strikes give soft switches, not falls (inference: the 2D fall map does not carry over as falls).
+- **Nov 19 prior** (plain rods, old FP box; a half-width rod acted almost like no rod, an f_eff analogue of (885 − 876)/(885 − 758) = 0.07 at 4 V): stage 1 is **consistent** with it for the accepted model's dense field-scaled strikes (f_eff 0.08-0.23 for half of B).
+
+**Implication (inference).** With no sideways mechanism, a struck fraction f can lower the total current by at most about −log10(1 − f) (parallel columns; 0.3 dec at f 0.5), and current spreading makes the loss smaller. So the target's ~3 dec collapse at 0.4-0.5 V ([[project-goal]]) needs collapsing damage that blocks essentially every z path, more than 99.9% of the width. That takes width-spanning or overlapping strikes, strikes that tile the width at nearby y (S1-4 shows complementary halves can block the whole width, but its fall is late and shallow at Vg +1 V), or a sideways mechanism this model lacks. Within this model the 2D strike therefore stands for damage continuous along the gate width, not a single track; the strikes-first framing has to say so (decision L).
+
+**Open after stage 1:** W > 1 (J2, not chosen) and f > 0.5 (r3dS2: f 0.75 / 0.9 / 0.95); Vd > 2 V, where S1-3's f_eff is still rising (K); Vg −2 V in 3D (about 100 CPU-h per W 1 task, once a case falls at Vg +1 V); z convergence (S2-7, K) and a p bracket at W 1; the p dependence of S1-4's fall (S1-4 at p 0.0016 would cost about 370 CPU-h); which half carries S1-4's current after the fall (K, strike-centre zprof).
 
 ## First steps (done)
 
-Branch r3d written and merged (c7e7486, Dec 5); batch A Dec 5; port spec sent (to HEMTRAD-FANGS on Dec 7); S0-3 passed Dec 7; batch B submitted Dec 7; the p series run and read Dec 7; the 2D batch (convBatch, r3dBatchQ) submitted Dec 7 and read Dec 8; the re-targeted stage 1 approved and submitted Dec 8 (54639707, 54639708; S1-1 completed the same day), with the 2D scale and Vg −2 V checks (convChk 54639674, r3dChkQ 54639706; read Dec 8) and their 2D follow-ups (convFol 54680029, r3dFolQ 54680074; read Dec 8).
+Branch r3d written and merged (c7e7486, Dec 5); batch A Dec 5; port spec sent (to HEMTRAD-FANGS on Dec 7); S0-3 passed Dec 7; batch B submitted Dec 7; the p series run and read Dec 7; the 2D batch (convBatch, r3dBatchQ) submitted Dec 7 and read Dec 8; the re-targeted stage 1 approved and submitted Dec 8 (54639707, 54639708), completed Dec 9 and read the same day (wf_d2964947-5d7), with the 2D scale and Vg −2 V checks (convChk 54639674, r3dChkQ 54639706; read Dec 8) and their 2D follow-ups (convFol 54680029, r3dFolQ 54680074; read Dec 8).
 
-Related: [[p-convergence]] (the converged-limit tables of the p series and the 2D batch), [[fangs-port-spec]] (what FANGS must build, levers, output contract, gates), [[3d-plan]] (FLOOXS 3D support, the brick-gradient fix, the Nov 12-18 runs), [[step-search-28v]], [[step-mechanism]], [[damage-region-map]], [[critical-strike]], [[damage-model]], [[levers]], [[mesh]], [[flooxs-builds]], [[stress-library]], [[hpg-workflow]].
+Related: [[p-convergence]] (the converged-limit tables of the p series and the 2D batch), [[fangs-port-spec]] (what FANGS must build, levers, output contract, gates), [[3d-plan]] (FLOOXS 3D support, the brick-gradient fix, the Nov 12-18 runs), [[current-status]], [[project-goal]], [[step-search-28v]], [[step-mechanism]], [[damage-region-map]], [[critical-strike]], [[damage-model]], [[levers]], [[mesh]], [[flooxs-builds]], [[stress-library]], [[hpg-workflow]].

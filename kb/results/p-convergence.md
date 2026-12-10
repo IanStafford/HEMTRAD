@@ -1,8 +1,8 @@
 ---
 title: Converged sweep protocol (p-convergence of the collapse)
 tags: [results, numerics, rad-model]
-date: 2026-12-08
-source: progress.md 2026-12-07 and 2026-12-08 10:09; vdStep 54545785, pConv 54551690, FANGS r3dPquad 54551704, convBatch 54566907, FANGS r3dBatchQ 54567288; references costLeanLoad 54341307, r3dG1 54379369, r3dMap 54373873, fpFixScale28 52354341/52385669, fpFixScale28b 52585664, fxFsMeshLoad 54018786; checked reads wf_7c4d286d-d93 (Dec 7) and wf_accb8cb6-87c (Dec 8, every number recomputed by a skeptic); analysis/plot_pConv.py (6f99397); Ian's decisions and the queued checks, progress.md 2026-12-08 10:13-10:19 (`sweeps/params_convChk.txt` ddd2913; stage 1 54639707 / 54639708); the Dec 8 checks (progress.md 2026-12-08 12:06-14:04) convChk 54639674 (T), FANGS r3dChkQ 54639706 (R), convExp 54642442, convExpChk 54654341 (T), FANGS r3dExpQ 54654646 (R), read in the checked read wf_d4a010bb-b7c (Dec 8, every number recomputed by a skeptic); analysis/plot_convChk.py (bb55868); decisions D / E / F asked 2026-12-08 14:04 and answered 14:06 (D1, E1, F1), runs convFol 54680029 (T) and FANGS r3dFolQ 54680074 (R) submitted 14:08 and done 15:09 / 15:27, read in the checked reads wf_08f657c3-1f0 (F1) and wf_4a96d3d6-497 (D1 / E1) (progress.md 2026-12-08 15:32 and 15:45); analysis/plot_vgm2Cuts.py (53d13fb) and analysis/plot_convFol.py (ce6e509); decisions G / H / I asked 15:46 and answered 15:48 (G1, H1, I1; progress.md)
+date: 2026-12-09
+source: progress.md 2026-12-07 and 2026-12-08 10:09; vdStep 54545785, pConv 54551690, FANGS r3dPquad 54551704, convBatch 54566907, FANGS r3dBatchQ 54567288; references costLeanLoad 54341307, r3dG1 54379369, r3dMap 54373873, fpFixScale28 52354341/52385669, fpFixScale28b 52585664, fxFsMeshLoad 54018786; checked reads wf_7c4d286d-d93 (Dec 7) and wf_accb8cb6-87c (Dec 8, every number recomputed by a skeptic); analysis/plot_pConv.py (6f99397); Ian's decisions and the queued checks, progress.md 2026-12-08 10:13-10:19 (`sweeps/params_convChk.txt` ddd2913; stage 1 54639707 / 54639708); the Dec 8 checks (progress.md 2026-12-08 12:06-14:04) convChk 54639674 (T), FANGS r3dChkQ 54639706 (R), convExp 54642442, convExpChk 54654341 (T), FANGS r3dExpQ 54654646 (R), read in the checked read wf_d4a010bb-b7c (Dec 8, every number recomputed by a skeptic); analysis/plot_convChk.py (bb55868); decisions D / E / F asked 2026-12-08 14:04 and answered 14:06 (D1, E1, F1), runs convFol 54680029 (T) and FANGS r3dFolQ 54680074 (R) submitted 14:08 and done 15:09 / 15:27, read in the checked reads wf_08f657c3-1f0 (F1) and wf_4a96d3d6-497 (D1 / E1) (progress.md 2026-12-08 15:32 and 15:45); analysis/plot_vgm2Cuts.py (53d13fb) and analysis/plot_convFol.py (ce6e509); decisions G / H / I asked 15:46 and answered 15:48 (G1, H1, I1; progress.md); 3D stage 1 status from the checked read wf_d2964947-5d7 (progress.md 2026-12-09 22:39)
 ---
 # Converged sweep protocol: p-convergence of the collapse
 
@@ -68,7 +68,7 @@ Model output only. Curves are cut at 4 V (the map runs at 2 V). p 0.0031, 0.0016
   - (B) 3D stage 1 as planned: five tasks at Vg +1 V to 2 V, p 0.00625, with one step bracket at p 0.0016.
   - (C) A converged check at Vg −2 V on T and R.
 - **Done (Dec 8, logs clean):** convChk 54639674 (T), r3dChkQ 54639706 (R), convExpChk 54654341 (T) and r3dExpQ 54654646 (R), read in the checked read wf_d4a010bb-b7c. r3dChkQ task 2 has 3 normal RETRY bisections after its collapse.
-- **Stage 1 (54639707 / 54639708, 3D):** S1-1 is done. First look (unverified): no drop at W 0.25 (f_eff about 0.08 at 0.45 V, against 0.5 for parallel columns). The other four tasks are still running.
+- **Stage 1 (54639707 / 54639708, 3D): done and read Dec 9** (checked read wf_d2964947-5d7; Vg +1 V, R, p 0.00625 unless stated; [[3d-strike-sweep]]). No half-width strike falls: B over half of W 0.25 and W 1 and the 0.40 eV strike over half of W 1 give DD 0 to 2 V, and the W 0.25 result is step-converged (S1-5 at p 0.0016 within 0.194% of S1-1). f_eff is 0.08-0.10 just after the full-width fall, against 0.5 for parallel columns. Ian chose stage 2 on Dec 9 (J1 coverage and tiling, all K extras, L1; [[3d-strike-sweep]]).
 - **Decided (Ian, 2026-12-08 14:06; section 11):** D1, E1 and F1, from the read's decisions D (depth at Vg −2 V), E (band-only route) and F (recovery after the fall). A1 stays. E1 (band 1.25e18 as the band-only alternative) is superseded by G1.
 - **Done and read (Dec 8):** convFol 54680029 (T, 4 tasks, 15:09) and FANGS r3dFolQ 54680074 (R, 3 tasks, 15:27), all 7 logs clean: SiN B at Vg −2 V at p 0.00078 to 2 V (D1); HighK 1.25e18 at Vg +1 V and SiN 1.25e18 at Vg −2 V, p 0.0016 (E1); the vdCuts diagnostic of B at Vg −2 V, T only (F1). Checked reads wf_08f657c3-1f0 (F1) and wf_4a96d3d6-497 (D1 / E1); figures `figures/rad/fpfix/vgm2_cuts.png` and `figures/rad/fpfix/convfol.png`.
 - **Decided (Ian, 2026-12-08 15:48; section 11):**
@@ -581,7 +581,7 @@ Source: progress.md 2026-12-08 10:13. Ian approved the sbatch for (A)-(C).
   - references at p 0.00625 (0.025 V steps): SiN and HighK pre; no-strike SiN 2e17, SiN 3e17 at 0.40 eV and HighK 2e17.
 - **Not chosen:** A2 (refit the band to 1.5e18 now), A3 alone (check first, then decide), B2 (swap the B′ partner), B3 (all of stage 1 at p 0.0016). The finer-p map runs and the missing R references were not run either; they stay open (below).
 
-### Jobs run for the decisions (Dec 8, all done except stage 1)
+### Jobs run for the decisions (Dec 8; all done, stage 1 on Dec 9)
 
 All logs were checked before the read: `RADIV DONE` at 4 V, no `GAVE UP`, no non-RETRY `failed` lines, no Tcl errors and no cores. They were read in the checked read wf_d4a010bb-b7c (Dec 8 14:03; a skeptic recomputed every number: 86 claims confirmed, 23 corrected, 3 refuted, 1 unverifiable, no conclusion changed).
 - **convChk 54639674:** FLOOXS, T, 14 tasks, `sweeps/params_convChk.txt` (ddd2913), `results/20261208_convChk`. Done Dec 8 12:06: all tasks COMPLETED in 3-106 min, with no RETRY lines.
@@ -598,7 +598,7 @@ All logs were checked before the read: `RADIV DONE` at 4 V, no `GAVE UP`, no non
 - **Stage 1 (FANGS 3D):** `params/r3dS1.csv`, STRUMPACK, 8 CPU, LOAD_FAST, fill_iters 4, Vd 0-2 V at Vg +1 V, a 15 nm z line at W/2, zprof at y 0.55 µm as in G3.
   - 54639707 (`20261208_r3dS1a`, 32 GB): task 0 = S1-1, task 4 = S1-5.
   - 54639708 (`20261208_r3dS1b`, 64 GB): tasks 1-3 = S1-2, S1-3, S1-4.
-  - S1-1 is done (3:47 h, RADIV DONE, task check clean). First look (unverified, progress.md 15:28): no drop at all at W 0.25 (DD 0); f_eff, the switched fraction, is about 0.08 at 0.45 V against 0.5 for parallel columns. The other four tasks are still running; the checked read of stage 1 waits for them ([[3d-strike-sweep]]).
+  - All five tasks reached `RADIV DONE` at 2 V (finished Dec 9; 431 CPU-h). Every task's log was checked: only S1-4 retried (three recovered bisections). Read with the checked read wf_d2964947-5d7 (progress.md 2026-12-09 22:39); results in [[3d-strike-sweep]].
 
 ### Decided (Ian, 2026-12-08 14:06): D1, E1 and F1
 
@@ -622,7 +622,7 @@ Asked at 14:04 (progress.md) from the Dec 8 checked read; Ian chose the recommen
 - Logs: all 7 tasks clean (RADIV DONE at Vd_max; no RETRY, GAVE UP, failed lines, errors, NaN or cores). Each new comparison changes one lever against an earlier run, and F1 reproduces convChk task 6 bit for bit to 2 V.
 - Read in the checked reads wf_08f657c3-1f0 (F1; section 12) and wf_4a96d3d6-497 (D1 / E1; sections 8 and 12).
 
-**Waiting on:** stage 1 (S1-2 to S1-5), read with a checked read after every task's logs are checked.
+Stage 1 (S1-1 to S1-5) finished and was read with a checked read on Dec 9 ([[3d-strike-sweep]]).
 
 ### Decided (Ian, 2026-12-08 15:48): G1, H1 and I1
 
@@ -646,7 +646,7 @@ Asked at 15:46 (in session and by push) from the F1 and D1 / E1 reads; Ian chose
 - **Recovery after the fall** (both biases): the model sags further after the fall, then recovers about 1 dec/V (B at Vg −2 V, T, 0.975 / 1.016 dec/V over 1-2 V at p 0.0016 / 0.00078, unconverged), growing as p → 0, against the target's slight creep. F1 explains it (section 12), and by Ian's decision I1 it is a stated model limitation, not a parameter to tune. Not run: depth cuts to locate the conduction path (I2).
 - **Scale-check follow-ups:** HighK 1.25e18 (Vg +1 V) and SiN 1.25e18 at Vg −2 V are done (E1, sections 8 and 12). With the band-only route closed (G1), 1e18 at p 0.00078, a band 1.1-1.2e18 scan and a band scan at Vg −2 V (G3) are not run. The first post-fall knock-backs coincide with the fill front opening a new 5 nm cell (F1, section 12); whether the sawtooth is physical is untested.
 - **Vg −2 V follow-ups:** B at p 0.00078 is done (D1); by H1 there is no further p refinement (p 0.00039, H2, not run). A damage level between the 0.40 eV strike and B is not run.
-- **3D at the target bias:** that strikes set the onset inside the window is a 2D, z-uniform result. The only 3D result so far (S1-1, Vg +1 V, B half-width at W 0.25, first look) does not collapse at all, so the 3D outcome at Vg −2 V is open (inference).
+- **3D at the target bias:** that strikes set the onset inside the window is a 2D, z-uniform result. In 3D stage 1 (Vg +1 V, R, read Dec 9; [[3d-strike-sweep]]) no half-width strike falls; 3D has not run at Vg −2 V, so the 3D outcome at the target bias is open (inference).
 - **Mechanism test.** The `fillRelax`-at-fixed-p test of the mechanism was not run.
 - **Untested at converged p:** HighK B and HighK m = 2 above 4 V, HighK m = 2 at Vg −2 V, and the late fs5 drops.
 

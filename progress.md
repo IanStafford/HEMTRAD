@@ -3097,3 +3097,16 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
     - the 0.40 eV no-strike case to 4 V at p 0.00625 (BQ/7 stops at 2 V).
   - **Cost:** about 600 CPU-h. Most tasks take about 15 h of wall time; S1-3x takes about 30 h.
 - **Asked Ian:** the tiling partner, the S2-7 case, and the approval and routing. FANGS runs normally go through HEMTRAD-FANGS, which Ian is using for other work right now.
+
+### 2026-12-09 23:31 — Ian's follow-up choices; r3dS2 approved, extended by Ian, and sent to HEMTRAD-FANGS
+- **Ian chose:**
+  - the tiling partner y 0.485 at 2.4e18 (full-width onset on T at p 0.00625 is 0.375 V, the same as B);
+  - S2-7 on S1-1 (W 0.25), which makes the W 0.25 no-fall result converged in both step and z;
+  - "Approve; send to FANGS now".
+- **Ian added S2-c95:** B over 95% of W 1, set up as the f 0.75 and f 0.9 tasks, "in case 90% still doesn't collapse". Its edge is 50 nm from the wall, so I asked HEMTRAD-FANGS to keep the 15 nm z spacing from the edge to the wall and to report back if the mesh can't place it.
+- **Batch r3dS2, about 700 CPU-h, sent to HEMTRAD-FANGS** (spec plus addendum; it queues behind Ian's current work there):
+  - 3D: S2-c75, S2-c90, S2-c95, S2-tile, S1-3x (to 4 V), S2-7 (S1-1 with halved z).
+  - 2D R references: the partner at p 0.00625 and 0.0016; B′, B+B′ and the 0.40 eV no-strike at p 0.0016; the 0.40 eV no-strike to 4 V at p 0.00625.
+  - FANGS zprof change: a list of y values and collision-free file names, off by default.
+- **KB:** updated from the stage-1 read (workflow wf_60286c57-c16: two writers and a checker; links and YAML clean) and with these decisions. Files: 3d-strike-sweep, current-status, rad-model, model-caveats, run-cost, analysis-scripts, index, p-convergence, step-search-28v, fangs-port-spec, critical-strike. The private plan.md records the stage-1 read and L1.
+- **Waiting on:** job IDs and the task map from HEMTRAD-FANGS.

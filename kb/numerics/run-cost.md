@@ -1,8 +1,8 @@
 ---
 title: Where 2D run time goes
 tags: [numerics, cost, solver, hpg]
-date: 2026-12-08
-source: workflow wf_18f7084b-168 (4 read-only investigations of 3,882 HPG SLURM logs and sacct since 2026-09-01, a synthesis, a red-team recount); node partitions checked with sinfo 2026-12-05; small-p and 3D costs from the batch read of 2026-12-08 (workflow wf_accb8cb6-87c); the Dec 8 jobs (stage 1 54639707 / 54639708, convChk 54639674, r3dChkQ 54639706) from progress.md 2026-12-08 10:17-10:19
+date: 2026-12-09
+source: workflow wf_18f7084b-168 (4 read-only investigations of 3,882 HPG SLURM logs and sacct since 2026-09-01, a synthesis, a red-team recount); node partitions checked with sinfo 2026-12-05; small-p and 3D costs from the batch read of 2026-12-08 (workflow wf_accb8cb6-87c); the Dec 8 jobs (convChk 54639674, r3dChkQ 54639706) from progress.md 2026-12-08 10:17-10:19; measured stage-1 3D cost (54639707 / 54639708) from the checked read wf_d2964947-5d7 (run.json wall times, NEWTON sums) and the sacct MaxRSS logged in progress.md 2026-12-08 22:10 and 2026-12-09 17:06
 ---
 # Where 2D run time goes (2026-12-05)
 
@@ -118,9 +118,9 @@ All the test runs were judged with `analysis/costCompare.py`, after their logs w
 
 All the load times above are at 0.1 V steps (p 0.025). Smaller steps cost more Newton iterations (next section).
 
-## Cost of small p and of 3D (2026-12-08)
+## Cost of small p and of 3D (2026-12-08; 3D stage 1 measured 2026-12-09)
 
-From the batch read of 2026-12-08 ([[p-convergence]]). p = `Vd_step` / `fillIters`, with `fillIters` 4. R = FANGS 2D on rectangles (`init_2d=quad`, equal to the 3D slice). Strike B = y 0.60, 3.2e18; B′ = y 0.485, 1.6e18; the 0.40 eV strike = band 3e17, trap 0.40 eV, strike at y 0.55.
+From the batch read of 2026-12-08 ([[p-convergence]]) and the stage-1 read of 2026-12-09. p = `Vd_step` / `fillIters`, with `fillIters` 4. R = FANGS 2D on rectangles (`init_2d=quad`, equal to the 3D slice). Strike B = y 0.60, 3.2e18; B′ = y 0.485, 1.6e18; the 0.40 eV strike = band 3e17, trap 0.40 eV, strike at y 0.55.
 
 **Newton iterations to 2 V on R** (summed NEWTON lines of the r3dPquad 54551704 and r3dBatchQ 54567288 logs):
 
@@ -137,21 +137,29 @@ From the batch read of 2026-12-08 ([[p-convergence]]). p = `Vd_step` / `fillIter
 - A collapse costs more than a smooth curve at the same p: B 4466 against N0 1970 at p 0.0016.
 
 **3D (FANGS, c3d, STRUMPACK on 8 CPUs):**
-- About 10.7 s per Newton iteration at W 0.25 and 25 s at W 1. Memory: about 18 GB at W 0.25 and 36 GB at W 1.
-- Batch B (G3, to 4 V at p 0.025): W 0.25 pre 36 min, N0 1.5 h, N1 2.1 h; W 1 pre 1.7 h ([[3d-strike-sweep]]).
-- 3D needed about as many iterations as 2D R in the one case compared (W 0.25 N1 at p 0.025: 707 against 706). Stage-1 costs are therefore estimated from the 2D R counts (inference).
+- Batch B (G3, to 4 V at p 0.025): about 10.7 s per Newton iteration at W 0.25 and 25 s at W 1; memory about 18 GB at W 0.25 and 36 GB at W 1. W 0.25 pre 36 min, N0 1.5 h, N1 2.1 h; W 1 pre 1.7 h ([[3d-strike-sweep]]).
+- 3D needed about as many iterations as 2D R in the one case compared there (W 0.25 N1 at p 0.025: 707 against 706).
 
-**Re-targeted stage 1 (decision B, approved by Ian on 2026-12-08 and submitted; [[3d-strike-sweep]]):**
-- Tasks, all to 2 V at Vg +1, at p 0.00625 except S1-5: S1-1 B half-width at W 0.25; S1-2 B half-width at W 1; S1-3 the 0.40 eV strike half-width at W 1; S1-4 B|B′ at W 1, as a coupling test only; S1-5 = S1-1 at p 0.0016 (the step bracket).
-- Jobs (FANGS 3D, STRUMPACK, 8 CPU, LOAD_FAST, fill_iters 4; started about 10:20-10:26 on Dec 8 and still running at 14:08, about 3.8 h in, with no retries):
-  - 54639707 (`20261208_r3dS1a`, 32 GB): task 0 = S1-1, task 4 = S1-5;
-  - 54639708 (`20261208_r3dS1b`, 64 GB): tasks 1-3 = S1-2, S1-3, S1-4.
-- Estimate: about 200-370 CPU-h, or 560 or less with a 50% bisection margin. The longest task takes about 13 h. The measured cost will come from these two jobs.
-- Not chosen: all of stage 1 at p 0.0016 (B3), estimated at about 500-860 CPU-h (scaled, inference).
+**Stage 1, measured (decision B; 54639707 and 54639708, Dec 8-9; FANGS 3D, STRUMPACK, 8 CPU, LOAD_FAST, fill_iters 4; all to 2 V at Vg +1 V; [[3d-strike-sweep]]).** Wall time from run.json (the slurm logs print none), CPU-h = wall × 8, Newton iterations summed from the logs; MaxRSS from sacct as logged in progress.md (the read could not re-check it from the rsynced files).
+
+| Task | Case | W (µm) | p | Wall (h) | CPU-h | Newton iterations | s / iteration | MaxRSS |
+|---|---|---|---|---|---|---|---|---|
+| S1-1 (54639707_0) | B over half | 0.25 | 0.00625 | 3.78 | 30 | 1358 | 10.0 | not logged |
+| S1-5 (54639707_4) | B over half | 0.25 | 0.0016 | 11.70 | 94 | 4227 | 10.0 | 18.7 GB |
+| S1-2 (54639708_1) | B over half | 1 | 0.00625 | 12.75 | 102 | 1513 | 30.3 | 39.2 GB |
+| S1-3 (54639708_2) | 0.40 eV strike over half | 1 | 0.00625 | 10.77 | 86 | 1341 | 28.9 | 40.3 GB |
+| S1-4 (54639708_3) | B \| B′ | 1 | 0.00625 | 14.86 | 119 | 1837 | 29.1 | 41.4 GB |
+
+- **Stage 1 used 431 CPU-h (53.9 h × 8), against the Dec 8 estimate of 200-370 CPU-h** (560 or less with a 50% bisection margin, so inside the margin). The longest task, S1-4, took 14.9 h against the 13 h estimated.
+- **W 1 ran 29-30 s per iteration, against the 25 s assumed** (from batch B), at 39-41 GB (asked 64 GB); W 0.25 ran 10.0 s, as assumed.
+- **Iterations:** the half-width tasks stayed within about 5% of the full-strike 2D R count at the same p (S1-1 1358 and S1-5 4227 against B 1436 and 4466; S1-2 1513 against 1436; S1-3 1341 against the 0.40 eV strike's 1287), so the W 1 tasks ran just above the top of their 2D-based ranges. S1-4 took 1837, 29% above full-width B+B′ (1419), with three bisected intervals (8 fill passes each instead of 4).
+- **p 0.0016 costs 3.1× p 0.00625** in 3D (S1-5 against S1-1: 4227 against 1358 iterations, same s per iteration).
+- **Scaled from these (inference; the options of Ian's pending decisions J and K, [[current-status]]):** one W 1 task to 2 V about 90-120 CPU-h; W 0.5 about 10 h / 80 CPU-h, W 2 about 23 h / 180 CPU-h (96 GB ask), W 4 about 29 h / 230 CPU-h; S1-3 to 4 V about 220 CPU-h; S2-7 (halved z) about 60 h at 144 s per iteration, 160 GB ask, near the 4-day limit; a W 1 p bracket (S1-2 at p 0.0016) about 320 CPU-h.
+- Not run: all of stage 1 at p 0.0016 (B3, not chosen on Dec 8; estimated then at 500-860 CPU-h).
 
 **2D (planning estimates from the r3dPquad and r3dBatchQ timings, not measured wall times):**
 - a 2D task at p 0.0016 or 0.00078 costs about 3-15 CPU-h;
-- each missing R reference for stage 1 (B′, B+B′ and the 0.40 eV no-strike case at p 0.0016, to 2 V) costs about 2 CPU-h. These were not chosen on Dec 8 and stay open items.
+- each missing R reference for stage 1 (B′, B+B′ and the 0.40 eV no-strike case at p 0.0016, to 2 V) costs about 2 CPU-h, about 6 for the three. They were not chosen on Dec 8 and are now one of the extras of Ian's pending decision K.
 - **Measured Dec 8 small-p 2D wall times** (logs clean, to 4 V unless stated):
   - convChk 54639674 (FLOOXS T, 14 tasks): 3-106 min per task. The Vg −2 V collapses at p 0.0016 took about 49 min (SiN B and the 0.40 eV strike), HighK B 34 min.
   - r3dChkQ 54639706 (FANGS R, 17 tasks): 4 min to 3.2 h. The p 0.00078 scale tasks (SiN 1.25e18 and 1.5e18) took 3.2 h each, and the Vg −2 V SiN B at p 0.0016 took 2.2 h.
