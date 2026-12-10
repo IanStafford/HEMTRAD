@@ -3074,3 +3074,26 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - **K, extras:** any of zprof at the strike-centre y with fixed file names; the missing R references at p 0.0016; S1-3 to 4 V; S2-7.
   - **L, paper framing:** L1 hold until stage 2; L2 adopt the width-continuous wording now.
 - **KB update** from this read is running (workflow wf_60286c57-c16).
+
+### 2026-12-09 23:29 — Ian's decisions J1, K (all), L1; batch details proposed for approval
+- **J1:** stage 2 tests coverage and tiling at W 1.
+- **K:** Ian answered "Not sure, try all", so all four extras are in:
+  - zprof at the strike-centre y with collision-free file names;
+  - the missing R references at p 0.0016 (B′, B+B′, 0.40 eV no-strike);
+  - S1-3 to 4 V;
+  - S2-7 (halved z).
+- **L1:** the paper framing is held until stage 2.
+- **Proposed batch r3dS2.** FANGS, Vg +1 V, p 0.00625, settings as S1-2 unless stated; each 3D task writes zprof at every strike-centre y and at 0.55.
+  - **3D at W 1, to Vd 2 V:**
+    - S2-c75: B over 75% of the width.
+    - S2-c90: B over 90% of the width.
+    - S2-tile: B over 0..W/2 and a partner strike that collapses at full width over W/2..W.
+  - **3D, other:**
+    - S1-3x: S1-3 rerun to 4 V.
+    - S2-7: halved z on the conclusion case.
+  - **2D R references (about 2 CPU-h each):**
+    - the partner at full width, at p 0.00625 and 0.0016;
+    - B′, B+B′ and the 0.40 eV no-strike case at p 0.0016;
+    - the 0.40 eV no-strike case to 4 V at p 0.00625 (BQ/7 stops at 2 V).
+  - **Cost:** about 600 CPU-h. Most tasks take about 15 h of wall time; S1-3x takes about 30 h.
+- **Asked Ian:** the tiling partner, the S2-7 case, and the approval and routing. FANGS runs normally go through HEMTRAD-FANGS, which Ian is using for other work right now.
