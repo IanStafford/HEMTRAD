@@ -3133,3 +3133,24 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - **Added (sent to HEMTRAD-FANGS):** S2-7b, S1-1 with every z spacing halved: about 17 planes, no cell above about 26 nm, starting from mesh_z "0.125 0.0075" with wall spacing about 0.026. About +70 CPU-h.
 - With S1-1 these give a 3-point z series (9 / 13 / ~17 planes) for the W 0.25 no-fall result.
 - **Waiting on:** S2-7b's job ID and plane list from HEMTRAD-FANGS.
+
+### 2026-12-10 13:58 — r3dS2: 11 of 12 tasks finished, first look (unverified); HPG maintenance Dec 15-17
+- **HPG maintenance:** Tue Dec 15 05:00 to Thu Dec 17 23:59 (`scontrol show reservation`). A job whose time limit reaches past Dec 15 05:00 will not start, so a 2-day job has to start by Dec 13 05:00.
+- **Restart:** the workstation rebooted at 13:52 and dropped the HPG link, the waiter and tmux `fangs`. HPG is reconnected, HEMTRAD-FANGS is resumed, and a new waiter watches S1-3x.
+- **Logs:**
+  - 54968356 (c75, c90, c95, tile, S2-7) and 54968358 (six R references) are done and copied back. Every task reaches `RADIV DONE`; no cores.
+  - **S2-tile has `IDVD GAVE UP at Vd=1.3`** (Newton cycling in AlGaN Qfn), so its data stop at 1.275 V, well after its fall. c90 and c95 recovered from 3 and 1 failed retries.
+  - S1-3x (54968357_4) is running, at Vd 2.875 of 4 V after 14 h.
+  - **S2-7b was built but never submitted** (reboot); asked HEMTRAD-FANGS to submit it.
+- **First look (model, Vg +1 V, p 0.00625; N0 = no strike):**
+
+| Case | Peak → fall | Id/N0 at 2 V |
+|---|---|---|
+| 50% (S1-2) | no fall | 0.769 |
+| 75% (c75) | 163.8 at 0.550 V, drops 17 mA/mm | 0.426 |
+| 90% (c90) | 122.8 at 0.475 V, drops 51 | 0.159 |
+| 95% (c95) | 106.9 at 0.425 V, drops 78 (0.56 dec) | 0.060 |
+| tile | 107.0 at 0.425 V, 4.6 mA/mm at 1.275 V (1.37 dec) | – |
+
+  - z mesh: S2-7 (13 planes) is within 0.5% of S1-1 (9 planes) to 2 V.
+- **Next:** the stage-2 checked read is running; S1-3x and S2-7b are added when they finish.
