@@ -3183,3 +3183,11 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - **Decisions for Ian (asked now):**
   - **M, 3D at Vg −2 V before the Dec 15 shutdown**, all to Vd 1 V, under 7 h each: M1 half, 95%, tile and an overlapping tile (about 200 CPU-h); M2 the two tiles only (about 105); M3 none.
   - **L, paper framing** (held until this read): L2 adopt "damage that spans the width with no clean gap, not one ion track"; or keep holding.
+
+### 2026-12-10 14:17 — Ian's decisions M1 and L2; r3dS3 (3D at Vg −2 V) sent to HEMTRAD-FANGS
+- **M1:** the full set at Vg −2 V before the shutdown, to Vd 1 V, p 0.00625, about 200 CPU-h in all. Sent to HEMTRAD-FANGS to build and submit; no job ID yet.
+  - 3D: B over 50% (S3-half) and 95% (S3-c95) of W 1; the touching tile (S3-tile); an overlapping tile (S3-tileov).
+  - S3-tileov overlaps the two strikes by 2σz on each side of z 0.5 (B to 0.56, y 0.485 at 2.4e18 from 0.44), so at every z at least one strike is at about 98% strength or more.
+  - 2D: the partner at full width at Vg −2 V. N0 and B at −2 V exist (r3dChkQ 14 and 6).
+  - With a 1-day limit the tasks have to start by Dec 14 05:00.
+- **L2:** the paper says the 2D strike stands for overlapping or width-spanning damage with no clean gap, not one ion track. S2-7b, the z check on the W 0.25 case, is still running.
