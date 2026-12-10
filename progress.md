@@ -3125,5 +3125,5 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - c75: 15 planes.
   - c90: 13 planes, 3 strictly inside 0.9..1.0.
   - c95: z_spacing_at_width was set to 0.0125 for this row only (Ian saw it), giving 14 planes and gaps of 13.7 nm or less between the edge and the wall.
-  - **S2-7: 13 planes, not about 17.** Spacing grades geometrically from 6.9 nm at the edge to 43 nm at the walls, against 15.4 to 51.9 nm in S1-1. Every spacing in the struck half is halved, but the wall cells are only 17% smaller, so this is mostly an edge refinement. Asked Ian whether to add a second task that halves every spacing.
+  - **S2-7: 13 planes, not about 17.** Spacing grades geometrically from 6.9 nm at the edge to 43 nm at the walls, against 15.4 to 51.9 nm in S1-1. The edge spacing is halved (15.4 → 6.9 nm), but the cells toward the walls are only 17-30% smaller, so this is mostly an edge refinement. Asked Ian whether to add a second task that halves every spacing.
 - **Waiting on:** a background waiter (5 min polls). HEMTRAD-FANGS reports each job's task check.
