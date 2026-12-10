@@ -3154,3 +3154,9 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 
   - z mesh: S2-7 (13 planes) is within 0.5% of S1-1 (9 planes) to 2 V.
 - **Next:** the stage-2 checked read is running; S1-3x and S2-7b are added when they finish.
+
+### 2026-12-10 14:00 — S2-7b submitted (55121350)
+- **S2-7b = 55121350** (task 6; HEMTRAD-FANGS, Ian confirmed there), in `fangs-r3d/runs/20261210_r3dS2c`, with 8 CPU, 64 GB and a 1-day limit, so it ends before the Dec 15 maintenance.
+- **Mesh:** 17 z planes, cells 26.8 nm at the walls to 7.7 nm at the edge (S1-1: 9 planes, 51.9 to 15.4 nm). That is S1-1 halved to within a few nm, so it stays as submitted.
+- HEMTRAD-FANGS's own check of 54968356 and 54968358 agrees with mine (S2-tile gave up at 1.3 V; the rest are clean).
+- **Running:** S1-3x (54968357_4) and S2-7b. **Open with Ian:** whether to run c95 and the tile at Vg −2 V before Dec 15.
