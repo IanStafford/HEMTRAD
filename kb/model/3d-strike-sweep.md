@@ -226,10 +226,21 @@ Stage 1 was read on Dec 9 (Results so far); Ian chose stage 2 the same day (J1 a
 | S2-c95 | B over z 0..0.95 (added by Ian on Dec 9, in case 90% still does not fall; the edge is 50 nm from the wall, so the z mesh must keep 15 nm spacing to the wall) | 1 | 2 | does 95% coverage bring a fall back? | N0, B |
 | S2-tile | B over 0..W/2, y 0.485 at 2.4e18 over W/2..W | 1 | 2 | do two full-width-collapsing strikes with matched onsets, tiling the width, give a deep collapse? | ½(B + partner), the partner (R) |
 | S1-3x | S1-3 continued | 1 | 4 | does f_eff pass 0.5 above 2 V (H3)? | 0.40 eV no-strike to 4 V, 0.40 eV strike (R) |
-| S2-7 | S1-1 with every z spacing halved (about 17 planes against 9) | 0.25 | 2 | z convergence of the no-fall result (S1-1 is already step-converged) | S1-1 |
+| S2-7 | S1-1 with the edge spacing halved: 13 planes, 6.9 nm at the edge to 43 nm at the walls (S1-1: 9 planes, 15.4-51.9 nm); mostly an edge refinement | 0.25 | 2 | z convergence of the no-fall result (S1-1 is already step-converged) | S1-1 |
+| S2-7b | S1-1 with every z spacing halved (about 17 planes, no cell above about 26 nm; added by Ian on Dec 9) | 0.25 | 2 | the third point of the z series 9 / 13 / ~17 planes | S1-1, S2-7 |
 | R refs | partner y 0.485 at 2.4e18 at p 0.00625 and 0.0016; B′, B+B′ and the 0.40 eV no-strike at p 0.0016; the 0.40 eV no-strike at p 0.00625 to 4 V | 2D | 2 or 4 | references; about 2 CPU-h each | |
 
-Total about 700 CPU-h with S2-c95. Memory asks: 64 GB per 3D task (stage 1 used 39-41 GB at W 1 and about 18 GB at W 0.25).
+Total about 770 CPU-h with S2-c95 and S2-7b. **Submitted Dec 9 by HEMTRAD-FANGS (Ian confirmed there):**
+- 54968356 (r3dS2a: tasks 0 c75, 1 c90, 2 c95, 3 tile, 5 S2-7);
+- 54968357 (r3dS2b: task 4 S1-3x);
+- 54968358 (r3dS2q: tasks 0-1 the partner at p 0.00625 / 0.0016; 2 B′, 3 B+B′ and 4 the 0.40 eV no-strike at p 0.0016; 5 the 0.40 eV no-strike to 4 V).
+
+All three are in `fangs-r3d/runs/20261209_r3dS2{a,b,q}`. S2-7b had no job ID yet at this writing.
+- **FANGS:** zprof change commit 2774496; tables 9cbb660.
+- **z planes:**
+  - c75: 15.
+  - c90: 13, with 3 inside 0.9..1.0.
+  - c95: 14. z_spacing_at_width was set to 0.0125 for this row only, so the gaps between the edge and the wall are 13.7 nm or less; the strike is unchanged. Memory asks: 64 GB per 3D task (stage 1 used 39-41 GB at W 1 and about 18 GB at W 0.25).
 
 **Stage 3** (optional, only if stages 1-2 point to it): plain strikes, the other strike law.
 - Settings from the plain-strike pack: band 6e17, trap 0.40 eV, 7e18 at y 0.8 µm, σ 40 nm.
