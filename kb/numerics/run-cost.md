@@ -1,8 +1,8 @@
 ---
 title: Where 2D run time goes
 tags: [numerics, cost, solver, hpg]
-date: 2026-12-10
-source: workflow wf_18f7084b-168 (4 read-only investigations of 3,882 HPG SLURM logs and sacct since 2026-09-01, a synthesis, a red-team recount); node partitions checked with sinfo 2026-12-05; small-p and 3D costs from the batch read of 2026-12-08 (workflow wf_accb8cb6-87c); the Dec 8 jobs (convChk 54639674, r3dChkQ 54639706) from progress.md 2026-12-08 10:17-10:19; measured stage-1 3D cost (54639707 / 54639708) from the checked read wf_d2964947-5d7 (run.json wall times, NEWTON sums) and the sacct MaxRSS logged in progress.md 2026-12-08 22:10 and 2026-12-09 17:06; measured stage-2 3D cost (54968356 / 54968358) from the checked read wf_055b6a20-be9
+date: 2026-12-12
+source: workflow wf_18f7084b-168 (4 read-only investigations of 3,882 HPG SLURM logs and sacct since 2026-09-01, a synthesis, a red-team recount); node partitions checked with sinfo 2026-12-05; small-p and 3D costs from the batch read of 2026-12-08 (workflow wf_accb8cb6-87c); the Dec 8 jobs (convChk 54639674, r3dChkQ 54639706) from progress.md 2026-12-08 10:17-10:19; measured stage-1 3D cost (54639707 / 54639708) from the checked read wf_d2964947-5d7 (run.json wall times, NEWTON sums) and the sacct MaxRSS logged in progress.md 2026-12-08 22:10 and 2026-12-09 17:06; measured stage-2 3D cost (54968356 / 54968358) from the checked read wf_055b6a20-be9; measured stage-3 3D cost (r3dS3a 55131181, r3dS3q 55131182, S1-3x 54968357_4, S2-7b 55121350_6) from the checked read wf_b6f2cb36-4f8 (`results/fangs_r3d/reads/s3read/final_s3.md`, Q1), with the MaxRSS values and the S3-tileov rerun 55425473_3 from progress.md 2026-12-12 08:46-11:04
 ---
 # Where 2D run time goes (2026-12-05)
 
@@ -118,7 +118,7 @@ All the test runs were judged with `analysis/costCompare.py`, after their logs w
 
 All the load times above are at 0.1 V steps (p 0.025). Smaller steps cost more Newton iterations (next section).
 
-## Cost of small p and of 3D (2026-12-08; 3D stages 1 and 2 measured 2026-12-09 and 12-10)
+## Cost of small p and of 3D (2026-12-08; 3D stages 1, 2 and 3 measured 2026-12-09, 12-10 and 12-12)
 
 From the batch read of 2026-12-08 ([[p-convergence]]) and the stage-1 read of 2026-12-09. p = `Vd_step` / `fillIters`, with `fillIters` 4. R = FANGS 2D on rectangles (`init_2d=quad`, equal to the 3D slice). Strike B = y 0.60, 3.2e18; B′ = y 0.485, 1.6e18; the 0.40 eV strike = band 3e17, trap 0.40 eV, strike at y 0.55.
 
@@ -154,7 +154,7 @@ From the batch read of 2026-12-08 ([[p-convergence]]) and the stage-1 read of 20
 - **W 1 ran 29-30 s per iteration, against the 25 s assumed** (from batch B), at 39-41 GB (asked 64 GB); W 0.25 ran 10.0 s, as assumed.
 - **Iterations:** the half-width tasks stayed within about 5% of the full-strike 2D R count at the same p (S1-1 1358 and S1-5 4227 against B 1436 and 4466; S1-2 1513 against 1436; S1-3 1341 against the 0.40 eV strike's 1287), so the W 1 tasks ran just above the top of their 2D-based ranges. S1-4 took 1837, 29% above full-width B+B′ (1419), with three bisected intervals (8 fill passes each instead of 4).
 - **p 0.0016 costs 3.1× p 0.00625** in 3D (S1-5 against S1-1: 4227 against 1358 iterations, same s per iteration).
-- **Scaled from these (inference; not run):** W 0.5 about 10 h / 80 CPU-h, W 2 about 23 h / 180 CPU-h (96 GB ask), W 4 about 29 h / 230 CPU-h; a W 1 p bracket (S1-2 at p 0.0016) about 320 CPU-h. S1-3 to 4 V (S1-3x 54968357_4, estimated 220 CPU-h) is running.
+- **Scaled from these (inference; not run):** W 0.5 about 10 h / 80 CPU-h, W 2 about 23 h / 180 CPU-h (96 GB ask), W 4 about 29 h / 230 CPU-h; a W 1 p bracket (S1-2 at p 0.0016) about 320 CPU-h. S1-3 to 4 V (S1-3x 54968357_4) was estimated at 220 CPU-h and used 151.2 (stage 3, below).
 - Not run: all of stage 1 at p 0.0016 (B3, not chosen on Dec 8; estimated then at 500-860 CPU-h).
 
 **Stage 2, measured (r3dS2a 54968356 and r3dS2q 54968358, Dec 9-10; as stage 1, to 2 V; [[3d-strike-sweep]]):**
@@ -168,9 +168,27 @@ From the batch read of 2026-12-08 ([[p-convergence]]) and the stage-1 read of 20
 | S2-7 (_5) | B over half, finer z edge | 0.25 | 13 | 7.15 | 57.2 |
 | six R references (54968358_0-5) | 2D, 4 CPU | – | – | 0.2-0.95 each | 13.1 in all |
 
-- **r3dS2a 431.0 CPU-h plus r3dS2q 13.1** (that stage 1 also totals 431 is a coincidence). S1-3x and S2-7b (55121350) are still running.
+- **r3dS2a 431.0 CPU-h plus r3dS2q 13.1** (that stage 1 also totals 431 is a coincidence). The stage-2 leftovers S1-3x and S2-7b ran with stage 3 and are listed in its table (below), but are booked to stage 2 (698 CPU-h in all).
 - **A W 1 task to 2 V costs 86-119 CPU-h** (stages 1 and 2, 10.8-14.9 h). At W 0.25, 13 z planes (S2-7) cost 1.9× the 9 planes of S1-1 (57.2 against 30 CPU-h).
-- **Vg −2 V to 1 V (r3dS3, submitted Dec 10):** about 45-52 CPU-h and under 7 h per W 1 task (inference, assuming it costs the same as +1 V); the overlapping tile, with 23 z planes, about 16 h and 70-75 GiB (inference from memory going as about planes^1.5 and time per iteration as planes^2).
+
+**Stage 3, measured (r3dS3a 55131181 and r3dS3q 55131182, Dec 10-11, with the stage-2 leftovers S1-3x 54968357_4 and S2-7b 55121350_6; as stage 1; [[3d-strike-sweep]]).** The r3dS3a tasks are at Vg −2 V to Vd 1 V, W 1, p 0.00625; the 2D partner reference (r3dS3q) runs to 2 V. Wall time from run.json (S3-tileov: its UTC start subtracted from the oom_kill time, which is logged in local time), CPU-h = wall × 8, Newton iterations summed from the logs. MaxRSS is not in the rsynced files; the two values below are from sacct as logged in progress.md.
+
+| Task | Case | W (µm) | z planes; edge / wall cell (nm) | Wall (h) | CPU-h | Newton iterations | s / iteration | Data to | MaxRSS |
+|---|---|---|---|---|---|---|---|---|---|
+| S3-half (55131181_0) | B over half, Vg −2 V | 1 | 15; 15.5 / 177 | 4.04 | 32.3 | 502 | 29.0 | 1 V | not logged |
+| S3-c95 (_1) | B over 0.95, Vg −2 V | 1 | 14; 13.7-14.4 / 313 (z 0) and 11.4 (z W) | 5.30 | 42.4 | 756 | 25.2 | 1 V | not logged |
+| S3-tile (_2) | B and the partner, half each (touching), Vg −2 V | 1 | 15; 15.5 / 177 | 9.23 | 73.8 | 1253 | 26.5 | 1 V | not logged |
+| S3-tileov (_3) | B to z 0.56, the partner from 0.44 (overlapping), Vg −2 V | 1 | 23; 15 / 152 | 6.74 to the kill | 53.9 | 352 (321 to 0.425 V) | 68.9 | 0.425 V, partial | 63.5 GiB, killed at 64 GB |
+| the partner at Vg −2 V (55131182_0) | 2D R, 4 CPU | – | – | 0.25 | 1.0 | 1376 | – | 2 V | – |
+| S1-3x (54968357_4) | the 0.40 eV strike over half, Vg +1 V | 1 | 15; 15.5 / 177 | 18.89 | 151.2 | 2622 | 25.9 | 4 V | not logged |
+| S2-7b (55121350_6) | B over half, every z spacing of S1-1 halved, Vg +1 V | 0.25 | 17; 7.7 / 26.8 | 12.86 | 102.9 | 1292 | 35.8 | 2 V | 45.7 GB |
+
+- **r3dS3a used 202.4 CPU-h and r3dS3q 1.0 (203.4 for stage 3); the stage-2 late runs S1-3x and S2-7b used 151.2 and 102.9, bringing stage 2 to 698.** M1 was estimated at about 200 CPU-h in all; with the S3-tileov rerun (about 200-215 CPU-h) it comes to about 400-420 (inference).
+- **Against the Dec 10 estimate** (about 45-52 CPU-h and under 7 h per W 1 task, assuming Vg −2 V to 1 V costs as much as +1 V): S3-half (32.3 CPU-h, 4.0 h) and S3-c95 (42.4, 5.3 h) came in under it. S3-tile took 73.8 CPU-h and 9.2 h (1253 iterations, against 502 for S3-half and 756 for S3-c95). It had six failed retries (four of them 50-iteration Qfn limit cycles) and two bisected intervals that ran 16 fill passes each, which probably account for part of the excess (inference). S1-3x used 151.2 against the 220 estimated.
+- **The memory lesson: 23 z planes need more than 64 GB.** S3-tileov was killed OUT_OF_MEMORY at its 64 GB limit (MaxRSS 63.5 GiB) after 6.74 h, at the start of the 0.425 → 0.45 V solve. The 128 GB asked for on Dec 10 while it was pending was never applied before it started, so a resource change asked for on a pending task has to be checked as applied before it starts. Its memory grew during the run (inference: it died only after 6.7 h, and its rerun showed a MaxRSS of 42 GiB in its first solves), so a MaxRSS read early in a run understates the peak. **The rerun, 55425473_3, has 128 GB and a 2-day limit** (8 CPU, Vd to 1 V; started Dec 12 10:59); estimate about 24-27 h and 200-215 CPU-h.
+- **The scaling rules against the new points** (all on the same lean 2D cross-section, so z planes stand for mesh size):
+  - **Time per iteration as planes^2 fits.** S2-7b's 17 planes predict 10.0 × (17/9)² = 35.7 s from S1-1's 9 planes, against 35.8 measured. S3-tileov's 23 planes predict 26.5-29.0 × (23/15)² = 62-68 s from the 15-plane Vg −2 V tasks, against 68.9 measured. S3-c95's 14 planes predict 23-25 s, against 25.2.
+  - **MaxRSS as planes^1.5 fits roughly.** From S1-5 (9 planes, 18.7 GB) it predicts 40.2 GB at 15 planes (stage 1 measured 39.2-41.4) and 48.5 GB at 17 planes, against S2-7b's 45.7 (6% below; an exponent of about 1.4 fits). From the 15-plane 39.2-41.4 GB it predicts about 74-79 GB at 23 planes, above 64. S3-tileov's 63.5 GiB is the value at the kill, a lower bound, so it cannot test the rule; it agrees that 64 GB was too little. Since memory also grows during a run (above), the rule describes the peak only roughly (inference).
 
 **2D (planning estimates from the r3dPquad and r3dBatchQ timings, not measured wall times):**
 - a 2D task at p 0.0016 or 0.00078 costs about 3-15 CPU-h;

@@ -1,7 +1,7 @@
 ---
 title: HEMTRAD knowledge base
 tags: [moc]
-date: 2026-12-10
+date: 2026-12-12
 ---
 # HEMTRAD knowledge base
 
@@ -27,9 +27,9 @@ Second brain for the FLOOXS model of radiation effects in an AlGaN/GaN HEMT (HfO
 - [[damage-model]] — rad-era damage laws (E⁴ stress damage, plain and field-scaled strikes), which field each uses, the fixed-contact rescaling, which runs used them
 - [[energy-balance]] — ETemp PDE, optional (`eTemp 1`); the local-field model (`eTemp 0`) is standard since 2026-10-16; thermo term parked
 - [[levers]] — every model/driver knob and its default
-- [[model-caveats]] — what the model leaves out or gets wrong, including what was and was not rerun on the fixed FP contact, the converged-protocol and element-type caveats, and the 3D caveats (Te not converged in p, where the z profiles cut, z mesh checked at W 0.25 only, the tile's unresolved seam)
+- [[model-caveats]] — what the model leaves out or gets wrong, including what was and was not rerun on the fixed FP contact, the converged-protocol and element-type caveats, and the 3D caveats (Te not converged in p, where the z profiles cut, z mesh checked at W 0.25 only, the tile's unresolved seam and single-node leak path, no Vg −2 V p bracket, touching and overlapping tiles on different z meshes)
 - [[3d-plan]] — 3D slice of the gate width: FLOOXS support, phases, the brick-gradient fix, results (Nov 12-18; parked, old FP box)
-- [[3d-strike-sweep]] — plan and results of the 3D strike sweep (Dec 5 on): partial-width, location, depth and multiple half-width strikes on FANGS, validation gates, cost, Ian's decisions; stages 1 and 2 read Dec 9 and 10 (Vg +1 V, rectangles, p 0.00625): a half-width strike does not fall; a fall comes back between 50 and 75% coverage (at most 0.56 dec at 95%, W 1 µm); two strikes tiling the width give one fall of more than a decade; parallel columns rejected, current spreading supported; S1-3x, S2-7b and the Vg −2 V set r3dS3 (decision M1) on HPG; paper wording decided (L2: width-spanning damage, not one track)
+- [[3d-strike-sweep]] — plan and results of the 3D strike sweep (Dec 5 on): partial-width, location, depth and multiple half-width strikes on FANGS, validation gates, cost, Ian's decisions; stages 1 and 2 read Dec 9 and 10 (Vg +1 V, rectangles, p 0.00625): a half-width strike does not fall; a fall comes back between 50 and 75% coverage (at most 0.56 dec at 95%, W 1 µm); two strikes tiling the width give one fall of more than a decade; parallel columns rejected, current spreading supported; stage 3 read Dec 12 (Vg −2 V to 1 V, decision M1): half coverage gives no fall, 95% falls at most 0.54 dec, two strikes at different y that together cover the width fall once, about a decade; S1-3x no fall to 4 V; S2-7b: the W 0.25 no-fall is z-converged to about 0.3% in Id (not inside the pinch; W 1 untested in z); the overlapping tile is being rerun (55425473_3); paper wording decided (L2: width-spanning damage, not one track)
 - [[fangs-port-spec]] — what the HEMTRAD-FANGS agent builds so FANGS runs the accepted 2D model in 3D (Dec 5): every lever with its value and source, the c3d mesh and z rule, the C1 strike entry, the FP box, the 2D-to-3D stress copy, the bias protocol, the output file contract (IdVd, z profiles; stripe currents skipped for now, Ian Dec 7), HPG-home runs, gates S0-3 / G2a / G2b / G3 and the lean-mesh FLOOXS references (54341307); its open points settled on Dec 5
 
 ## FLOOXS (the simulator, `~/flooxs`)
@@ -44,7 +44,7 @@ Second brain for the FLOOXS model of radiation effects in an AlGaN/GaN HEMT (HfO
 - [[flooxs-gotchas]] — FLOOXS behaviours that bite
 - [[munmap-crash]] — root cause of the old crash
 - [[retry-bisection]] — catch + store/restore + Vd bisection
-- [[run-cost]] — where 2D run time goes (Dec 5): mesh size, Milan vs Rome nodes, FillStep, failed solves at iterLimit 300, Vd range; what each is needed for; tests C1-C6 and their results (iterLimit 50 + retryDepth 3, lean mesh, adaptive stress step pass; threads, fillIters 3, updateLimit 2e-3 do not); the decided defaults; the cost of small p and the measured 3D cost (stage 1 431 CPU-h; stage 2 431.0 + 13.1 so far; 86-119 CPU-h per W 1 task to 2 V)
+- [[run-cost]] — where 2D run time goes (Dec 5): mesh size, Milan vs Rome nodes, FillStep, failed solves at iterLimit 300, Vd range; what each is needed for; tests C1-C6 and their results (iterLimit 50 + retryDepth 3, lean mesh, adaptive stress step pass; threads, fillIters 3, updateLimit 2e-3 do not); the decided defaults; the cost of small p and the measured 3D cost (stage 1 431 CPU-h; stage 2 698 (431.0 + 13.1, plus S1-3x 151.2 and S2-7b 102.9); stage 3 202.4 + 1.0 so far; 86-119 CPU-h per W 1 task to 2 V; time per iteration about planes², and 23 z planes need more than 64 GB)
 - [[te-ramp]] — the stall fix at the runaway
 
 ## Workflow and tools
