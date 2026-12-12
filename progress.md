@@ -3219,3 +3219,16 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - S1-3x: no fall to 4 V. f_eff levels off at 0.485-0.487 at 2.5-4 V, still below f = 0.5.
   - S2-7b (17 planes): no fall, within 0.88% of S1-1 and 0.31% of S2-7.
 - **Ian's decision:** rerun S3-tileov to 1 V with 128 GB and a 2-day limit, about 23 h and about 185 CPU-h. It has to start by Sun Dec 13 05:00. Sent to HEMTRAD-FANGS to submit.
+
+### 2026-12-12 09:14 — stage 3 read (checked: workflow wf_b6f2cb36-4f8; 32 claims confirmed, 7 corrected, 2 refuted); the S3-tileov rerun is not submitted yet
+- **Conditions:** model output, rectangles (R), p 0.00625, W 1. The −2 V runs go to Vd 1 V. Figure: `figures/rad3d/stage3.png` (`analysis/plot_r3dStage3.py`). The read is in `results/fangs_r3d/reads/s3read/final_s3.md`.
+- **At Vg −2 V:**
+  - **Half coverage gives no fall.** Id/N0 is 0.91 at 0.1 V and 0.98 at 1 V.
+  - **95% coverage** falls by at most 0.54 dec: onset 0.500 V, v50 0.541 V, at the edge of the window, 0.075 V after B. The parallel-column limit of 1.08 dec holds, and H1 is rejected at −2 V too.
+  - **The touching tile** falls once: onset 0.400 V, v50 0.4705 V, inside the window, and about a decade down by 1 V (at most 1.11 dec, still falling).
+  - **The partner at full width falls at v50 0.337 V, before the window, and 0.125 V before B.** So the −2 V tile is a staggered pair, not a matched-onset test. At the target bias only full-width B is both deep and inside the window (inference).
+  - **S3-tileov is partial** (to 0.425 V) and on a 23-plane mesh, so "overlapping" damage is not yet tested.
+- **S1-3x:** no fall to 4 V. f_eff levels off at 0.484-0.487 from 2.75 V; H3 is undecided. The whole clean half loses 35% of its n2DEG and gains 2.3-3.1× trap fill, which is H3's signature, but the edge does not move.
+- **S2-7b:** the W 0.25 no-fall result is converged in z to about 0.3% in Id (9 / 13 / 17 planes).
+- **Paper (inference):** the −2 V set supports L2. Write "two strikes at different y that together cover the width fall once"; do not write "matched onsets" or "fall together". F8 should be coverage and tiling at −2 V against the parallel-column limit.
+- **Not submitted yet:** the S3-tileov rerun. HEMTRAD-FANGS (Ian's Konsole copy) has been stalled since 08:47, probably at a permission prompt. Its Dec 10 copy hit its 5-hour usage limit at 14:39 that day, which is why the 128 GB increase was never applied. The rerun must start by Sun Dec 13 05:00 with a 2-day limit; the estimate is 24-27 h.
