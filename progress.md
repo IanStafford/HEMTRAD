@@ -3232,3 +3232,13 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - **S2-7b:** the W 0.25 no-fall result is converged in z to about 0.3% in Id (9 / 13 / 17 planes).
 - **Paper (inference):** the −2 V set supports L2. Write "two strikes at different y that together cover the width fall once"; do not write "matched onsets" or "fall together". F8 should be coverage and tiling at −2 V against the parallel-column limit.
 - **Not submitted yet:** the S3-tileov rerun. HEMTRAD-FANGS (Ian's Konsole copy) has been stalled since 08:47, probably at a permission prompt. Its Dec 10 copy hit its 5-hour usage limit at 14:39 that day, which is why the 128 GB increase was never applied. The rerun must start by Sun Dec 13 05:00 with a 2-day limit; the estimate is 24-27 h.
+
+### 2026-12-12 11:00 — S3-tileov rerun submitted (55425473_3)
+- **Ian, in chat:** "Submit the overlapping-strike Vg -2 V rerun now, at 128 GB for 2 days as picked this morning." HEMTRAD-FANGS was still stalled and nothing had been submitted (queue empty), so this session submitted it with the FANGS tooling, unchanged.
+- **Job 55425473_3** (array index 3 = row 3 of `params/r3dS3a.csv`, S3-tileov_B_P_W1_vgm2_dv0.025, Vd to 1 V):
+  - run from fangs-r3d with `bin/sweep_hpg.sh decks/radIV.py params/r3dS3a.csv 20261212_r3dS3b --strumpack --cpus 8 --mem 128gb --time 2-00:00:00 --rows 3`;
+  - FANGS_PROJECT_SHA 350e370 exported, the same tree, build and table as 55131181;
+  - QOS ee1-b, hpg-default; output to `fangs-r3d/runs/20261212_r3dS3b`.
+- **State:** pending at submission, with the ee1 queue empty. It has to start by Sun Dec 13 05:00. A background waiter polls every 5 min.
+- HEMTRAD-FANGS has been told not to submit, cancel or change it.
+- **Next:** when it finishes, check the logs (OOM, `GAVE UP`, `RADIV DONE`, cores), rsync to `results/fangs_r3d/`, read touching against overlapping tiles at −2 V (the z meshes differ), and update stage3.png, the KB and plan.md F8.
