@@ -3242,3 +3242,4 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - **State:** pending at submission, with the ee1 queue empty. It has to start by Sun Dec 13 05:00. A background waiter polls every 5 min.
 - HEMTRAD-FANGS has been told not to submit, cancel or change it.
 - **Next:** when it finishes, check the logs (OOM, `GAVE UP`, `RADIV DONE`, cores), rsync to `results/fangs_r3d/`, read touching against overlapping tiles at −2 V (the z meshes differ), and update stage3.png, the KB and plan.md F8.
+- **11:04 — started.** 55425473_3 started at 10:59 on c0603a-s5, ahead of the Sun 05:00 deadline. At the first check it was in its first solves (MaxRSS 42 GiB, no errors). A background waiter polls every 5 min until it finishes; the estimate is about 24-27 h.
