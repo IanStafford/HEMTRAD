@@ -3203,3 +3203,19 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - KB updated from the stage-2 read (workflow wf_546adff1-ec8: a writer and a checker; links and YAML clean), then with M1, L2 and r3dS3.
 - `figures/rad3d/stage2.png` re-rendered: its header no longer calls S2-7b "not run".
 - **Waiting on:** S1-3x (54968357_4), S2-7b (55121350) and r3dS3 (55131181 / 55131182).
+
+### 2026-12-12 08:46 — r3dS3, S1-3x and S2-7b done (first look, unverified); S3-tileov ran out of memory; Ian chose a rerun
+- **Restart:** the workstation rebooted at 08:41. HPG reconnected (Duo approved) and HEMTRAD-FANGS resumed in tmux `fangs`.
+- **Logs:** S1-3x (54968357_4, 18.9 h), S2-7b (55121350_6, 12.9 h, 45.7 GB), S3-half / S3-c95 / S3-tile (55131181_0-2) and the −2 V partner reference (55131182_0) all reach `RADIV DONE` with no GAVE UP and no cores. S3-tile had 6 `RETRY … failed` bisections, all recovered.
+  - All copied to `results/fangs_r3d/{20261209_r3dS2b, 20261210_r3dS2c, 20261210_r3dS3a, 20261210_r3dS3q}`.
+- **S3-tileov (55131181_3) was killed OUT_OF_MEMORY** at 64 GB (MaxRSS 63.5 GiB) after 6.7 h, at Vd 0.425 V. The 128 GB increase was never applied before it started.
+- **First look (model, R, p 0.00625, W 1):**
+  - At Vg −2 V, to 1 V:
+    - half: no fall;
+    - c95: falls 66 mA/mm, v50 0.550 V, ≤ 0.54 dec;
+    - tile: one fall, v50 0.475 V, ≤ 1.11 dec by 1 V;
+    - tileov, before it was killed: 63.0 → 13.7 mA/mm at 0.375-0.425 V, steeper than the touching tile at the same Vd;
+    - full-width B at −2 V: onset 0.425, v50 0.475 V. The partner falls earlier at −2 V (v50 0.350 V), although its onset matches B's at +1 V.
+  - S1-3x: no fall to 4 V. f_eff levels off at 0.485-0.487 at 2.5-4 V, still below f = 0.5.
+  - S2-7b (17 planes): no fall, within 0.88% of S1-1 and 0.31% of S2-7.
+- **Ian's decision:** rerun S3-tileov to 1 V with 128 GB and a 2-day limit, about 23 h and about 185 CPU-h. It has to start by Sun Dec 13 05:00. Sent to HEMTRAD-FANGS to submit.
