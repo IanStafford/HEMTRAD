@@ -13,7 +13,8 @@
 #   vdAdapt 1 (default): adaptive drain ramp as radIV's stressAdapt (halve the step on a failure, double it after
 #             two successes, up to vdStep; give up below vdStep/2^retryDepth). 0 = fixed vdStep steps, bisected.
 #   noHoles 0 (default) | 1: radIV's stressNoHoles (Ian, 2026-10-26, for the off-state stress solve): Qfp frozen at
-#             +50 V above x = noHolesX (default 0.1 um), so there are no holes there
+#             +50 V above x = noHolesX (default 0.1 um), so there are no holes there. Does not work here: in a local
+#             test (2026-12-14) Qfp was still solved; the fpSlide sweep does not use it
 # No traps (trapEn 0) and no damage: this is the pre-irradiation device.
 # Writes <tag>_map.vtk (struct vtk: DevPsi, Elec, Hole, MatID, ...) at the last converged bias and
 # <tag>_summary.txt; prints "FPSLIDE DONE" or "FPSLIDE GAVE UP".

@@ -3276,3 +3276,21 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - `figures/rad3d/stage3.png` (`plot_r3dStage3.py`) now draws the completed rerun (panels b and d) with 15 against 23 z planes stated.
   - KB notes changed: 3d-strike-sweep, current-status, rad-model, model-caveats, run-cost, analysis-scripts, index.
   - The private plan's abstract overlap clause, F8 row and decisions now follow L3 (backup plan.md.bak-20261214a).
+
+### 2026-12-14 11:55 — fpSlide array done; field-plate GIFs delivered
+- **55675568 finished at 11:33:** all 42 tasks COMPLETED. Every log was checked: no cores, OOM, time-outs or Tcl errors (the `.err` files hold only the module line). Copied to `results/20261214_fpSlide/` without cores.
+- **35 of 42 reached Vd 28 V (`FPSLIDE DONE`, `ok 1`).**
+- **The other 7 are all grounded plates with the left edge at y ≥ 1.5 µm (tasks 26, 28, …, 38).** Each prints `FPSLIDE GAVE UP` at Vd 13.13-13.27 V after bisecting to 0.008 V steps.
+  - **What the profiles show (y0 1.5 at 13.13 V, and 2.7):** the 2DEG under the plate is pinching off, while the 2DEG between the gate's depletion edge (~1.0 µm) and the plate is still full. One step further, that stretch has no path to either contact, and Newton runs away in Qfn and Qfp.
+  - Floating plates follow the channel and never pinch it off, so all of them reached 28 V.
+- **Lever regression passed:** `dev_lever` (fpY0 0.285, fpLen 0.44) has the same mesh as `dev_default`, with DevPsi and Qfn within 1e-4 V. The off-state Id (~1e-7 mA/mm) is not resolved.
+- **`analysis/plot_fpSlide.py` fixed:**
+  - DevPsi is −V in this deck (the gate at −10 V sits 10 above the grounded plate), so the floating potential's sign was wrong. It is now DevPsi(grounded) − DevPsi(floating), and E = +∇DevPsi.
+  - An `ok 0` run is drawn as a grey placeholder that names the Vd it reached, and it is left out of the ratio and the peak plot.
+  - The static figure now shows y0 0.3, 0.7 and 1.1 µm.
+- **Delivered to Ian (SendUserFile):** `figures/fpslide/fpslide_{grounded,floating,side_by_side,diff}.gif` and `fpslide_diff.png`; the numbers are in `fpslide_frames.csv`.
+  - **Source side (y0 ≤ −0.3):** no effect. The peak is 0.415 MV/cm at y 0.575 µm, the T-gate head's drain edge.
+  - **Grounded:** 0.447 over the gate (y0 0.1), 0.406 at the device's own place (0.3), and lowest at y0 0.9 with 0.268 (−35%). It splits the drop into two peaks, the second (~0.22) at the plate's drain edge.
+  - **Floating:** it settles at −2.7 V near the source, −9.9 V over the gate, 0 V near y0 0.5, +21.1 V at 1.1 and +27.6 V near the drain. It helps only at the head edge (y0 0.3: 0.319, below grounded) and gives 0.43-0.44 in the drift region.
+- **KB:** new [[fp-slide]]; entries for the fpY0/fpLen/fpSpac/fpFloat levers and the fpSlide driver (levers, drivers); the fpSlide failure markers (sweep-pattern); the plot_fpSlide row with counts 78 scripts and 61 cli() (analysis-scripts); index and current-status. The `noHoles` comment in `drivers/fpSlide.tcl` now says it does not work.
+- **Waiting on Ian:** what to do about the 7 near-drain grounded frames (question sent). HPG is down from Dec 15 05:00 to Dec 17 23:59.

@@ -67,6 +67,17 @@ Trap-free transfer curve for [[calibration]] against `data/rfDeviceHFO2_Experime
 
 Trap-free HighK vs SiN field check (2026-10-16), a port of `archive/static_mobility/fieldPlateTest.tcl` with the field mobility. Vg ramps to -2 V, then Vd 0.5-20 V in 0.5 V steps with bisection. Levers: `deviceDeck`, `tag` (highk), `mobModel`, `eTemp`, `dampValue` 0.05, `retryDepth` 5, and `hotEb` 1.0 / `hotTau` 1e-14 for the local-field Te column only (`trapEn` forced 0). Writes `fp_<tag>.csv` (Vd, Id mA/mm, peak |∇Qfn| in the channel, its position, Te) and, at Vd 3 / 10 / 20 V, `cutE_<tag>_<Vd>.txt` and `cutPsi_<tag>_<Vd>.txt` along the 2DEG (x 0.016 µm). Logs `RETRY`, `FP Vd=…`, `FP GAVE UP at Vd=…`, `FP DONE tag=…`. Template `archive/sweeps/fieldPlate.slurm` (task 0 HighK, task 1 SiN); job 46241088 gave `figures/fieldPlateFM_sweep.csv` and `figures/fieldPlateFM_cuts.csv`. It ran with the pre-2026-11-20 FP contact box ([[fp-contact-fix]]). Result: [[highk-vs-sin]].
 
+## `drivers/fpSlide.tcl`
+
+The trap-free field-plate slide (2026-12-14, [[fp-slide]]). One run is one FP position (`fpY0`, `fpLen`) in one mode: grounded, or floating with `fpFloat 1`. These are `rfdevice.tcl` levers ([[levers]]); the 3D deck refuses them.
+- **Bias:** it ramps the gate to `Vg_bias` (−10 V) with bisection, then the drain to `Vd_bias` (28 V) with radIV's adaptive step (`vdAdapt`).
+- **Output:** `struct vtk=<tag>_map.vtk` at the last converged bias (DevPsi, Qfn, Qfp, MatID, …), and `<tag>_summary.txt`. The summary's line 1 holds the levers; line 2 holds `Vg_reached`, `Vd_reached`, `ok 0|1`, `Id_mA_mm` and `wall_s`.
+- **Log lines:** `FPSLIDE D=…` after each drain step (the gate ramp prints only when it fails), `RETRY …` (normal bisections), then `FPSLIDE DONE tag=…` or `FPSLIDE GAVE UP …`.
+- **Defaults:** `fpSpac` 0.02 and `yCoarse` 2 (coarse, since no damage is placed there), `dampValue` 0.05, field mobility, no ETemp. The `noHoles` option does not work (Qfp was still solved in a local test).
+- **How it runs:** on HPG through `sweeps/radIV.slurm` with `DRV=fpSlide` and `PARAMS=params_fpSlide.txt` (20 positions × grounded and floating, plus the `dev_default` and `dev_lever` regression pair; job 55675568). Locally, `sweeps/fpSlide_local.sh <out dir>` runs the same set one FLOOXS at a time and skips runs whose summary says `ok 1`; it was not used.
+- **Plots:** `analysis/plot_fpSlide.py` turns a results folder into the GIFs ([[analysis-scripts]]).
+- **Known failure:** grounded plates whose left edge is at y ≥ 1.5 µm give up at Vd ≈ 13.1-13.3 V, where the plate pinches off the 2DEG under it ([[fp-slide]]).
+
 ## `drivers/render3d_build.tcl`
 
 Builds the 3D SiN slice (`passMat Nitride`, `W3d` 1.0, `bot3d` 1.5, `yCoarse` 2.0, `zSpac0` 0.02, `zSpac1` 0.1) with one Gaussian ion track (σ 30 nm, 2e19 cm⁻³, at y 0.5 µm, z 0) as the data field `Track`, plus `LogDoping`, and writes `sin3d.vtk`. No solve: about 1 min and a 45 MB file. Prints `VTK WRITTEN`. The file is for `analysis/render3d.py` ([[3d-plan]]).

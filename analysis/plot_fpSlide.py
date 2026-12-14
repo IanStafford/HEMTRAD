@@ -13,8 +13,13 @@ fpslide_diff.png and fpslide_frames.csv (per position: peak channel field, float
 XML VTK under a .vtk name (vtkXMLUnstructuredGridReader); coordinates are cm, x = depth (down), y = along the
 channel. The channel profile is the lateral field |E_y| at the GaN node row nearest x = 0.016 um (1 nm below the
 AlGaN/GaN interface), area-weighted from the GaN triangles; its peak is searched between the gate foot's drain edge
-(y 0.125 um, less 0.05) and y 3.2 um (the drain doping edge is 3.285), away from the contact regions. The floating FP potential is DevPsi on the FP metal minus DevPsi on the
-grounded FP at the same position (the grounded FP is at 0 V).
+(y 0.125 um, less 0.05) and y 3.2 um (the drain doping edge is 3.285), away from the contact regions. DevPsi is the negative of the electrostatic potential in this deck (the gate
+at Vg -10 V sits 10 above the grounded FP), so E = +grad DevPsi and the floating FP potential in volts is DevPsi on
+the grounded FP (0 V) minus DevPsi on the floating FP at the same position.
+A run that did not reach the bias (summary "ok 0") is drawn as a grey placeholder panel naming the Vd it reached;
+its field is not shown or compared (fpSlide 2026-12-14: grounded plates whose left edge is at y >= 1.5 um stop at
+Vd ~13.1 V, where the plate pinches off the 2DEG under it and the 2DEG between gate and plate is cut off from both
+contacts).
 """
 import csv
 import glob
@@ -29,6 +34,7 @@ import matplotlib.tri as mtri
 import numpy as np
 import vtk
 from matplotlib.animation import FuncAnimation, PillowWriter
+from matplotlib.cm import ScalarMappable
 from matplotlib.collections import LineCollection
 from matplotlib.colors import LinearSegmentedColormap, Normalize, TwoSlopeNorm
 from vtk.util.numpy_support import vtk_to_numpy as v2n
@@ -39,6 +45,7 @@ from common import cli
 SURF, INK, INK2, MUTED, GRID, AXIS = "#fcfcfb", "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
 C_GR, C_FL = "#2a78d6", "#eb6834"
 METAL = "#b9b7ad"
+BLANK = "#f0efec"        # placeholder fill for a run without a converged solution
 SEQ = LinearSegmentedColormap.from_list("blue_seq", [SURF, "#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf",
                                                      "#184f95", "#0d366b"])
 DIV = LinearSegmentedColormap.from_list("blue_red", ["#0d366b", "#3987e5", "#9ec5f4", "#f0efec", "#f2a3a2",
@@ -49,6 +56,8 @@ XR = (-0.62, 0.45)      # um, plotted depth range (FP top -0.57; 2DEG at 0.015)
 LOGE = (4.0, 6.8)       # log10 |E| (V/cm) colour range
 GATE_FOOT = (-0.125, 0.125)
 PEAK_WIN = (0.075, 3.2)  # um, window of the channel-peak search
+PICK = (0.3, 0.7, 1.1)  # um, FP left edges in the static figure: the device's own position, and two over the drift
+                        # region (1.1: the grounded plate's lowest peak); evenly spaced positions if any is missing
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "axes.edgecolor": AXIS, "axes.labelcolor": INK2,
                      "xtick.color": MUTED, "ytick.color": MUTED, "axes.titlecolor": INK, "figure.facecolor": SURF,
                      "axes.facecolor": SURF, "savefig.facecolor": SURF})
@@ -77,7 +86,7 @@ def tri_field(P, tri, psi):
     gx = ((s[:, 1] - s[:, 0]) * (y[:, 2] - y[:, 0]) - (s[:, 2] - s[:, 0]) * (y[:, 1] - y[:, 0])) / det
     gy = ((x[:, 1] - x[:, 0]) * (s[:, 2] - s[:, 0]) - (x[:, 2] - x[:, 0]) * (s[:, 1] - s[:, 0])) / det
     gx, gy = gx * 1e4, gy * 1e4                               # V/um -> V/cm
-    return -gx, -gy, np.hypot(gx, gy), det
+    return gx, gy, np.hypot(gx, gy), det                      # DevPsi = -V, so E = +grad DevPsi
 
 
 class Frame:
@@ -133,13 +142,27 @@ class Frame:
         return seg
 
 
-def draw_map(ax, fr, values, cmap, norm, title=None):
-    """values: per-triangle data (metal triangles are drawn as metal)."""
+def no_solution_note(fr):
+    return (f"No converged solution at Vds 28 V: the ramp stopped at {fr.vd:.1f} V,\n"
+            "where the grounded plate pinches off the 2DEG under it. The 2DEG between the gate\n"
+            "and the plate is then cut off from both contacts, and the DC solve does not converge.")
+
+
+def draw_map(ax, fr, values, cmap, norm, title=None, note=None):
+    """values: per-triangle data (metal triangles are drawn as metal). values None: a grey placeholder with the
+    outline, the metal and `note` (default: the no-solution note), for a run that did not reach the bias."""
     keep = fr.tmat != fr.metal_id
-    T = mtri.Triangulation(fr.P[:, 1], fr.P[:, 0], fr.tri)
-    T.set_mask(~keep)
-    pc = ax.tripcolor(T, facecolors=np.where(keep, values, np.nan), cmap=cmap, norm=norm, shading="flat",
-                      rasterized=True)
+    pc = None
+    if values is None:
+        ax.set_facecolor(BLANK)
+        ax.text(0.5, 0.36, note or no_solution_note(fr), transform=ax.transAxes, ha="center", va="center",
+                fontsize=9.5, color=INK2, linespacing=1.5,
+                bbox=dict(boxstyle="round,pad=0.6", fc=SURF, ec=AXIS, lw=0.8), zorder=5)
+    else:
+        T = mtri.Triangulation(fr.P[:, 1], fr.P[:, 0], fr.tri)
+        T.set_mask(~keep)
+        pc = ax.tripcolor(T, facecolors=np.where(keep, values, np.nan), cmap=cmap, norm=norm, shading="flat",
+                          rasterized=True)
     Tm = mtri.Triangulation(fr.P[:, 1], fr.P[:, 0], fr.tri)
     Tm.set_mask(keep)
     ax.tripcolor(Tm, facecolors=np.zeros(len(fr.tri)), cmap=LinearSegmentedColormap.from_list("m", [METAL, METAL]),
@@ -165,11 +188,11 @@ def chan_peak(fr):
 
 
 def draw_profile(ax, fr, color, ymax, label=None, ref=None):
+    """Channel |E_y| of fr; ref (if given and converged): the grounded run, dashed. An unconverged fr gets a note."""
     ax.axvspan(fr.y0, fr.y0 + fr.fplen, color="#eef1f6", lw=0)
     ax.axvspan(*GATE_FOOT, color="#e9e7e1", lw=0)
-    if ref is not None:
+    if ref is not None and ref.ok:
         ax.plot(ref.yc, ref.ec / 1e6, color=C_GR, lw=1.2, ls="--", alpha=0.8)
-    ax.plot(fr.yc, fr.ec / 1e6, color=color, lw=2, label=label)
     ax.set_xlim(*YR)
     ax.set_ylim(0, ymax)
     ax.set_xlabel("position along the channel y (µm)")
@@ -178,6 +201,11 @@ def draw_profile(ax, fr, color, ymax, label=None, ref=None):
     ax.set_axisbelow(True)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
+    if not fr.ok:
+        ax.text(0.5, 0.55, f"no solution past Vds {fr.vd:.1f} V", transform=ax.transAxes, ha="center",
+                va="center", fontsize=10, color=MUTED)
+        return
+    ax.plot(fr.yc, fr.ec / 1e6, color=color, lw=2, label=label)
     pk, yp = chan_peak(fr)
     ax.plot([yp], [pk / 1e6], "o", ms=5, color=color, mec=SURF, mew=1.2)
     ax.text(0.01, 0.97, f"peak {pk / 1e6:.2f} MV/cm at y = {yp:.2f} µm", transform=ax.transAxes, fontsize=9,
@@ -186,14 +214,16 @@ def draw_profile(ax, fr, color, ymax, label=None, ref=None):
 
 def fp_label(fr, v_float=None):
     s = f"FP at y = {fr.y0:+.2f} to {fr.y0 + fr.fplen:+.2f} µm"
-    if v_float is not None:
+    if v_float is not None and np.isfinite(v_float):
         s += f"   ·   floats at {v_float:+.1f} V"
     if not fr.ok:
-        s += f"   ·   NOT CONVERGED (Vd {fr.vd:g} V)"
+        s += f"   ·   no solution past Vds {fr.vd:.1f} V"
     return s
 
 
 def colorbar(fig, pc, cax, label, log=True):
+    if pc is None:                                             # placeholder frame: same scale, no data
+        pc = ScalarMappable(norm=Normalize(*LOGE), cmap=SEQ)
     cb = fig.colorbar(pc, cax=cax)
     cb.outline.set_visible(False)
     cb.set_label(label, color=INK2)
@@ -225,8 +255,11 @@ def main(argv):
     gr, fl = [frames["gr"][y] for y in ys], [frames["fl"][y] for y in ys]
     for a, b in zip(gr, fl):
         assert a.P.shape == b.P.shape and np.allclose(a.P, b.P), f"meshes differ at y0 {a.y0}"
-    vfl = [b.psi_fp - a.psi_fp for a, b in zip(gr, fl)]
-    ymax = 1.08 * max(f.ec.max() for f in gr + fl) / 1e6
+    # floating plate potential (V): DevPsi = -V, and the grounded plate's DevPsi is its contact value (0 V) whether
+    # or not that run converged
+    vfl = [a.psi_fp - b.psi_fp if b.ok else np.nan for a, b in zip(gr, fl)]
+    ymax = 1.08 * max(f.ec.max() for f in gr + fl if f.ok) / 1e6
+    logE = lambda f: np.log10(np.clip(f.e, 1.0, None)) if f.ok else None
     norm = Normalize(*LOGE)
     sub = "unirradiated HfO2-passivated device, Vgs −10 V, Vds 28 V (model, trap-free)"
     # per-position table
@@ -235,9 +268,9 @@ def main(argv):
         w.writerow(["fp_left_um", "fp_right_um", "peak_Ey_grounded_MVcm", "y_peak_grounded_um",
                     "peak_Ey_floating_MVcm", "y_peak_floating_um", "V_fp_floating_V", "ok_grounded", "ok_floating"])
         for a, b, v in zip(gr, fl, vfl):
-            (pa, ya), (pb, yb) = chan_peak(a), chan_peak(b)
-            w.writerow([f"{a.y0:.3f}", f"{a.y0 + a.fplen:.3f}", f"{pa / 1e6:.4f}", f"{ya:.4f}",
-                        f"{pb / 1e6:.4f}", f"{yb:.4f}", f"{v:.3f}", int(a.ok), int(b.ok)])
+            pk = lambda f: [f"{chan_peak(f)[0] / 1e6:.4f}", f"{chan_peak(f)[1]:.4f}"] if f.ok else ["", ""]
+            w.writerow([f"{a.y0:.3f}", f"{a.y0 + a.fplen:.3f}"] + pk(a) + pk(b) +
+                       ["" if np.isnan(v) else f"{v:.3f}", int(a.ok), int(b.ok)])
 
     # 1. the two single GIFs
     for mode, seq, col, name in (("gr", gr, C_GR, "Grounded"), ("fl", fl, C_FL, "Floating")):
@@ -252,8 +285,7 @@ def main(argv):
         def upd(k, seq=seq, col=col, mode=mode, ax=ax, axp=axp, cax=cax, fig=fig):
             fr = seq[k]
             ax.clear(), axp.clear(), cax.clear()
-            pc = draw_map(ax, fr, np.log10(np.clip(fr.e, 1.0, None)), SEQ, norm,
-                          fp_label(fr, vfl[k] if mode == "fl" else None))
+            pc = draw_map(ax, fr, logE(fr), SEQ, norm, fp_label(fr, vfl[k] if mode == "fl" else None))
             colorbar(fig, pc, cax, "|E| (V/cm)")
             draw_profile(axp, fr, col, ymax)
             return []
@@ -277,9 +309,8 @@ def main(argv):
     def upd2(k):
         for a in axs + axq + [cax]:
             a.clear()
-        pc = draw_map(axs[0], gr[k], np.log10(np.clip(gr[k].e, 1.0, None)), SEQ, norm, "Grounded · " + fp_label(gr[k]))
-        draw_map(axs[1], fl[k], np.log10(np.clip(fl[k].e, 1.0, None)), SEQ, norm,
-                 "Floating · " + fp_label(fl[k], vfl[k]))
+        pc = draw_map(axs[0], gr[k], logE(gr[k]), SEQ, norm, "Grounded · " + fp_label(gr[k]))
+        pc = draw_map(axs[1], fl[k], logE(fl[k]), SEQ, norm, "Floating · " + fp_label(fl[k], vfl[k])) or pc
         axs[1].set_ylabel("")
         colorbar(fig, pc, cax, "|E| (V/cm)")
         draw_profile(axq[0], gr[k], C_GR, ymax)
@@ -291,7 +322,8 @@ def main(argv):
     plt.close(fig)
 
     # 3. difference: log10(|E| floating / |E| grounded), per triangle (the two meshes are identical)
-    dl = [np.log10(np.clip(b.e, 1.0, None)) - np.log10(np.clip(a.e, 1.0, None)) for a, b in zip(gr, fl)]
+    dl = [logE(b) - logE(a) if a.ok and b.ok else None for a, b in zip(gr, fl)]
+    both = [y for y, d in zip(ys, dl) if d is not None]
     dnorm = TwoSlopeNorm(0.0, -0.5, 0.5)
     fig = plt.figure(figsize=(12, 6.2), dpi=90)
     gs = fig.add_gridspec(2, 2, width_ratios=[1, 0.018], height_ratios=[1.25, 1], hspace=0.08, wspace=0.02,
@@ -303,8 +335,12 @@ def main(argv):
 
     def upd3(k):
         ax.clear(), axp.clear(), cax.clear()
-        pc = draw_map(ax, gr[k], dl[k], DIV, dnorm, fp_label(fl[k], vfl[k]))
-        cb = fig.colorbar(pc, cax=cax)
+        bad = gr[k] if not gr[k].ok else fl[k]
+        pc = draw_map(ax, gr[k], dl[k], DIV, dnorm, fp_label(fl[k], vfl[k]),
+                      note=None if dl[k] is not None else
+                      f"No comparison at this position: the {'grounded' if not gr[k].ok else 'floating'} run has "
+                      f"no converged\nsolution past Vds {bad.vd:.1f} V (see the grounded GIF).")
+        cb = fig.colorbar(pc or ScalarMappable(norm=dnorm, cmap=DIV), cax=cax)
         cb.outline.set_visible(False)
         cb.set_ticks([-0.5, -0.25, 0, 0.25, 0.5])
         cb.set_ticklabels(["÷3.2", "÷1.8", "same", "×1.8", "×3.2"])
@@ -319,9 +355,9 @@ def main(argv):
     plt.close(fig)
 
     # 4. static difference figure: three positions + the summary against position
-    pick = [ys[int(round(i))] for i in np.linspace(0, len(ys) - 1, 5)[[1, 2, 3]]]
-    if 0.3 in ys and 0.3 not in pick:
-        pick[1] = 0.3                                          # the device's own FP sits at y 0.285-0.725
+    pick = list(PICK) if all(any(abs(y - q) < 1e-6 for y in both) for q in PICK) else \
+        [both[int(round(i))] for i in np.linspace(0, len(both) - 1, 5)[[1, 2, 3]]]
+    pick = [min(both, key=lambda y: abs(y - q)) for q in pick]
     fig = plt.figure(figsize=(16, 12), dpi=110)
     gs = fig.add_gridspec(3, 4, width_ratios=[1, 1, 1, 0.03], height_ratios=[1, 0.9, 1.05], hspace=0.42,
                           wspace=0.14, left=0.06, right=0.95, top=0.875, bottom=0.06)
@@ -353,12 +389,17 @@ def main(argv):
     cb.set_ticklabels(["÷3.2", "÷1.8", "same", "×1.8", "×3.2"])
     cb.set_label("|E| floating / |E| grounded", color=INK2)
     # bottom row: peak channel field and its position against plate position; floating plate potential
-    pg = np.array([chan_peak(f)[0] for f in gr]) / 1e6
-    pf = np.array([chan_peak(f)[0] for f in fl]) / 1e6
+    pg = np.array([chan_peak(f)[0] if f.ok else np.nan for f in gr]) / 1e6
+    pf = np.array([chan_peak(f)[0] if f.ok else np.nan for f in fl]) / 1e6
     mid = np.array([y + f.fplen / 2 for y, f in zip(ys, gr)])
     a1 = fig.add_subplot(gs[2, 0:2])
     a1.plot(mid, pg, color=C_GR, lw=2, marker="o", ms=4, label="grounded plate")
     a1.plot(mid, pf, color=C_FL, lw=2, marker="s", ms=4, label="floating plate")
+    nog = [m for m, f in zip(mid, gr) if not f.ok]
+    if nog:                                                    # grounded positions without a solution
+        a1.axvspan(min(nog) - 0.1, max(nog) + 0.1, color=BLANK, lw=0)
+        a1.text((min(nog) + max(nog)) / 2, 0.04, f"grounded: no solution past\nVds {min(f.vd for f in gr if not f.ok):.1f} V",
+                transform=a1.get_xaxis_transform(), ha="center", va="bottom", fontsize=9, color=MUTED)
     a1.legend(loc="best", frameon=False, fontsize=9)
     a1.axvspan(*GATE_FOOT, color="#e9e7e1", lw=0)
     a1.set_xlim(YR[0], YR[1] + 0.5)

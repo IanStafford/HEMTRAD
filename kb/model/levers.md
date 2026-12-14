@@ -2,7 +2,7 @@
 title: Levers
 tags: [model, reference]
 date: 2026-12-07
-source: model/GaN_modelfile_masterD, model/GaN.tcl, model/Metal.tcl, model/Continuity.tcl, model/Poisson.tcl, model/rfdevice.tcl, model/rfdevice_SiN.tcl, model/rfdevice3d.tcl, drivers/pulsedIV.tcl, drivers/radIV.tcl, drivers/seeIV.tcl, drivers/biasRetry.tcl, drivers/calibIdVg.tcl, drivers/fieldPlate.tcl, sweeps/params_*.txt
+source: model/GaN_modelfile_masterD, model/GaN.tcl, model/Metal.tcl, model/Continuity.tcl, model/Poisson.tcl, model/rfdevice.tcl, model/rfdevice_SiN.tcl, model/rfdevice3d.tcl, drivers/pulsedIV.tcl, drivers/radIV.tcl, drivers/seeIV.tcl, drivers/fpSlide.tcl, drivers/biasRetry.tcl, drivers/calibIdVg.tcl, drivers/fieldPlate.tcl, sweeps/params_*.txt
 ---
 # Levers
 
@@ -71,6 +71,9 @@ Each driver sets some levers before it sources the model file, so the same lever
 | `bot2d` | 2D | unset = 7.5 | Buffer depth (µm), for 3D comparisons (2026-11-12; rad3dRod, rad3dSolve). With `yCoarse`, `meshY` and the 3D mesh levers, recorded in every saved stress state and checked on load since 2026-12-05 (`stressSave`, `stressLoad` in the radIV table) |
 | `yCoarse` | 2D and 3D | 1.0 | Factor on the 0.05 µm spacing of the outer y lines (source end and the drain-gate line) |
 | `fpBoxOld` | all three | 0 = fixed | The FP contact box (2026-11-20). The pre-fix box also covered the drain half of the T-gate head, which held part of the gate metal at the FP potential ([[fp-contact-fix]]). 0 builds a box matching the FP metal; 1 rebuilds the old box, only to reproduce pre-2026-11-20 runs. The new default changes behaviour on purpose (Ian: fix the bug). radIV writes `fpBox=fixed|old` into every saved stress state's settings file, and stressLoad / stressResume refuse a state whose box differs from the run's fpBoxOld (no entry = old) |
+| `fpY0`, `fpLen` | `rfdevice.tcl` | unset = 0.285, 0.44 | Move the field plate (2026-12-14, [[fp-slide]]): its left edge `fpY0` and length `fpLen` along the channel (µm). The FP metal, its mesh lines and the FP contact box follow. `fpY0` may put the plate anywhere from source to drain, over the T-gate head too (the plate sits above the head, x −0.57..−0.30 against the head top at −0.20). Stops with an error with `fpBoxOld 1`. `fpY0 0.285` with `fpLen 0.44` reproduces the unset deck (fpSlide's `dev_lever` task: same mesh, DevPsi within 1e-4 V) |
+| `fpSpac` | `rfdevice.tcl` | unset = 0.01 left, 0.02 right | Mesh spacing (µm) at both FP edges. `drivers/fpSlide.tcl` sets 0.02 (no fine edge mesh, as no damage is placed there) |
+| `fpFloat` | `rfdevice.tcl` | 0 | 1 = no FP contact, so the FP metal floats. Metal is solved as InsPoisson with RelEps 1e12 (`Metal.tcl`), so a Metal region without a contact is an equipotential with zero net charge. Also drops `contact name=FP voltage supply=0.0` in `HEMT_ContactBias`. A driver that sets the FP contact voltage would fail with it. `rfdevice3d.tcl` stops with an error if any of `fpY0`, `fpLen`, `fpSpac` or `fpFloat` is set (2D-only levers) |
 | `passMat` | 2D and 3D | HighK | Material of the three passivation regions above the gate nitride (beside the T-gate head on both sides, and the layer between the head and the FP): `HighK` (the HfO2 deck) or `Nitride` (the SiN deck). Both decks stop with an error on any other value (`rfdevice3d.tcl` since 2026-12-05, branch r3d, merged c7e7486; it did not check before). In 2D, pick the passivation with `deviceDeck`, not by setting passMat: since the clean-up merge (45b9c31, 2026-12-05; written 2026-12-03 as stage 3d of [[cleanup-plan]]) `rfdevice_SiN.tcl` is a thin wrapper that sets passMat to Nitride and sources `rfdevice.tcl` from its own folder, and it stops with an error if the caller set passMat to anything else. So `rfdevice_SiN.tcl` only works with `rfdevice.tcl` beside it: every template that copies `rfdevice_SiN.tcl` (`sweeps/radIV.slurm`, `sweeps/pulsedIV_eTemp.slurm`, and the archived `archive/sweeps/fieldPlate.slurm`, `archive/sweeps/pulsedIV_deckVg1.slurm`) also copies `rfdevice.tcl`, and a hand-made task folder must too. radIV's stressLoad / stressResume check compared only the `deviceDeck` name until 2026-12-05, so `deviceDeck=rfdevice.tcl;passMat=Nitride` would build the SiN device under the HighK deck name. Since then (branch r3d) saved-state settings files also record `passMat`, and a load compares it (see `stressSave`, `stressLoad` below); a file written earlier has no passMat entry and is checked on the deck name only. The fold changed no output: the mesh and the pre-irradiation curves of both decks are byte-identical ([[device-structure]]). In 3D, passMat is the only switch ([[3d-plan]]) |
 | `W3d` | 3D | 0.5 | Slice width along the gate width (µm); with `deviceDim 3` radIV divides the contact current by it |
 | `zSpac0`, `zSpac1` | 3D | 0.02, 0.1 | z spacing at the track wall z = 0 and at z = W3d (µm) |
@@ -198,6 +201,22 @@ Each driver sets some levers before it sources the model file, so the same lever
 | `Vg_max`, `Vg_min`, `Vg_step` | 1.0, -4.0, 0.1 | Gate sweep, Vg_max down to Vg_min |
 | `Rs_contact`, `Rd_contact` | 0.0, 0.0 | Lumped contact resistances (Ω·mm), SolveRc fixed-point iteration |
 | `calHook` | unset | Tcl script evaluated after the deck is sourced, e.g. `pdbSetDouble` calls |
+
+## `drivers/fpSlide.tcl` (field-plate slide, [[fp-slide]])
+
+Trap-free (`trapEn` forced 0), one FP position and mode per run.
+
+| Lever | Default | Meaning |
+|---|---|---|
+| `deviceDeck`, `tag` | rfdevice.tcl, fpslide | Run setup; `tag` names `<tag>_map.vtk` and `<tag>_summary.txt` |
+| `Vg_bias`, `Vd_bias` | -10.0, 28.0 | Bias of the map (V); the gate is ramped first, then the drain |
+| `vgStep`, `vdStep`, `retryDepth` | 0.5, 1.0, 6 | Ramp steps (V) and bisection depth |
+| `vdAdapt` | 1 | Adaptive drain ramp, as radIV's stressAdapt: halve the step on a failure, double it after two successes up to `vdStep`, give up below vdStep/2^retryDepth. 0 = fixed steps with bisection |
+| `iterLimit` | unset = 300 (the deck's) | Newton limit, set before `Initialize` so it reaches the solver ([[flooxs-gotchas]]). The fpSlide sweep used 100 |
+| `fpY0`, `fpLen`, `fpFloat` | unset, unset, 0 | The deck levers above |
+| `fpSpac`, `yCoarse` | 0.02, 2.0 | The deck levers above, set coarser than the deck defaults |
+| `dampValue`, `mobModel`, `eTemp` | 0.05, field, 0 | As in radIV |
+| `noHoles`, `noHolesX` | 0, 0.1 | radIV's stressNoHoles (Qfp frozen at +50 V above x = noHolesX). **It did not work here:** in a local test (2026-12-14) Qfp was still solved, and with iterLimit 60 the rest solve failed. The sweep does not use it |
 
 ## Legacy and no-effect levers
 
