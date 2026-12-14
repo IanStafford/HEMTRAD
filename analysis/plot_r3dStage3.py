@@ -8,10 +8,16 @@ slurm-<job>_<task>.out one level up, found by glob on the label.
   r3dS3a 55131181 (results/fangs_r3d/20261210_r3dS3a), Vg -2 V (vg_out -2.0), Vd 0-1 V, W 1 um:
       task 0 = S3-half (S3-half_B_W1_vgm2_dv0.025), B over z 0..0.5; task 1 = S3-c95 (S3-c95_B_W1_vgm2_dv0.025), B over
       0..0.95 (z_spacing_at_width 0.0125); task 2 = S3-tile (S3-tile_B_P_W1_vgm2_dv0.025), B over 0..0.5 and the partner
-      (y 0.485 um, 2.4e18) over 0.5..1, six RETRY-failed lines (bisections of 0.525->0.55 and 0.9->0.925 V), recovered,
-      41 points; task 3 = S3-tileov (S3-tileov_B_P_W1_vgm2_dv0.025), B to 0.56 and the partner from 0.44, 23 z planes:
-      killed OUT_OF_MEMORY (64 GB) at Vd 0.425 V. Its partial curve is drawn thin and read as partial only; a rerun at
-      128 GB is pending.
+      (y 0.485 um, 2.4e18) over 0.5..1 (the touching tile, 15 z planes), six RETRY-failed lines (bisections of
+      0.525->0.55 and 0.9->0.925 V), recovered, 41 points; task 3 = S3-tileov's first try, killed OUT_OF_MEMORY (64 GB)
+      at Vd 0.425 V, not used (the rerun reproduces it to 0.425 V).
+  r3dS3b 55425473 task 3 (results/fangs_r3d/20261212_r3dS3b), the S3-tileov rerun at 128 GB (same label
+      S3-tileov_B_P_W1_vgm2_dv0.025 and params): B over z 0..0.56 and the partner over 0.44..1 (the overlapping tile,
+      120 nm nominal overlap), 23 z planes (15 nm cells over 0.44-0.56) against the touching tile's 15, so the
+      touching/overlapping contrast mixes overlap with the z mesh. COMPLETED to 1 V on Dec 13 at 06:50 after 19:50:41
+      elapsed (MaxRSS 62.4 GiB of 128 GB, 158.7 CPU-h), RADIV DONE, four RETRY-failed lines in three intervals
+      (0.5->0.525, 0.825->0.85, 0.95->0.975 V), all recovered by bisection; its second steep stage on the log axis
+      starts in the retried 0.5-0.525 V step.
   R references at Vg -2 V: N0 = r3dChkQ 54639706 task 14 (results/fangs_r3d/20261208_r3dChkQ,
       q_conv_vgm2_dv0.025_sin_c3d_N0); B = task 6 (q_conv_vgm2_dv0.025_sin_c3d_B); the partner at full width = r3dS3q
       55131182 task 0 (results/fangs_r3d/20261210_r3dS3q, q_conv_vgm2_dv0.025_sin_c3d_y0.485_b2.4e18).
@@ -33,13 +39,15 @@ the Vd of the running peak before it; v50 = the 50% crossing (linear in Id); flo
 log10(peak / floor), an upper bound at one p; the hyst rule on the native and the 0.1 V grid; f_eff = (N0 - 3D) /
 (N0 - full) at matched p and matched Vg where N0 - full >= 20 mA/mm. Parallel columns (H1): f_eff = f and
 Id = (1 - f) N0 + f full.
-Panels: (a) Vg -2 V, linear: half and 95% with R N0 and B; (b) the same on a log axis with the tile, the partner, B,
-(B + partner)/2 and the partial tileov; (c) Id/N0 (matched Vg) of half, 95% and the tile at Vg -2 V (thick) and +1 V
-(thin), 0-1 V, B's v50 at each Vg marked; (d) n2DEG z profiles at y 0.60 um (the tile also at 0.55, dashed), Vd 0.75 V,
-Vg -2 V, against z/W, strike edges marked; (e) S1-3x: f_eff and Id/N0 to 4 V with the parallel-column lines; (f) the z
-series at W 0.25: Id of the 9- and 13-plane runs over the 17-plane run. 3D solid, R references dashed grey, parallel
-columns dotted. Top strip: Vd past the full-width fall, where the current after a fall is not converged in p. 3D peak
-Te is not used. The numbers behind the figure are printed. Model output only; readings are inference.
+Panels: (a) Vg -2 V, linear: half and 95% with R N0 and B; (b) the same on a log axis with the touching tile (15 z
+planes), the overlapping tile (23 z planes), the partner, B and (B + partner)/2, open rings on the overlapping tile at
+the retried 0.5-0.525 V step; (c) Id/N0 (matched Vg) of half, 95% and the touching tile at Vg -2 V (thick) and +1 V
+(thin), 0-1 V, B's v50 at each Vg marked; (d) n2DEG z profiles at y 0.60 um (both tiles also at 0.55, dashed),
+Vd 0.75 V, Vg -2 V, against z/W, strike edges and the overlap zone (z/W 0.44-0.56) marked, the two tiles' z planes
+(15, 23) stated; (e) S1-3x: f_eff and Id/N0 to 4 V with the parallel-column lines; (f) the z series at W 0.25: Id of
+the 9- and 13-plane runs over the 17-plane run. 3D solid, R references dashed grey, parallel columns dotted. Top strip:
+Vd past the full-width fall, where the current after a fall is not converged in p. 3D peak Te is not used. The numbers
+behind the figure are printed. Model output only; readings are inference.
 usage: python3 analysis/plot_r3dStage3.py [out.png]
     (default figures/rad3d/stage3.png)"""
 import glob
@@ -62,6 +70,7 @@ R3 = "results/fangs_r3d"
 S2A, S2B, S2C, S2Q = (f"{R3}/{x}" for x in ("20261209_r3dS2a", "20261209_r3dS2b", "20261210_r3dS2c",
                                             "20261209_r3dS2q"))
 S3A, S3Q, CQ = f"{R3}/20261210_r3dS3a", f"{R3}/20261210_r3dS3q", f"{R3}/20261208_r3dChkQ"
+S3B = f"{R3}/20261212_r3dS3b"   # the S3-tileov rerun (55425473_3); the first try (S3A task 3) was killed OOM at 0.425 V
 VM = 1.0                     # Vd range of the Vg -2 V runs
 F = {"half": 0.5, "c95": 0.95, "tile": None, "tileov": None}
 COL = {"half": STRIKE_SIN_28[1], "c95": STRIKE_SIN_28[3], "tile": SEQ_COLORS[3], "tileov": SEQ_COLORS[2],
@@ -70,7 +79,7 @@ NAME = {"half": "S3-half", "c95": "S3-c95", "tile": "S3-tile", "tileov": "S3-til
         "c95+": "S2-c95", "tile+": "S2-tile", "S1-3x": "S1-3x", "S1-3": "S1-3", "S2-7b": "S2-7b", "S1-1": "S1-1",
         "S2-7": "S2-7"}
 LAB = {"half": (S3A, "S3-half_B_W1_vgm2_dv0.025"), "c95": (S3A, "S3-c95_B_W1_vgm2_dv0.025"),
-       "tile": (S3A, "S3-tile_B_P_W1_vgm2_dv0.025"), "tileov": (S3A, "S3-tileov_B_P_W1_vgm2_dv0.025"),
+       "tile": (S3A, "S3-tile_B_P_W1_vgm2_dv0.025"), "tileov": (S3B, "S3-tileov_B_P_W1_vgm2_dv0.025"),
        "half+": (S1B, "S1-2_B_half_W1_dv0.025"), "c95+": (S2A, "S2-c95_B_W1_dv0.025"),
        "tile+": (S2A, "S2-tile_B_P_W1_dv0.025"), "S1-3x": (S2B, "S1-3x_lev0.4_half_W1_dv0.025"),
        "S1-3": (S1B, "S1-3_lev0.4_half_W1_dv0.025"), "S2-7b": (S2C, "S2-7b_B_half_W0.25_zfull_dv0.025"),
@@ -83,6 +92,14 @@ VMAXK = {"S1-3x": 4.0, "L4N0": 4.0, "L4": 4.0}    # loaded to 4 V; the rest to 2
 LS_ZY = (0, (3, 1.6))        # the tile's second z profile
 LS_P = (0, (6, 1.6, 1.2, 1.6))   # the partner (R)
 VZ = 0.75                    # Vd of the z profiles in (d)
+OVZ = (0.44, 0.56)           # the overlapping tile's overlap zone (z/W at W 1)
+RETRY_OV = (0.5, 0.525)      # S3-tileov's retried step where its second log stage starts (slurm-55425473_3.out)
+
+
+def sci(x):
+    """8.14e-04 -> '8.1e-4'."""
+    m, e = f"{x:.1e}".split("e")
+    return f"{m}e{int(e)}"
 
 
 def strip(ax, v0, v1):
@@ -141,9 +158,9 @@ def main(out="figures/rad3d/stage3.png"):
     fl = {k: fall(s[k]) for k in ("half", "c95", "tile", "tileov")}
     fB, fP = fall(cut["Bm"]), fall(cut["Pm"])
     vBm, vBp, vL4 = hyst(cut["Bm"])[0][1], hyst(bp)[0][1], hyst(r["L4"])[0][1]   # ends of the full-width falls
-    vov = s["tileov"][-1, 0]
-    zp = {k: zprof(LAB[k][1], 0.60) for k in ("half", "c95", "tile")}
-    zt55 = zprof(LAB["tile"][1], 0.55)
+    zp = {k: zprof(LAB[k][1], 0.60) for k in ("half", "c95", "tile", "tileov")}
+    z55 = {k: zprof(LAB[k][1], 0.55) for k in ("tile", "tileov")}
+    zpl = {k: nplanes(LAB[k][1]) for k in ("tile", "tileov")}
 
     fig, axs = plt.subplots(2, 3, figsize=(16, 9.5))
 
@@ -176,21 +193,25 @@ def main(out="figures/rad3d/stage3.png"):
     for k in ("half", "c95"):
         plot(ax, s[k], COL[k], z=4)
     plot(ax, s["tile"], COL["tile"], lw=2.2, z=5)
-    plot(ax, s["tileov"], COL["tileov"], lw=1.1, z=6)
-    ax.plot([vov], [s["tileov"][-1, 1]], marker="x", ms=7, mew=1.8, color=COL["tileov"], zorder=7)
+    plot(ax, s["tileov"], COL["tileov"], lw=2.0, z=6)
+    ov = s["tileov"]
+    rv = [np.isclose(ov[:, 0], v).nonzero()[0][0] for v in RETRY_OV]   # the retried step's end points
+    ax.plot(ov[rv, 0], ov[rv, 1], ls="none", marker="o", ms=5.5, mfc="white", mew=1.4, color=COL["tileov"], zorder=8)
     ax.set_yscale("log", nonpositive="mask")
     ax.set_ylim(3e-6, 2e3)
     style(ax, "(b) Vg -2 V on a log axis, with the tiles", ylabel="Id at Vg -2 V (mA/mm)", xlim=(0, VM))
-    tag(ax, 0.02, 0.5, "thin blue, x: the overlapping tile,\nkilled at 0.425 V (out of memory);\nrerun pending",
-        ha="left", va="top", size=7.2)
-    ft = fl["tile"]
-    tag(ax, 0.985, at(s["tile"], 0.985) * 0.6, f"tile: v50 {ft['v50']:.3f} V, {s['tile'][-1, 1]:.2f} mA/mm at 1 V",
-        ha="right", va="top", size=7.2)
-    legend(ax, [(COL["tile"], 2.2, "-", "tile: B | partner (z/W 0.5)"),
-                (COL["tileov"], 1.1, "-", "overlapping tile: partial"),
+    ft, fo = fl["tile"], fl["tileov"]
+    tag(ax, 0.985, at(s["tile"], 0.985) * 0.6,
+        f"touching tile: v50 {ft['v50']:.3f} V,\n{s['tile'][-1, 1]:.2f} mA/mm at 1 V", ha="right", va="top", size=7.2)
+    tail = ", still falling" if ov[-1, 1] < ov[-2, 1] else ""
+    tag(ax, 0.985, 0.42, f"overlapping tile: v50 {fo['v50']:.3f} V,\n{sci(ov[-1, 1])} mA/mm at 1 V{tail};\n"
+        f"rings: its 2nd log stage starts in\na retried step ({RETRY_OV[0]:g}-{RETRY_OV[1]:g} V)", ha="right", va="top",
+        size=7.2)
+    legend(ax, [(COL["tile"], 2.2, "-", f"touching tile, {zpl['tile']} z planes"),
+                (COL["tileov"], 2.0, "-", f"overlapping tile, {zpl['tileov']} z planes"),
                 (G_FULL, 1.7, LS_R, "B full width (R)"), (G_FULL2, 1.7, LS_P, "partner full width (R)"),
                 (G_PC, 1.7, LS_PC, "(B + partner)/2")],
-           loc="center right", bbox_to_anchor=(1.0, 0.44), fontsize=7.0)
+           loc="lower left", fontsize=6.8, labelspacing=0.4, handlelength=2.2)
 
     # (c) Id/N0 at both biases, matched Vg references
     ax = axs[0, 2]
@@ -211,29 +232,44 @@ def main(out="figures/rad3d/stage3.png"):
     h = [Line2D([], [], color=COL[k], lw=2.4) for k in ("half", "c95", "tile")] + \
         [Line2D([], [], color=GREY_DARK, lw=2.4), Line2D([], [], color=GREY_DARK, lw=1.1, marker="o", ms=3.2,
                                                          mfc="white", mew=1.0)]
-    ax.legend(h, ["f 0.5 (half)", "f 0.95", "tile", "Vg -2 V (stage 3)", "Vg +1 V (stages 1-2)"], loc="lower left",
-              bbox_to_anchor=(0.0, 0.13), fontsize=7.4, frameon=True, framealpha=0.92, edgecolor="none",
-              labelcolor=RAD_LABEL, handlelength=2.6, ncol=1)
+    ax.legend(h, ["f 0.5 (half)", "f 0.95", "touching tile", "Vg -2 V (stage 3)", "Vg +1 V (stages 1-2)"],
+              loc="lower left", bbox_to_anchor=(0.0, 0.13), fontsize=7.4, frameon=True, framealpha=0.92,
+              edgecolor="none", labelcolor=RAD_LABEL, handlelength=2.6, ncol=1)
 
     # (d) n2DEG z profiles at Vd 0.75 V, Vg -2 V
     ax = axs[1, 0]
+    ax.axvspan(*OVZ, facecolor=SEQ_COLORS[0], alpha=0.45, lw=0, zorder=0)
     for x, k in ((0.5, "tile"), (0.95, "c95")):
         ax.axvline(x, color=RAD_EDGE, lw=1.0, ls=(0, (3, 2)), zorder=1)
-    tag(ax, 0.49, 0.985, "strike edge:\nhalf, tile", ha="right", va="top", size=7.0, transform=ax.get_xaxis_transform())
+    tag(ax, 0.49, 0.985, "strike edge:\nhalf, touching tile", ha="right", va="top", size=7.0,
+        transform=ax.get_xaxis_transform())
+    tag(ax, OVZ[1] + 0.01, 0.985, "overlap zone\n(overlapping tile)", ha="left", va="top", size=7.0,
+        transform=ax.get_xaxis_transform())
     tag(ax, 0.94, 0.985, "f 0.95", ha="right", va="top", size=7.0, transform=ax.get_xaxis_transform())
-    plot(ax, zt55, COL["tile"], ls=LS_ZY, lw=1.3, z=3, x=0, y=1)
+    for k, d in z55.items():
+        plot(ax, d, COL[k], ls=LS_ZY, lw=1.3, z=3, x=0, y=1)
     for k, d in zp.items():
-        plot(ax, d, COL[k], lw=2.0, z=4, x=0, y=1, marker="o", ms=2.8)
+        plot(ax, d, COL[k], lw=2.0, z=5 if k == "tileov" else 4, x=0, y=1, marker="o", ms=2.8)
     ax.set_yscale("log")
     ax.set_ylim(1e9, 1e21)
     style(ax, f"(d) n2DEG across the width, Vg -2 V, Vd {VZ:g} V", ylabel="n2DEG (cm^-3)",
           xlabel="z / W (0 and 1: reflecting side walls)", xlim=(0, 1))
-    legend(ax, [(COL["half"], 2.0, "-", "f 0.5, y 0.60 (B's centre)"), (COL["c95"], 2.0, "-", "f 0.95, y 0.60"),
-                (COL["tile"], 2.0, "-", "tile, y 0.60"), (COL["tile"], 1.3, LS_ZY, "tile, y 0.55")],
-           loc="lower right", bbox_to_anchor=(1.0, 0.02), fontsize=7.0)
-    low = zp["tile"][zp["tile"][:, 1] < 1e9, 0]
-    if len(low):
-        tag(ax, 0.40, 2.2e9, "tile below the axis\nnear z/W " + (f"{low[0]:.2f}" if len(low) == 1 else f"{low[0]:.2f}-{low[-1]:.2f}"), ha="right", size=7.0)
+    lg = legend(ax, [(COL["half"], 2.0, "-", "f 0.5, y 0.60 (B's centre)"), (COL["c95"], 2.0, "-", "f 0.95, y 0.60"),
+                     (COL["tile"], 2.0, "-", "touching tile, y 0.60"), (COL["tile"], 1.3, LS_ZY, "touching tile, y 0.55")],
+                loc="lower right", bbox_to_anchor=(1.0, 0.02), fontsize=7.0)
+    ax.add_artist(lg)
+    lg = legend(ax, [(COL["tileov"], 2.0, "-", "overlapping tile, y 0.60"),
+                     (COL["tileov"], 1.3, LS_ZY, "overlapping tile, y 0.55")],
+                loc="center left", bbox_to_anchor=(0.0, 0.56), fontsize=7.0, alignment="left",
+                title=f"z planes: touching tile {zpl['tile']},\noverlapping tile {zpl['tileov']}", title_fontsize=7.0)
+    lg.get_title().set_color(RAD_LABEL)
+    lows = []
+    for k, t in (("tile", "touching tile"), ("tileov", "overlapping tile")):
+        low = zp[k][zp[k][:, 1] < 1e9, 0]
+        if len(low):
+            lows.append(f"{t} near z/W " + (f"{low[0]:.2f}" if len(low) == 1 else f"{low[0]:.2f}-{low[-1]:.2f}"))
+    if lows:
+        tag(ax, 0.40, 1.3e9, "below the axis:\n" + ",\n".join(lows), ha="right", va="bottom", size=7.0)
 
     # (e) S1-3x: f_eff and Id/N0 to 4 V
     ax = axs[1, 1]
@@ -293,7 +329,7 @@ def main(out="figures/rad3d/stage3.png"):
                handlelength=2.8, columnspacing=1.6, labelcolor=RAD_LABEL)
     fig.text(0.01, 0.938, "DD: largest fall (mA/mm); partner: strike at y 0.485 um, 2.4e18; p = Vd step / 4 fill passes "
              "= 0.00625 in every curve; depths are single-p upper bounds; model output only. Jobs 55131181 / 55131182 "
-             "(Vg -2 V), 54968357_4 (S1-3x), 55121350_6 (S2-7b).", fontsize=8.0,
+             "(Vg -2 V), 55425473_3 (S3-tileov), 54968357_4 (S1-3x), 55121350_6 (S2-7b).", fontsize=8.0,
              ha="left", va="top", color=RAD_LABEL)
     fig.tight_layout(rect=(0, 0, 1, 0.925), w_pad=2.0)
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
@@ -348,7 +384,8 @@ def main(out="figures/rad3d/stage3.png"):
 
     print("\nVg -2 V, to 1 V (Id_dev, mA/mm; ratios against R N0 at -2 V, same p)")
     for k in ("half", "c95", "tile", "tileov"):
-        row(NAME[k] + (" (partial, killed at 0.425 V)" if k == "tileov" else ""), s[k], n0m)
+        row(NAME[k] + (f" (rerun 55425473_3, {zpl['tileov']} z planes; touching tile {zpl['tile']})"
+                       if k == "tileov" else ""), s[k], n0m)
     for k in ("N0m", "Bm", "Pm"):
         row(f"{k} {RL[k][1]} (to 1 V)", cut[k], n0m)
     row("(B + partner)/2 at -2 V", pcT, n0m)
@@ -376,7 +413,7 @@ def main(out="figures/rad3d/stage3.png"):
                                                    for q in (0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4)) +
           f"; range over 2.5-4 V {fe[vf >= 2.5].min():.3f}-{fe[vf >= 2.5].max():.3f}")
     print("\nz profiles at Vg -2 V, Vd 0.75 V: n2DEG at the z = 0 wall / z = W wall, minimum, planes")
-    for k, d in [*((f"{NAME[q]} y 0.60", d) for q, d in zp.items()), ("S3-tile y 0.55", zt55)]:
+    for k, d in [*((f"{NAME[q]} y 0.60", d) for q, d in zp.items()), *((f"{NAME[q]} y 0.55", d) for q, d in z55.items())]:
         m = int(np.argmin(d[:, 1]))   # below ~1e9 cm^-3 only "pinched" is meant, not a value
         print(f"{k}: {d[0, 1]:.3g} / {d[-1, 1]:.3g} cm^-3, min {d[m, 1]:.3g} at z/W {d[m, 0]:.3f}, {len(d)} planes")
     print("\nz mesh at W 0.25 (Vg +1 V, to 2 V): Id over S2-7b (17 planes) - 1")
@@ -384,7 +421,9 @@ def main(out="figures/rad3d/stage3.png"):
         j = int(np.argmax(np.abs(d[:, 1])))
         print(f"{NAME[k]} ({planes[k]} planes): {d[:, 1].min():+.3f}% to {d[:, 1].max():+.3f}%, largest {d[j, 1]:+.3f}% "
               f"at {d[j, 0]:.3f} V; within {np.abs(d[d[:, 0] <= 1, 1]).max():.3f}% to 1 V")
-    print("Post-fall current unconverged in p; depths are upper bounds at one p; S3-tileov partial; model output only")
+    print(f"Post-fall current unconverged in p; depths are upper bounds at one p; S3-tileov's second log stage starts in "
+          f"the retried {RETRY_OV[0]:g}-{RETRY_OV[1]:g} V step; S3-tileov ({zpl['tileov']} z planes) against S3-tile "
+          f"({zpl['tile']}) mixes overlap with the z mesh; model output only")
 
 
 if __name__ == "__main__":

@@ -3272,3 +3272,7 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - **Ian (Dec 14, after the S3-tileov read): L3 and no separating run.**
   - **L3, "Near-full-strength wording":** the 2D strike stands for damage that crosses the gate width at near-full strength (width-spanning, or strikes that overlap), not one ion track; strikes that merely touch leave a seam that leaks. Overlapping strikes fall in the window and are nearly 5 dec down by 1 V, within a decade of full-width damage there, but only full-width damage is deep inside the window. The mesh difference is stated.
   - **"No run; state the confound":** no 15-plane tileov; the paper says the two tiles ran on different z meshes.
+- **KB, figure and plan updated for the S3-tileov read and L3** (workflow wf_e8db920d-4d3: an editor per group, a reviewer, then a fixer; all findings applied, plus the analysis-scripts row fixed by hand).
+  - `figures/rad3d/stage3.png` (`plot_r3dStage3.py`) now draws the completed rerun (panels b and d) with 15 against 23 z planes stated.
+  - KB notes changed: 3d-strike-sweep, current-status, rad-model, model-caveats, run-cost, analysis-scripts, index.
+  - The private plan's abstract overlap clause, F8 row and decisions now follow L3 (backup plan.md.bak-20261214a).
