@@ -3303,3 +3303,12 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - **Ian: "Keep the stepped GIFs".** No blending and no new runs; the field-plate slide stays closed.
 - **14:40 — the four committed GIFs sent to Ian in chat:** `figures/fpslide/fpslide_{grounded,floating,side_by_side,diff}.gif`. They are stepped at 0.2 µm, 3 positions per second, and the subtitle gives only the bias. Nothing is pending on the field-plate slide.
 - **14:50 — Ian: larger titles and Helvetica.** Matplotlib has no raster Helvetica, so the figures use Nimbus Sans (URW's metric-compatible Helvetica clone, urw-base35, the font Linux serves for "Helvetica"), with DejaVu Sans as fallback. Titles are now 18 pt in the GIFs and 20 pt in the PNG (were 13 and 14); subtitles 11 pt. `figures/fpslide/` is re-rendered and sent to Ian.
+
+### 2026-12-14 15:05 — HfO2 above 4 V (Ian: "HfO2 above 4 V (Recommended)", approves the sbatch)
+- **Why:** every HfO2 run stops at 4 V. Extrapolating the 3-4 V slope reaches zero at 4.3-4.5 V ([[p-convergence]]), so a drop just above 4 V is not ruled out, and the paper's "HfO2 stays flat" needs it ruled out.
+- **`sweeps/params_hk8V.txt`, 3 tasks, all FLOOXS triangles.** Each line is the original params line with only `Vd_max=8.0` appended (checked by diff); each loads the lean HighK stress state.
+  - **Task 0:** HfO2 band 2e17 + B at Vg +1 V, p 0.0016 (convBatch 54566907 task 17).
+  - **Task 1:** HfO2 B at Vg −2 V, p 0.0016 (convChk 54639674 task 8).
+  - **Task 2:** HfO2 pre at Vg −2 V (convChk task 10).
+  - **Vg +1 V pre:** not rerun. It already goes to 12 V (r3dG1 54379369 task 1, `RADIV DONE`).
+- **Next:** reconnect HPG (one Duo push), `git pull` there, then submit with `sweeps/radIV.slurm` (1 CPU, 4 GB, 10 h, so the jobs end before the 05:00 maintenance).
