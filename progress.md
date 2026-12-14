@@ -3320,3 +3320,24 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - **Figures:** 10 new web copies in `dashboard/fig/`; the Dec 12 page uses the Dec 12 version of stage3.png (from 0ef5a3b).
 - **Published** to https://claude.ai/artifact/7gwNdzD3SysL7TP9swRkEd.
 - **hk8V 55722082:** the HfO2 pre at Vg −2 V (task 2) finished at 8 V; the two B runs were at about 3 V at 15:20.
+
+### 2026-12-14 17:00 — field-plate slide with the field in the SiN; HfO2 to 8 V read
+- **Ian (collaborator feedback on the GIFs):** make the same sliding-plate plot with the field sampled on a cut through the SiN instead of the 2DEG, to sample the peak field. No new runs; same maps (55675568).
+- **`analysis/plot_fpSlide.py --cut sin`:** total |E| along a cut at mid-thickness of the 50 nm gate SiN (x −0.025 µm), drawn on the maps.
+  - **Outputs:** `figures/fpslide/fpslide_sin_{grounded,floating,side_by_side,diff}.gif`, `fpslide_sin_diff.png`, and `fpslide_sin_depths.png` (peak total |E| and lateral |E_y| at three depths, as % against no plate). Sent to Ian.
+  - **Result:** the drain-side SiN peak always sits at the T-gate head's drain edge (y 0.485). At mid-thickness it is 1.96 MV/cm with no plate.
+  - **Grounded plate:** 2.00 / 1.96 / 1.89 at y0 0.1 / 0.3 / 0.5 (the order seen at the 2DEG), lowest 1.81 at y0 0.9 (−7.7%). 5 nm under the head: −10.8%, mesh-limited.
+  - **Floating at y0 0.3:** 5-8% below grounded.
+  - **Lateral |E_y| in the SiN:** −29% at best, close to the 2DEG's −35%.
+  - **Not in the figures:** the gate-foot corner and the 5 nm SiN under the stem carry 10-14 MV/cm at every plate position; this is unchanged by the plate and singular. Details in [[fp-slide]].
+- **Checked by workflow wf_8579aaa8-27e** (independent recomputation, figure review, physics skeptic).
+  - All 99 depth values reproduce.
+  - **Fixed from the review:** the peak window now starts at y 0.2 (the near-AlGaN "peak" had been the corner's falling edge); a 0.001 µm grid that hits the node at 0.485; both peaks printed when both curves are drawn; the total-versus-lateral wording; a softer failure note. The 2DEG GIFs were re-rendered with the last two changes (their numbers are unchanged).
+- **HPG link dropped at ~16:26** (the poller exited). Reconnected once at about 16:45 (Duo approved) to copy hk8V before the shutdown.
+- **hk8V 55722082 done and read:** all 3 tasks COMPLETED (1:26:39 / 1:10:55 / 0:06:41), `RADIV DONE`, no retries, no failures, no cores. Copied to `results/20261214_hk8V`.
+  - **HfO2 band 2e17 + B has no falling step anywhere to 8 V.**
+  - **Vg +1 V:** loss against pre 13.9 / 18.9 / 17.8% at 4 / 6 / 8 V, slope still +13.5 mA/mm/V at 8 V. So the 4.3-4.5 V extrapolated zero slope did not happen.
+  - **Vg −2 V:** the loss stays 10.8-11.1%.
+  - Identical to the 4 V runs up to 4 V. Figure `figures/rad/fpfix/hk8v.png` (`analysis/plot_hk8V.py`).
+  - KB updated: p-convergence section 7, model-caveats, current-status. The private paper plan now says HfO2 shows no drop to 8 V with B (backup plan.md.bak-20261214b).
+- **HPG maintenance:** the reservation starts Dec 15 05:00; Ian says the cluster is down from 8 AM ET until the evening of Thu Dec 17. No job of ours is on HPG.

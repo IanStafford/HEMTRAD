@@ -2,7 +2,7 @@
 title: Field-plate slide, grounded against floating
 tags: [results, field-plate, side-study]
 date: 2026-12-14
-source: job 55675568 (results/20261214_fpSlide, not tracked), figures/fpslide/, analysis/plot_fpSlide.py, drivers/fpSlide.tcl, progress.md 2026-12-14
+source: job 55675568 (results/20261214_fpSlide, not tracked), figures/fpslide/ (2DEG and SiN cuts), analysis/plot_fpSlide.py, drivers/fpSlide.tcl, progress.md 2026-12-14
 ---
 # Field-plate slide, grounded against floating
 
@@ -48,6 +48,21 @@ The peak is the lateral |E_y| at the 2DEG (x 0.016 µm), searched between y 0.07
   - **Floating plates never fail this way,** because they follow the channel and do not pinch it off.
   - The GIFs show these 7 frames as grey placeholders with this explanation, and they are left out of the difference figure. Ian (2026-12-14): keep the grey frames, no more runs. The gap is a finding: a grounded plate far from the gate cuts the 2DEG between gate and plate off from both contacts.
 - **Sign convention:** DevPsi is the negative of the potential in this deck (the gate at −10 V sits 10 above the grounded plate), so E = +∇DevPsi. The first version of the plot script had the floating potential's sign wrong; it was fixed before these figures were made.
+
+## Field in the SiN (Dec 14, evening)
+
+A collaborator asked for the same slide with the field sampled on a cut through the SiN rather than at the 2DEG, to sample the peak field. Made from the same maps (no new runs) with `analysis/plot_fpSlide.py --cut sin`: `figures/fpslide/fpslide_sin_{grounded,floating,side_by_side,diff}.gif`, `fpslide_sin_diff.png`, `fpslide_sin_depths.png`, and the numbers in `fpslide_sin_frames.csv` / `fpslide_sin_depths.csv`.
+- **The SiN is the 50 nm gate nitride** on the AlGaN (x −0.05 to 0 µm), under the T-gate head and the HfO₂ ([[device-structure]]). The GIF cut runs at mid-thickness (x −0.025 µm), clear of the metal corners. The quantity is total \|E\|, node-averaged over the SiN triangles; at the peak it is about 98% vertical.
+- **Where the field is highest:** the gate-foot corner (y 0.125) and the 5 nm SiN under the gate stem carry 10-14 MV/cm at every plate position, grounded or floating. The plate does not change them, and the corner value is singular, so it depends on the mesh. The peak search therefore starts at y 0.2 µm.
+- **Drain-side SiN peak: always at the T-gate head's drain edge (y 0.485 µm).** The head acts as the first field plate; the sliding plate, 250 nm higher, only modulates this peak.
+  - **No plate** (plate far on the source side): total \|E\| 1.96 MV/cm at mid-thickness, 2.38 MV/cm 5 nm under the head.
+  - **Grounded, mid-thickness:** 2.00 / 1.96 / 1.89 MV/cm at y0 0.1 / 0.3 / 0.5, the same order as at the 2DEG. The lowest is 1.81 at y0 0.9 (−7.7%).
+  - **Grounded, 5 nm under the head:** 2.47 / 2.39 / 2.24 at y0 0.1 / 0.3 / 0.5, lowest 2.13 at y0 0.9 (−10.8%). This depth lies inside the first 10 nm SiN cell under the head, so its values are mesh-limited.
+  - **Floating at y0 0.3:** 1.86 (mid) and 2.20 (5 nm) MV/cm, 5-8% below grounded, as at the 2DEG. From y0 0.7 on, the floating plate gives a higher peak than no plate.
+  - **Lateral \|E_y\| in the SiN** drops more: at mid-thickness 0.60 → 0.43 MV/cm (−29%) for grounded y0 0.9, close to the −35% at the 2DEG. So "the plate moves the SiN field less" holds for the total field only.
+- **Under the plate** a grounded plate raises the vertical SiN field to about 1.06 MV/cm (at y0 0.9, 1.5-2× the no-plate value at the same place), still below the head-edge peak.
+- **Not in the SiN figures:** a grounded plate over the head puts about 2.0-2.2 MV/cm into the 0.1 µm HfO₂ gap between the head top and the plate (from the maps, in the check below).
+- **Checked** (workflow wf_8579aaa8-27e: an independent recomputation from the maps, a figure review and a physics skeptic). The recomputation reproduced all 99 depth values to the CSV rounding. The review changed the peak window (the near-AlGaN "peak" had been the falling edge of the gate-foot corner), the sampling grid (now hitting the node at y 0.485), the wording (total against lateral field) and some labels.
 
 ## Caveats
 

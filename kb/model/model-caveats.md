@@ -46,7 +46,7 @@ date: 2026-12-14
     - The no-strike and HighK baselines have zero drawdown at every p, so the dips are trap features above the baseline.
   - **Native-grid artifact (corrects the Dec 7 reading):** "none at p 0.0016" for N1 on T and for the stress-only band on R came from the 8 mA/mm hyst rule applied on the native grid, where each 6.25 mV step falls by less than 0.5 mA/mm. On the 0.1 V sub-grid the drops are 12.2 and 8.9 mA/mm. At small p, compare drops by drawdown or on the 0.1 V sub-grid.
   - **Equal p is not enough:** 0.1 V with 16 passes is still deeper than 0.025 V with 4, so the converged limit needs small Vd steps.
-  - **Unchanged by p:** HighK and the no-strike curves. HighK also stays flat with B, B′ and the 0.40 eV strike at p 0.0016 on T and R (loss against pre at 4 V 14 / 7 / 8%), and with B at Vg −2 V (p 0.00625 and 0.0016, T and R; ≤ 3e-4 mA/mm between the two p). With B at Vg +1 V the loss is a gradual knee; above 4 V is untested.
+  - **Unchanged by p:** HighK and the no-strike curves. HighK also stays flat with B, B′ and the 0.40 eV strike at p 0.0016 on T and R (loss against pre at 4 V 14 / 7 / 8%), and with B at Vg −2 V (p 0.00625 and 0.0016, T and R; ≤ 3e-4 mA/mm between the two p). With B the loss is a gradual knee at Vg +1 V; run to 8 V on Dec 14 (hk8V 55722082) it still has no falling step at Vg +1 or −2 V (loss 17.8% and 11.1% at 8 V; [[p-convergence]] section 7).
   - **The stage-1 protocol, p 0.00625 (0.025 V steps):**
     - on R it is adequate for whether the B and 0.40 eV falls exist, their onset and their size;
     - it is not adequate for the floor, the depth or the current after the fall up to 2 V (B depth 5.45 against 4.42 decades at p 0.00078);

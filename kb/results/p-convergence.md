@@ -405,7 +405,8 @@ Loss is measured against HighK pre (r3dG1 task 1): 376.2 / 615.3 / 888.7 mA/mm a
 - **B costs about 3 points more at 1-2 V and 7 points more at 4 V.** That loss is a gradual knee, not a drop.
   - The slope falls 177 → 108 → 34 mA/mm/V at 2 / 3 / 4 V.
   - It is still positive near 4 V: 44 / 37 / 34 at 3.75 / 3.9 / 4.0 V.
-  - The runs stop at 4 V. Extrapolated, a linear fit of the slope over 3-4 V would cross zero at 4.3-4.5 V, so a turnover just above 4 V is not excluded and remains untested.
+  - These runs stop at 4 V. Extrapolated, a linear fit of the slope over 3-4 V would cross zero at 4.3-4.5 V.
+  - **Run to 8 V on Dec 14 (hk8V 55722082: the convBatch task 17 and convChk task 8 lines with only `Vd_max` 8; T, p 0.0016): no turnover.** At Vg +1 V, B rises at every one of the 1,280 steps (slope +28.8 / +23.5 / +13.5 mA/mm/V at 4.25 / 5 / 8 V) and is identical to the 4 V run up to 4 V; loss against HighK pre (r3dG1 task 1, to 12 V) 13.9 / 18.9 / 17.8% at 4 / 6 / 8 V. At Vg −2 V the loss stays 10.8-11.1% from 1 to 8 V (pre: hk8V task 2), with no falling step. Figure `figures/rad/fpfix/hk8v.png` (`analysis/plot_hk8V.py`).
 - **Peak Te at 4 V is higher on R** (565-572 K against 498-528 K on T), yet the currents are the same.
 - **No HighK pre exists on R at Vg +1 V**, so the R loss uses the T pre (at Vg −2 V R has its own pre, section 12). SiN pre on T and on the 3D slice differ by at most 0.10%; that HighK behaves the same way is an inference.
 - **The HighK strike cases ran at p 0.0016 only.** That they do not depend on p is inferred from:
@@ -649,7 +650,7 @@ Asked at 15:46 (in session and by push) from the F1 and D1 / E1 reads; Ian chose
 - **Vg −2 V follow-ups:** B at p 0.00078 is done (D1); by H1 there is no further p refinement (p 0.00039, H2, not run). A damage level between the 0.40 eV strike and B is not run.
 - **3D at the target bias:** that strikes set the onset inside the window is a 2D, z-uniform result. In 3D stages 1 and 2 (Vg +1 V, R, p 0.00625, read Dec 9-10; [[3d-strike-sweep]]) no half-width strike falls and 95% of the width falls at most 0.56 dec; 3D has not run at Vg −2 V, so the 3D outcome at the target bias is open (inference).
 - **Mechanism test.** The `fillRelax`-at-fixed-p test of the mechanism was not run.
-- **Untested at converged p:** HighK B and HighK m = 2 above 4 V, HighK m = 2 at Vg −2 V, and the late fs5 drops.
+- **Untested at converged p:** HighK m = 2 above 4 V, HighK m = 2 at Vg −2 V, and the late fs5 drops. (HighK B was run to 8 V on Dec 14 at Vg +1 and −2 V and stays flat, section 7.)
 
 ### Options as weighed (decided 2026-12-08 at 10:13)
 

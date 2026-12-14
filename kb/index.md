@@ -90,7 +90,7 @@ All of these ran with the old FP contact box (mostly at Vg −2 V; gate-bias, vg
 - [[highk-vs-sin]] — with the same hand-placed traps both decks collapse at the same onset (passivation changes only the recovery); the rad model's deck difference comes from where the stress field places damage, which holds on the fixed FP contact ([[rad-model]], [[fp-contact-fix]])
 
 ## Results: earlier and side work
-- [[fp-slide]] — field plate slid from source to drain on the unirradiated device at Vg −10 / Vd 28 V, grounded against floating (Dec 14): a grounded plate lowers the peak most at y0 0.9 µm (−35%); a floating plate floats up toward the drain potential and helps only at the head edge; grounded plates at y0 ≥ 1.5 have no solution past Vd ≈ 13 V
+- [[fp-slide]] — field plate slid from source to drain on the unirradiated device at Vg −10 / Vd 28 V, grounded against floating (Dec 14): a grounded plate lowers the peak most at y0 0.9 µm (−35%); a floating plate floats up toward the drain potential and helps only at the head edge; grounded plates at y0 ≥ 1.5 have no solution past Vd ≈ 13 V; in the SiN the drain-side peak stays at the head edge and the plate changes it by at most about 11% (total field)
 - [[static-era-lessons]] — what the constant-mobility era (Sep 23 – Oct 1) taught
 - [[critical-strike]] — strike probability at 1e7 ions/cm² (Sep 28)
 - [[flooxs-pyplot-regression]] — GaN regression baselines run on HPG for the solver work (Oct 8)
