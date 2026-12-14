@@ -3261,3 +3261,11 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - **Settings:** HighK deck, trap-free, Vg −10 V, Vd 28 V, iterLimit 100, vdStep 0.5 (adaptive), fpSpac 0.02, yCoarse 2.
   - **Why HPG:** locally a frame takes about 25 min. Holes stay on, because no-holes (`noHoles 1`, the same code as radIV's stressNoHoles) still left Qfp in the solve, and the 60-iteration limit broke its rest solve; not pursued. The H-diamond session also holds the local slot.
   - **Next:** watch the first minutes for build errors (moved and floating plates are untested), poll every 5 min, check every log, rsync, then GIFs with `analysis/plot_fpSlide.py`.
+- **S3-tileov checked read** (workflow wf_9bd73d84-6d5: analyst, skeptic and final; about 35 claim groups confirmed, 16 corrected, 2 refuted; `results/fangs_r3d/reads/s3bread/final_s3b.md`). Conditions: R, Vg −2 V, p 0.00625, W 1; single-p depths are upper bounds.
+  - **Clean and reproducible:** run.json ok, `RADIV DONE`. It matches the partial try to 0.425 V (Id bit-identical at 17 of 18 rows).
+  - **The fall:** onset 0.375 V, v50 0.413 V, DD 63.0 of a 63.0 mA/mm peak. Id at 1 V is 8.14e-4 mA/mm, still falling, ≤ 4.89 dec. In log it falls in two stages (−0.66 dec over 0.375-0.425 V, then −1.86 dec over 0.5-0.55 V). The second stage starts exactly in the retried 0.5-0.525 V interval, so a retry effect cannot be separated.
+  - **Against the touching tile:** 0.025 V earlier onset and 3.85 dec less current at 1 V. Overlap and z mesh (23 against 15 planes) are mixed in this comparison.
+  - **Against full-width B:** within 0.85 dec at 1 V, but only 1.04 dec down at 0.5 V against B's 5.0. 1000× is reached at 0.56 V against B's 0.481 V.
+  - **Seam:** the overlap closes it at rest (6.8× lower n2DEG at z 0.5) and it stays shut after the fall.
+  - **Paper (inference):** L2 is partly supported. Overlapping damage falls in the window and is deep by 1 V, but it does not reproduce B's in-window depth.
+  - **Waiting on Ian:** (a) the L2 wording; (b) a 15-plane tileov to separate mesh from overlap (about 9 h, 74 CPU-h, not a clean test, must start by about 19:45 today), or none.
