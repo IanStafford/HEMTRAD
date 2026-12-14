@@ -3295,3 +3295,9 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - **KB:** new [[fp-slide]]; entries for the fpY0/fpLen/fpSpac/fpFloat levers and the fpSlide driver (levers, drivers); the fpSlide failure markers (sweep-pattern); the plot_fpSlide row with counts 78 scripts and 61 cli() (analysis-scripts); index and current-status. The `noHoles` comment in `drivers/fpSlide.tcl` now says it does not work.
 - **Waiting on Ian:** what to do about the 7 near-drain grounded frames (question sent). HPG is down from Dec 15 05:00 to Dec 17 23:59.
 - **Ian: "Keep grey frames (Recommended)".** No more fpSlide runs. The 7 near-drain grounded frames stay grey, and the gap counts as a finding ([[fp-slide]]). The field-plate slide is closed.
+
+### 2026-12-14 14:35 — field-plate GIF touch-ups (after the power cut)
+- **The workstation lost power during the storms and came back at 14:22.** Nothing was lost: 313e348 and 84b9e39 were already pushed. The HPG master and the tmux sessions are gone, but no HPG job is pending, and HPG is in maintenance Dec 15 05:00 to Dec 17 23:59.
+- **Ian: subtitles keep only the bias**, without "unirradiated HfO2-passivated device" or "(model, trap-free)". `figures/fpslide/` is re-rendered (1c2c2ca).
+- **Ian asked about blending the GIFs.** `plot_fpSlide.py --blend N` now cross-fades the plot areas between simulated positions, and text switches to the nearer frame so it stays sharp. Mid-transition, though, it shows two faint plates and two curves, and the GIFs grow to 4-6.5 MB. The preview (`results/fpslide_preview/`, not tracked) was sent. Truly fluid frames would need 0.05 µm steps, about 91 more HPG runs tonight.
+- **Ian: "Keep the stepped GIFs".** No blending and no new runs; the field-plate slide stays closed.
