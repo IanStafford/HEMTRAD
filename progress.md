@@ -3255,7 +3255,7 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - **55425473_3 COMPLETED** Dec 13 06:50: 19:50:41 elapsed, MaxRSS 62.4 GiB (of 128), run.json `ok`, `RADIV DONE`, no cores. Four `RETRY … failed` lines are normal bisections (0.5→0.525, 0.825→0.85 twice, 0.95→0.975 V), all recovered. Data go to Vd 1.0 V. Copied to `results/fangs_r3d/20261212_r3dS3b` (127 files).
 - **First look:** Id at 1 V is 8.1e-4 mA/mm, against 5.79 for the touching tile, so the overlapping tile collapses about as deep as full-width B. A checked read (workflow) is running.
 - **New (Ian, /goal):** GIFs of the |E| cross-section with the FP slid from source to drain, grounded against floating, on the unirradiated device. Added rfdevice.tcl levers `fpY0`, `fpLen`, `fpSpac`, `fpFloat` (all unset = old deck; the 3D deck refuses them), a new driver `drivers/fpSlide.tcl` (trap-free, Vg −10 / Vd 28 V by default) and `analysis/plot_fpSlide.py`. Local test running.
-- **10:20 — fpSlide array submitted: 55675568** (Ian: "I approve", then "Submit it (Recommended)" for this exact job).
+- **09:56 — fpSlide array submitted: 55675568** (Ian: "I approve", then "Submit it (Recommended)" for this exact job).
   - **Job:** `sweeps/radIV.slurm` with DRV=fpSlide, PARAMS=params_fpSlide.txt (1d8636a), RUN=20261214_fpSlide; 42 tasks; 2 CPU, 4 GB, 8 h; ee1-b.
   - **Tasks:** 20 FP positions (left edge y −1.10 to 2.70 µm, 0.2 µm steps, length 0.44 µm), each grounded (gr) and floating (fl), plus `dev_default` (FP levers unset) and `dev_lever` (fpY0 0.285, fpLen 0.44), which should match.
   - **Settings:** HighK deck, trap-free, Vg −10 V, Vd 28 V, iterLimit 100, vdStep 0.5 (adaptive), fpSpac 0.02, yCoarse 2.
