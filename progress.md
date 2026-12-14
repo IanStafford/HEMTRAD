@@ -3312,3 +3312,4 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - **Task 2:** HfO2 pre at Vg −2 V (convChk task 10).
   - **Vg +1 V pre:** not rerun. It already goes to 12 V (r3dG1 54379369 task 1, `RADIV DONE`).
 - **Next:** reconnect HPG (one Duo push), `git pull` there, then submit with `sweeps/radIV.slurm` (1 CPU, 4 GB, 10 h, so the jobs end before the 05:00 maintenance).
+- **15:12 — HPG reconnected** (one `bin/hpg_reconnect.sh`; Duo approved) **and hk8V submitted: 55722082** (3 tasks, `sweeps/radIV.slurm`, RUN=20261214_hk8V, 1 CPU, 4 GB, 10 h, ee1-b; must end before the maintenance reservation at Dec 15 05:00). No other ee1 jobs were queued. Polling every 5 min in the background.
