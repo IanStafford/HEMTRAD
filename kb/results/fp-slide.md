@@ -46,7 +46,7 @@ The peak is the lateral |E_y| at the 2DEG (x 0.016 µm), searched between y 0.07
   - **Inference:** one step further it has no path to either contact. The Newton updates then run away in Qfn and Qfp (100 iterations with 200-400 V updates, alternating between AlGaN and GaN).
   - **Why only y0 ≥ 1.5 (inference):** with y0 ≤ 1.3 the ramps passed 13 V, probably because the gate's depletion reaches the plate before the plate pinches off, so no cut-off 2DEG forms.
   - **Floating plates never fail this way,** because they follow the channel and do not pinch it off.
-  - The GIFs show these 7 frames as grey placeholders with this explanation, and they are left out of the difference figure. Whether to try a transient ramp for them is Ian's call (progress.md 2026-12-14).
+  - The GIFs show these 7 frames as grey placeholders with this explanation, and they are left out of the difference figure. Ian (2026-12-14): keep the grey frames, no more runs. The gap is a finding: a grounded plate far from the gate cuts the 2DEG between gate and plate off from both contacts.
 - **Sign convention:** DevPsi is the negative of the potential in this deck (the gate at −10 V sits 10 above the grounded plate), so E = +∇DevPsi. The first version of the plot script had the floating potential's sign wrong; it was fixed before these figures were made.
 
 ## Caveats
