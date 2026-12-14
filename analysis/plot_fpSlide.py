@@ -65,7 +65,10 @@ BLEND_MS = 45           # ms per cross-fade frame (--blend)
 END_HOLD_MS = 1500      # ms on the last position before the loop restarts
 PICK = (0.3, 0.7, 1.1)  # um, FP left edges in the static figure: the device's own position, and two over the drift
                         # region (1.1: the grounded plate's lowest peak); evenly spaced positions if any is missing
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "axes.edgecolor": AXIS, "axes.labelcolor": INK2,
+# Helvetica: Nimbus Sans is URW's metric-compatible Helvetica clone (urw-base35, the font fontconfig serves for
+# "Helvetica" on Linux); matplotlib has no raster Helvetica. DejaVu Sans covers any glyph Nimbus lacks.
+TITLE_PT, TITLE_PNG_PT, SUB_PT = 18, 20, 11
+plt.rcParams.update({"font.family": ["Nimbus Sans", "DejaVu Sans"], "font.size": 10, "axes.edgecolor": AXIS, "axes.labelcolor": INK2,
                      "xtick.color": MUTED, "ytick.color": MUTED, "axes.titlecolor": INK, "figure.facecolor": SURF,
                      "axes.facecolor": SURF, "savefig.facecolor": SURF})
 
@@ -327,11 +330,11 @@ def main(argv):
     for mode, seq, col, name in (("gr", gr, C_GR, "Grounded"), ("fl", fl, C_FL, "Floating")):
         fig = plt.figure(figsize=(12, 6.2), dpi=90)
         gs = fig.add_gridspec(2, 2, width_ratios=[1, 0.018], height_ratios=[1.25, 1], hspace=0.08, wspace=0.02,
-                              left=0.07, right=0.93, top=0.86, bottom=0.1)
+                              left=0.07, right=0.93, top=0.845, bottom=0.1)
         ax, axp, cax = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[0, 1])
-        fig.text(0.07, 0.95, f"{name} field plate sliding from source to drain: |E| cross-section",
-                 fontsize=13, color=INK, weight="bold")
-        fig.text(0.07, 0.915, sub, fontsize=10, color=INK2)
+        fig.text(0.07, 0.945, f"{name} field plate sliding from source to drain: |E| cross-section",
+                 fontsize=TITLE_PT, color=INK, weight="bold")
+        fig.text(0.07, 0.9, sub, fontsize=SUB_PT, color=INK2)
 
         def upd(k, seq=seq, col=col, mode=mode, ax=ax, axp=axp, cax=cax, fig=fig):
             fr = seq[k]
@@ -347,13 +350,13 @@ def main(argv):
     # 2. side by side
     fig = plt.figure(figsize=(17, 6.2), dpi=80)
     gs = fig.add_gridspec(2, 3, width_ratios=[1, 1, 0.025], height_ratios=[1.25, 1], hspace=0.08, wspace=0.08,
-                          left=0.05, right=0.95, top=0.85, bottom=0.1)
+                          left=0.05, right=0.95, top=0.835, bottom=0.1)
     axs = [fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1])]
     axq = [fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])]
     cax = fig.add_subplot(gs[0, 2])
-    fig.text(0.05, 0.95, "Field plate sliding from source to drain: grounded (left) and floating (right)",
-             fontsize=13, color=INK, weight="bold")
-    fig.text(0.05, 0.915, sub + "; same colour scale; dashed = grounded at the same position", fontsize=10,
+    fig.text(0.05, 0.945, "Field plate sliding from source to drain: grounded (left) and floating (right)",
+             fontsize=TITLE_PT, color=INK, weight="bold")
+    fig.text(0.05, 0.9, sub + "; same colour scale; dashed = grounded at the same position", fontsize=SUB_PT,
              color=INK2)
 
     def upd2(k):
@@ -376,11 +379,11 @@ def main(argv):
     dnorm = TwoSlopeNorm(0.0, -0.5, 0.5)
     fig = plt.figure(figsize=(12, 6.2), dpi=90)
     gs = fig.add_gridspec(2, 2, width_ratios=[1, 0.018], height_ratios=[1.25, 1], hspace=0.08, wspace=0.02,
-                          left=0.07, right=0.93, top=0.86, bottom=0.1)
+                          left=0.07, right=0.93, top=0.845, bottom=0.1)
     ax, axp, cax = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[0, 1])
-    fig.text(0.07, 0.95, "Floating against grounded field plate: change in |E| as the plate slides",
-             fontsize=13, color=INK, weight="bold")
-    fig.text(0.07, 0.915, sub + "; red = floating plate gives a higher field", fontsize=10, color=INK2)
+    fig.text(0.07, 0.945, "Floating against grounded field plate: change in |E| as the plate slides",
+             fontsize=TITLE_PT, color=INK, weight="bold")
+    fig.text(0.07, 0.9, sub + "; red = floating plate gives a higher field", fontsize=SUB_PT, color=INK2)
 
     def upd3(k):
         ax.clear(), axp.clear(), cax.clear()
@@ -409,11 +412,11 @@ def main(argv):
     fig = plt.figure(figsize=(16, 12), dpi=110)
     gs = fig.add_gridspec(3, 4, width_ratios=[1, 1, 1, 0.03], height_ratios=[1, 0.9, 1.05], hspace=0.42,
                           wspace=0.14, left=0.06, right=0.95, top=0.875, bottom=0.06)
-    fig.text(0.06, 0.965, "How a floating field plate changes the field compared with a grounded one",
-             fontsize=14, color=INK, weight="bold")
-    fig.text(0.06, 0.94, sub + ".", fontsize=10, color=INK2)
-    fig.text(0.06, 0.92, "Top: |E| floating / |E| grounded at three plate positions (red = higher with the plate "
-             "floating). Middle: lateral |E_y| along the 2DEG. Bottom: against plate position.", fontsize=10,
+    fig.text(0.06, 0.962, "How a floating field plate changes the field compared with a grounded one",
+             fontsize=TITLE_PNG_PT, color=INK, weight="bold")
+    fig.text(0.06, 0.937, sub + ".", fontsize=SUB_PT, color=INK2)
+    fig.text(0.06, 0.917, "Top: |E| floating / |E| grounded at three plate positions (red = higher with the plate "
+             "floating). Middle: lateral |E_y| along the 2DEG. Bottom: against plate position.", fontsize=SUB_PT,
              color=INK2)
     for j, y0 in enumerate(pick):
         k = ys.index(y0)
