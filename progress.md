@@ -3269,3 +3269,6 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - **Seam:** the overlap closes it at rest (6.8× lower n2DEG at z 0.5) and it stays shut after the fall.
   - **Paper (inference):** L2 is partly supported. Overlapping damage falls in the window and is deep by 1 V, but it does not reproduce B's in-window depth.
   - **Waiting on Ian:** (a) the L2 wording; (b) a 15-plane tileov to separate mesh from overlap (about 9 h, 74 CPU-h, not a clean test, must start by about 19:45 today), or none.
+- **Ian (Dec 14, after the S3-tileov read): L3 and no separating run.**
+  - **L3, "Near-full-strength wording":** the 2D strike stands for damage that crosses the gate width at near-full strength (width-spanning, or strikes that overlap), not one ion track; strikes that merely touch leave a seam that leaks. Overlapping strikes fall in the window and are nearly 5 dec down by 1 V, within a decade of full-width damage there, but only full-width damage is deep inside the window. The mesh difference is stated.
+  - **"No run; state the confound":** no 15-plane tileov; the paper says the two tiles ran on different z meshes.
