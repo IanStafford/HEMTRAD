@@ -2,7 +2,12 @@
 at one off-state bias as the field plate (FP) slides from source to drain, grounded and floating, a side-by-side
 GIF, a floating-minus-grounded difference GIF and a static difference figure. Model output only.
 
-usage: ~/venvs/render/bin/python analysis/plot_fpSlide.py <runs dir> <out dir> [--fps 3]
+usage: ~/venvs/render/bin/python analysis/plot_fpSlide.py <runs dir> <out dir> [--fps 3] [--blend 0]
+
+--fps: simulated positions per second (each position is held 1/fps s). --blend N: N cross-fade frames between
+neighbouring positions (BLEND_MS each, smoothstep weights), so the GIFs move fluidly. The in-between frames are
+pixel blends of two simulated frames, not solutions at in-between plate positions; the held frames are the
+simulated ones. 0 (default) = no blending.
 
 <runs dir> holds one directory per run of drivers/fpSlide.tcl, named gr_y<fpY0> (grounded) and fl_y<fpY0>
 (floating), each with <name>_map.vtk and <name>_summary.txt (e.g. results/fpslide/gr_y+0.300/gr_y+0.300_map.vtk).
@@ -33,10 +38,10 @@ import matplotlib.pyplot as plt
 import matplotlib.tri as mtri
 import numpy as np
 import vtk
-from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.cm import ScalarMappable
 from matplotlib.collections import LineCollection
 from matplotlib.colors import LinearSegmentedColormap, Normalize, TwoSlopeNorm
+from PIL import Image
 from vtk.util.numpy_support import vtk_to_numpy as v2n
 
 from common import cli
@@ -56,6 +61,8 @@ XR = (-0.62, 0.45)      # um, plotted depth range (FP top -0.57; 2DEG at 0.015)
 LOGE = (4.0, 6.8)       # log10 |E| (V/cm) colour range
 GATE_FOOT = (-0.125, 0.125)
 PEAK_WIN = (0.075, 3.2)  # um, window of the channel-peak search
+BLEND_MS = 45           # ms per cross-fade frame (--blend)
+END_HOLD_MS = 1500      # ms on the last position before the loop restarts
 PICK = (0.3, 0.7, 1.1)  # um, FP left edges in the static figure: the device's own position, and two over the drift
                         # region (1.1: the grounded plate's lowest peak); evenly spaced positions if any is missing
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "axes.edgecolor": AXIS, "axes.labelcolor": INK2,
@@ -234,10 +241,54 @@ def colorbar(fig, pc, cax, label, log=True):
     return cb
 
 
+def save_gif(fig, upd, n, path, fps, blend):
+    """Render frames 0..n-1 with upd(k) and write a looping GIF: each frame held 1/fps s, with `blend` cross-fade
+    frames (smoothstep weights, BLEND_MS each) between neighbours; the last frame is held END_HOLD_MS. Only the
+    plot areas are blended; text (titles, labels, values) switches to the nearer frame, so it stays sharp."""
+    frames, masks = [], []
+    for k in range(n):
+        upd(k)
+        fig.canvas.draw()
+        a = np.asarray(fig.canvas.buffer_rgba())[:, :, :3].astype(np.float32)
+        H, W = a.shape[:2]
+        m = np.zeros((H, W), bool)
+
+        def box(bb, val):
+            x0, x1 = int(np.floor(max(bb.x0, 0))), int(np.ceil(min(bb.x1, W)))
+            y0, y1 = int(np.floor(max(H - bb.y1, 0))), int(np.ceil(min(H - bb.y0, H)))
+            m[y0:y1, x0:x1] = val
+        for ax in fig.axes:
+            box(ax.get_window_extent(), True)
+        r = fig.canvas.get_renderer()
+        for ax in fig.axes:
+            for t in ax.texts + ([ax.get_legend()] if ax.get_legend() else []):
+                if t.get_visible() and (not hasattr(t, "get_text") or t.get_text()):
+                    box(t.get_window_extent(r).expanded(1.15, 1.3), False)
+        frames.append(a)
+        masks.append(m)
+    hold = int(round(1000.0 / fps))
+    seq, dur = [], []
+    for k in range(n):
+        seq.append(frames[k])
+        dur.append(hold if k < n - 1 else max(hold, END_HOLD_MS))
+        if k < n - 1:
+            for j in range(1, blend + 1):
+                t = j / (blend + 1.0)
+                t = t * t * (3.0 - 2.0 * t)
+                near = frames[k] if t < 0.5 else frames[k + 1]
+                mix = (1.0 - t) * frames[k] + t * frames[k + 1]
+                seq.append(np.where((masks[k] & masks[k + 1])[:, :, None], mix, near))
+                dur.append(BLEND_MS)
+    ims = [Image.fromarray(np.clip(np.rint(a), 0, 255).astype(np.uint8)).quantize(
+        colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE) for a in seq]
+    ims[0].save(path, save_all=True, append_images=ims[1:], duration=dur, loop=0, optimize=True, disposal=1)
+
+
 def main(argv):
     args = cli(__doc__, 2, argv)
     runs, out = args[0], args[1]
     fps = float(args[args.index("--fps") + 1]) if "--fps" in args else 3.0
+    blend = int(args[args.index("--blend") + 1]) if "--blend" in args else 0
     os.makedirs(out, exist_ok=True)
     frames = {"gr": {}, "fl": {}}
     for p in sorted(glob.glob(os.path.join(runs, "*", "*_map.vtk"))):
@@ -261,7 +312,7 @@ def main(argv):
     ymax = 1.08 * max(f.ec.max() for f in gr + fl if f.ok) / 1e6
     logE = lambda f: np.log10(np.clip(f.e, 1.0, None)) if f.ok else None
     norm = Normalize(*LOGE)
-    sub = "unirradiated HfO2-passivated device, Vgs −10 V, Vds 28 V (model, trap-free)"
+    sub = "Vgs −10 V, Vds 28 V"
     # per-position table
     with open(os.path.join(out, "fpslide_frames.csv"), "w", newline="") as fh:
         w = csv.writer(fh)
@@ -289,9 +340,8 @@ def main(argv):
             colorbar(fig, pc, cax, "|E| (V/cm)")
             draw_profile(axp, fr, col, ymax)
             return []
-        FuncAnimation(fig, upd, frames=len(seq), blit=False).save(
-            os.path.join(out, f"fpslide_{'grounded' if mode == 'gr' else 'floating'}.gif"),
-            writer=PillowWriter(fps=fps))
+        save_gif(fig, upd, len(seq), os.path.join(out, f"fpslide_{'grounded' if mode == 'gr' else 'floating'}.gif"),
+                 fps, blend)
         plt.close(fig)
 
     # 2. side by side
@@ -317,8 +367,7 @@ def main(argv):
         draw_profile(axq[1], fl[k], C_FL, ymax, ref=gr[k])
         axq[1].set_ylabel("")
         return []
-    FuncAnimation(fig, upd2, frames=len(ys), blit=False).save(os.path.join(out, "fpslide_side_by_side.gif"),
-                                                               writer=PillowWriter(fps=fps))
+    save_gif(fig, upd2, len(ys), os.path.join(out, "fpslide_side_by_side.gif"), fps, blend)
     plt.close(fig)
 
     # 3. difference: log10(|E| floating / |E| grounded), per triangle (the two meshes are identical)
@@ -350,8 +399,7 @@ def main(argv):
         axp.plot([], [], color=C_FL, label="floating")
         axp.legend(loc="upper right", frameon=False, fontsize=9)
         return []
-    FuncAnimation(fig, upd3, frames=len(ys), blit=False).save(os.path.join(out, "fpslide_diff.gif"),
-                                                               writer=PillowWriter(fps=fps))
+    save_gif(fig, upd3, len(ys), os.path.join(out, "fpslide_diff.gif"), fps, blend)
     plt.close(fig)
 
     # 4. static difference figure: three positions + the summary against position
