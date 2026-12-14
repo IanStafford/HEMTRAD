@@ -18,6 +18,8 @@
 # both decks refuse any other value (this one since 2026-12-05).
 if {![info exists passMat]} { set passMat HighK }
 if {[lsearch -exact {HighK Nitride} $passMat] < 0} { error "rfdevice3d.tcl: passMat must be HighK or Nitride, not '$passMat'" }
+# the 2D deck's FP levers (fpY0, fpLen, fpSpac, fpFloat; fpSlide) are not built here
+foreach v {fpY0 fpLen fpSpac fpFloat} { if {[info exists ::$v]} { error "rfdevice3d.tcl: $v is a 2D lever (rfdevice.tcl)" } }
 if {![info exists W3d]}     { set W3d 0.5 }
 if {![info exists zSpac0]}  { set zSpac0 0.02 }
 if {![info exists zSpac1]}  { set zSpac1 0.1 }
@@ -60,7 +62,7 @@ proc HEMT_ContactBias {} {
     contact name=B current=(Hole_GaN-Elec_GaN) voltage supply=0.0
     contact name=D current=(Hole_GaN-Elec_GaN) voltage supply=0.0
     contact name=S current=(Hole_GaN-Elec_GaN) voltage supply=0.0
-    contact name=FP voltage supply=0.0
+    if {![info exists ::fpFloat] || !$::fpFloat} { contact name=FP voltage supply=0.0 }
 }
 
 proc HEMT_Struct3d { } {

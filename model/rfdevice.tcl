@@ -12,6 +12,12 @@
 #   fpBoxOld  0 (default) | 1: the FP contact box (see Contacts below)
 #   bot2d     buffer depth (um, default 7.5); yCoarse: factor on the y spacing at the device ends (3D comparisons)
 #   meshY     extra y mesh lines, {y spacing y spacing ...} (um)
+#   fpY0, fpLen  the FP's left edge y and its length (um). Default unset: y 0.285 to 0.725 (length 0.44), the
+#             device's FP. Used by drivers/fpSlide.tcl (2026-12-14) to slide the FP between source and drain.
+#             2D only; not with fpBoxOld 1.
+#   fpSpac    mesh spacing at the two FP edges (um; default 0.01 left, 0.02 right)
+#   fpFloat   0 (default) | 1: no FP contact, so the FP metal floats. Metal is solved as InsPoisson with RelEps
+#             1e12 (Metal.tcl), so a Metal region without a contact is an equipotential with zero net charge.
 #
 # Keep in sync with rfdevice3d.tcl (the same cross-section extruded along z): the geometry variables, the
 # coordinate table, mesh lines, regions, contact boxes, HEMT_ContactBias and the doping.
@@ -58,7 +64,7 @@ proc HEMT_ContactBias {} {
     contact name=B current=(Hole_GaN-Elec_GaN) voltage supply=0.0
     contact name=D current=(Hole_GaN-Elec_GaN) voltage supply=0.0
     contact name=S current=(Hole_GaN-Elec_GaN) voltage supply=0.0
-    contact name=FP voltage supply=0.0
+    if {![info exists ::fpFloat] || !$::fpFloat} { contact name=FP voltage supply=0.0 }
 }
 
 proc HEMT_Struct { } {
@@ -89,6 +95,14 @@ proc HEMT_Struct { } {
     set yRightFP [expr $Gtr+$FP2]                 ;#  0.725 FP right edge (rightFP)
     set yDrain   [expr $Gtr+$DrainGate]           ;#  3.285 drain doping edge
     set yRight   [expr $Gtr+$DrainGate+$SD_Ext]   ;#  3.41  device right end, D contact (right)
+    # FP position and edge spacing levers (fpSlide, 2026-12-14); unset = the values above
+    if {[info exists ::fpY0]} {
+        if {[info exists ::fpBoxOld] && $::fpBoxOld} { error "rfdevice.tcl: fpY0 does not work with fpBoxOld 1" }
+        set yLeftFP $::fpY0
+        set yRightFP [expr {$::fpY0 + ([info exists ::fpLen] ? $::fpLen : $FP2 - $FP_Offset)}]
+    }
+    set sFPL 0.01; set sFPR 0.02
+    if {[info exists ::fpSpac]} { set sFPL $::fpSpac; set sFPR $::fpSpac }
 
     line x loc=-1.0 spac=0.05 tag=toptop
     line x loc=$xTopFP spac=0.05 tag=topFP
@@ -105,9 +119,9 @@ proc HEMT_Struct { } {
     line y loc=$ySrcT spac=0.03 tag=SourceT
     line y loc=$Gtl spac=0.01 tag=GateL
     line y loc=$Gtr spac=0.005 tag=GateR
-    line y loc=$yLeftFP spac=0.01 tag=leftFP
+    line y loc=$yLeftFP spac=$sFPL tag=leftFP
     line y loc=$yDrainT spac=0.01 tag=DrainT
-    line y loc=$yRightFP spac=0.02 tag=rightFP
+    line y loc=$yRightFP spac=$sFPR tag=rightFP
     line y loc=$yDrain spac=[expr 0.05*$c]
     line y loc=$yRight spac=0.05 tag=right
     # optional local refinement, {y spacing y spacing ...} in um (default none)
@@ -153,7 +167,9 @@ proc HEMT_Struct { } {
         set fpXhi [expr $xBotFP+$buf]
         set fpYhi [expr $yRightFP+$buf]
     }
-    contact name=FP Metal xlo=[expr $xTopFP-$buf] xhi=$fpXhi ylo=[expr $yLeftFP-$buf] yhi=$fpYhi add depth=1.0 width=1.0
+    if {![info exists ::fpFloat] || !$::fpFloat} {
+        contact name=FP Metal xlo=[expr $xTopFP-$buf] xhi=$fpXhi ylo=[expr $yLeftFP-$buf] yhi=$fpYhi add depth=1.0 width=1.0
+    }
     # gate: the stem (x topGate..topGateIns, y GateL..GateR)
     contact name=G Metal xlo=[expr $xTopGate-$buf] xhi=[expr $xGateIns+$buf] ylo=$Gtl yhi=$Gtr add depth=1.0 width=1.0
 
