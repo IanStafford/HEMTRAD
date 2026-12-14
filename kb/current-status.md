@@ -28,6 +28,7 @@ The notes for the work in progress; CLAUDE.md points here instead of naming them
 ## Now
 
 **On HPG (2026-12-14): no 3D job.** The S3-tileov rerun 55425473_3 (row 3 of `params/r3dS3a.csv` in HEMTRAD-FANGS, the overlapping tile at Vg −2 V to Vd 1 V, 8 CPU, 128 GB) **completed on Dec 13 at 06:50** after 19:50:41 (158.7 CPU-h, MaxRSS 62.4 GiB of 128 GB; its first try, 55131181_3, was killed OUT_OF_MEMORY at 64 GB at Vd 0.425 V; [[run-cost]]). Its log is clean (`RADIV DONE`; four `RETRY … failed` bisections, all recovered); it was copied to `results/fangs_r3d/20261212_r3dS3b/task_3/` and read on Dec 14 (below). All of r3dS3, S1-3x and S2-7b is now done, checked and read. The only job submitted since is a 2D one outside the 3D sweep, the field-plate slide array fpSlide 55675568 (Dec 14 09:56; progress.md).
+- **Running on HPG (Dec 14): hk8V 55722082** (Ian approved; `sweeps/params_hk8V.txt`, 3 tasks, FLOOXS triangles): HfO2 band 2e17 + B at Vg +1 and −2 V at p 0.0016 to Vd 8 V, and the HfO2 pre at −2 V to 8 V (done). It checks whether HfO2 stays flat above 4 V, where every run with B stopped ([[p-convergence]] section 7). The 10 h limit ends it before the maintenance.
 - **HPG is down for maintenance Tue Dec 15 05:00 to Thu Dec 17 23:59** ([[hpg-workflow]]). A job whose time limit reaches past Dec 15 05:00 will not start.
 
 **Field-plate slide (side study, Ian's /goal, Dec 14): done and delivered** (job 55675568, 42 tasks; [[fp-slide]]; `figures/fpslide/`). On the unirradiated HighK device at Vg −10 V and Vd 28 V the plate's left edge was moved from −1.10 to 2.70 µm in 0.2 µm steps, grounded and floating:
@@ -339,4 +340,4 @@ All the open decisions were put to Ian as options on 2026-12-05 and answered (pr
   - the passivation fill fraction is unknown ([[insulator-traps]]), and the access-region mesh is too coarse for narrow traps ([[mesh]]);
   - is a trap blob ~2 µm into the access region physically plausible? ([[static-era-lessons]])
 
-The history is in `progress.md` (the dated log) and in the work-log dashboard (https://claude.ai/artifact/7gwNdzD3SysL7TP9swRkEd, [[dashboard]]; repo copy to Dec 7 in 7c6b0d2, Version 25). Update this note when a result changes the picture.
+The history is in `progress.md` (the dated log) and in the work-log dashboard (https://claude.ai/artifact/7gwNdzD3SysL7TP9swRkEd, [[dashboard]]; repo copy to Dec 14, Version 26). Update this note when a result changes the picture.

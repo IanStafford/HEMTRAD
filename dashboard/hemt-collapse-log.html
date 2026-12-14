@@ -122,7 +122,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
   <header class="top">
     <h1>Radiation-induced current collapse: work log</h1>
     <p class="lede">FLOOXS model of an AlGaN/GaN HEMT: what ran each day and what is still open. Id in <span style="white-space:nowrap">mA/mm</span> at Vg = −2 V unless noted; work before Oct 1 used constant mobility and is archived.</p>
-    <p class="meta">Snapshot Dec 7, morning</p>
+    <p class="meta">Snapshot Dec 14, afternoon</p>
   </header>
 
   <div class="layout">
@@ -130,7 +130,12 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
       <a href="#overview" data-page="overview"><span class="d">Overview</span><span class="t">status</span></a>
       <div class="sep"></div>
       <div class="era">Field mobility</div>
-      <a href="#dec07" data-page="dec07"><span class="d">Dec 6–7</span><span class="t">2.5 nm · path check</span></a>
+      <a href="#dec14" data-page="dec14"><span class="d">Dec 13–14</span><span class="t">overlap · FP slide</span></a>
+      <a href="#dec12" data-page="dec12"><span class="d">Dec 12</span><span class="t">3D at −2 V · tiles</span></a>
+      <a href="#dec10" data-page="dec10"><span class="d">Dec 10</span><span class="t">3D coverage · −2 V</span></a>
+      <a href="#dec09" data-page="dec09"><span class="d">Dec 9</span><span class="t">3D stage 1 · J1</span></a>
+      <a href="#dec08" data-page="dec08"><span class="d">Dec 8</span><span class="t">p limit · Vg −2 V</span></a>
+      <a href="#dec07" data-page="dec07"><span class="d">Dec 6–7</span><span class="t">2.5 nm · gates · Vd step</span></a>
       <a href="#dec05" data-page="dec05"><span class="d">Dec 5</span><span class="t">5 nm · cost · 3D code</span></a>
       <a href="#dec04" data-page="dec04"><span class="d">Nov 30–Dec 4</span><span class="t">fine mesh</span></a>
       <a href="#nov25" data-page="nov25"><span class="d">Nov 24–25</span><span class="t">remakes</span></a>
@@ -171,29 +176,33 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
       <section class="page" id="overview" data-title="Overview">
         <div class="pagehead">
           <h2>Where things stand</h2>
-          <p>With the field-plate contact fixed (Nov 20) and the damage refit (28 V scale 6e17), the picture holds: after the biased stress SiN collapses and HighK stays flat. Dense plain strikes give SiN a mesh-robust staircase but also drop HighK; field-scaled strikes keep HighK flat but give SiN one drop. The 5 and 2.5 nm checks show the single-strike second SiN drop is a mesh effect, so the field-scaled model gives the contrast without a staircase; Ian accepted the 2D results. Next: the 3D strike sweep, waiting on the FANGS port.</p>
+          <p>At the target bias Vg −2 V the SiN model (band 2e17 + strike B) collapses inside the 0.4–0.5 V window and HighK stays flat; in 3D only full-width damage is deep inside the window, so the paper describes the 2D strike as damage that crosses the gate width at near-full strength, not one ion track (Ian: L3, Dec 14). Next: hk8V checks whether HighK stays flat to Vd 8 V before HPG's Dec 15–17 maintenance.</p>
         </div>
         <div class="tiles">
-          <div class="tile"><span class="k">Passivation contrast</span><span class="v">Holds after the fix</span><span class="s">28 V stress at 6e17: SiN drops 398 → 266 mA/mm at 1.6–2.0 V; HighK has no drop at any scale tried.</span></div>
-          <div class="tile"><span class="k">Strike staircase</span><span class="v">SiN steps, HighK too</span><span class="s">Plain 7e18 strikes at 0.40 eV: 1 / 2 / 3 drops for 1 / 2 / 3 strikes on 5 and 2.5 nm; HighK drops from about 5e18 on.</span></div>
-          <div class="tile"><span class="k">Field-scaled strikes</span><span class="v">Contrast, one drop</span><span class="s">HighK flat in all 36 runs; SiN drops once at any strike count. The first drop starts at the same voltage on 10, 5 and 2.5 nm; the one-strike second drop is gone at 2.5 nm.</span></div>
+          <div class="tile"><span class="k">SiN collapse at Vg −2 V</span><span class="v">Inside the window</span><span class="s">Band 2e17 + strike B: converged fall, half-way down at 0.4763 / 0.4575 V (triangles / rectangles); depth 3.72–5.25 dec (upper bounds). A band alone (1.25e18) falls 0.20–0.24 V after the window.</span></div>
+          <div class="tile"><span class="k">HighK</span><span class="v">No drop to 4 V</span><span class="s">No drop with B, B′ or the 0.40 eV strike on triangles or rectangles, nor with B at Vg −2 V; the contrast holds at damage exponents m = 2, 4 and 6. Above 4 V: hk8V, running.</span></div>
+          <div class="tile"><span class="k">Partial width (3D, Vg −2 V)</span><span class="v">Near-full width needed</span><span class="s">Half: no fall. 95%: ≤ 0.54 dec. Touching strikes ≤ 1.11 dec and overlapping strikes ≤ 4.89 dec by 1 V (15 and 23 z planes), but the overlapping pair is only 1.04 dec down at 0.5 V against full-width B's 5.0.</span></div>
         </div>
 
         <div class="panel">
           <h3>Open items</h3>
           <ul class="todo">
-            <li><span class="pill progress">in progress</span><span>3D strike sweep: code merged, strike maps and G1 pass; G2/G3 wait for the FANGS port, then stage 1 needs Ian's approval. <a class="daylink" href="#dec07">Dec 6–7</a></span></li>
-            <li><span class="pill open">open</span><span>No strike law yet steps SiN with strike count and keeps HighK flat; strikes that switch only part of the gate width (3D) are the candidate. <a class="daylink" href="#nov25">Nov 25</a></span></li>
-            <li><span class="pill open">open</span><span>3D stress damage: an unexplained 5.5e7 V/cm field peak in 3D, and the gradient fix is only in a local FLOOXS copy. <a class="daylink" href="#nov18">Nov 18</a></span></li>
-            <li><span class="pill noted">noted</span><span>Waiting on a comprehensive measured set: same-device pre and post, width, Vth, Vg order. <a class="daylink" href="#nov05">Nov 5</a></span></li>
+            <li><span class="pill progress">in progress</span><span>HighK to Vd 8 V (hk8V 55722082: band 2e17 + B at Vg +1 and −2 V, pre-irradiation at −2 V). The HighK runs with B stopped at 4 V, and a linear fit of the 3–4 V slope reaches zero at 4.3–4.5 V, so a drop just above 4 V is not ruled out yet. The 10 h limit ends it before HPG's maintenance (Tue Dec 15 05:00 to Thu Dec 17 23:59). <a class="daylink" href="#dec14">Dec 13–14</a></span></li>
+            <li><span class="pill progress">in progress</span><span>SISPAD 2027 paper: it leads with the strikes, with the convergence series as verification (Ian, Dec 8); the 3D result goes in with the L3 wording and both z meshes stated. Abstract due Apr 5, 2027. <a class="daylink" href="#dec08">Dec 8</a> · <a class="daylink" href="#dec14">Dec 13–14</a></span></li>
+            <li><span class="pill open">open</span><span>Onset vs Vg: at the converged protocol B still collapses earlier at more positive Vg (onset 0.394 V at Vg +1, 0.450 V at −2; triangles, p 0.0016), the opposite of the measured trend. Two biases only; noted to Ian on Dec 8, no decision asked. <a class="daylink" href="#dec08">Dec 8</a> · <a class="daylink" href="#nov11">Nov 11</a></span></li>
+            <li><span class="pill noted">noted</span><span>Waiting on a comprehensive measured set (same-device pre and post); then a summary of what in the rad model is empirical and what is fitted. <a class="daylink" href="#nov05">Nov 5</a></span></li>
+            <li><span class="pill open">open</span><span>Laptop clone: reset to origin/main after the Nov 19 history rewrite (<code>git fetch origin &amp;&amp; git reset --hard origin/main</code>); not logged as done. <a class="daylink" href="#nov19">Nov 19</a></span></li>
           </ul>
           <details class="older">
-            <summary>Older questions (18)</summary>
+            <summary>Older questions (21)</summary>
             <ul class="todo">
+              <li><span class="pill resolved">fixed Dec 14</span><span>3D strike sweep: stages 1–3 read Dec 9, 10 and 12, the overlapping strikes Dec 14; no 3D run is left on HPG, and any further one needs Ian's approval. <a class="daylink" href="#dec14">Dec 13–14</a></span></li>
+              <li><span class="pill resolved">fixed Dec 9</span><span>No strike law steps SiN with strike count and keeps HighK flat; 3D was the candidate, but half-width strikes do not fall and B|B′ gives one fall, not two steps (Vg +1 V). <a class="daylink" href="#dec09">Dec 9</a></span></li>
+              <li><span class="pill noted">parked</span><span>3D stress damage: the 5.5e7 V/cm stored peak stays unexplained and HPG's FLOOXS stays unpatched; the 3D sweep sidesteps both by copying the 2D 28 V stress onto every z plane and running FANGS with the brick fix. <a class="daylink" href="#nov18">Nov 18</a> · <a class="daylink" href="#dec05">Dec 5</a></span></li>
               <li><span class="pill resolved">fixed Dec 5</span><span>Irradiation bias of the unbiased device: Ian confirmed Vg −10 / Vd 0 on Dec 5. <a class="daylink" href="#dec05">Dec 5</a></span></li>
               <li><span class="pill resolved">fixed Dec 6</span><span>Fine-mesh check of the field-scaled strikes: the one-strike second drop is a mesh effect; the first drop's onset is converged. <a class="daylink" href="#dec07">Dec 6–7</a></span></li>
               <li><span class="pill resolved">fixed Nov 25</span><span>Four-mesh check of the plain-strike series, redone on the corrected contact (2.5 nm stress included). <a class="daylink" href="#nov25">Nov 25</a></span></li>
-              <li><span class="pill open">open</span><span>SiN current recovers after each drop, and the onset doesn't move later with Vg as measured. <a class="daylink" href="#nov11">Nov 11</a></span></li>
+              <li><span class="pill noted">decided Dec 8</span><span>SiN current recovers after the fall (about 1 dec/V over 1–2 V): the drain lowers a barrier over a fixed-charge pocket. Ian made it a stated model limitation (I1). Onset vs Vg stays open (above). <a class="daylink" href="#nov11">Nov 11</a> · <a class="daylink" href="#dec08">Dec 8</a></span></li>
               <li><span class="pill noted">accepted</span><span>No single strike model steps SiN and keeps HighK flat (rounds H–K); goal closed on two partial results (Ian). <a class="daylink" href="#nov19">Nov 19</a></span></li>
               <li><span class="pill noted">noted</span><span>Second SiN step from a smooth second strike: its position barely moves the curve, so a second strike doesn't make the second step. <a class="daylink" href="#nov13">Nov 13</a></span></li>
               <li><span class="pill open">open</span><span>Cause of the biased Ron rise: dielectric charge, access acceptors and mobility loss all fit so far. <a class="daylink" href="#nov05">Nov 5</a></span></li>
@@ -206,7 +215,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
               <li><span class="pill noted">parked</span><span>Energy-balance fit of trap position and τ (collapses at 0.4–0.7 V with a creeping plateau, but ~1.9 s per Newton iteration). On hold since Oct 16, when the local-field model became the standard again. <a class="daylink" href="#oct13">Oct 13</a></span></li>
               <li><span class="pill open">open</span><span>6 runs still stall at the runaway (all near y = 2.0 µm, 2.8–3.7 V; the Te-ramp step falls below its 0.002 floor at full current). A lower <code>teRampMin</code> is the next thing to try. <a class="daylink" href="#oct02">Oct 2</a></span></li>
               <li><span class="pill open">open</span><span>How much of the passivation's trap density is filled. Filled, neutral and positive insulator charge give three different answers. <a class="daylink" href="#oct01">Oct 1</a></span></li>
-              <li><span class="pill open">open</span><span>2D vs 3D: a real cascade damages only a ~0.16 µm patch of the 200 µm gate width. Whether that can trigger a device-level collapse needs a 3D run. <a class="daylink" href="#sep28">Sep 28</a></span></li>
+              <li><span class="pill resolved">fixed Dec 14</span><span>2D vs 3D: a real cascade damages only a ~0.16 µm patch of the 200 µm gate width. The 3D sweep answered it: a strike over half the width does not fall, so the 2D strike stands for near-full-strength damage across the width, not one track (Ian: L3). <a class="daylink" href="#sep28">Sep 28</a> · <a class="daylink" href="#dec14">Dec 13–14</a></span></li>
               <li><span class="pill open">open</span><span>Is a trap blob ~2 µm into the access region physically plausible for this radiation damage? It gave the best <code>radPlot1</code> match. <a class="daylink" href="#sep25">Sep 25</a></span></li>
             </ul>
           </details>
@@ -214,35 +223,214 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
       </section>
       <div class="no-js-sep"></div>
 
-      <!-- DEC 6-7 -->
-      <section class="page" id="dec07" data-title="Dec 6–7">
+      <!-- DEC 13-14 -->
+      <section class="page" id="dec14" data-title="Dec 13–14">
         <div class="pagehead">
-          <h2>Dec 6–7 · 2.5 nm settles it: one SiN drop, no staircase</h2>
-          <p>On 2.5 nm at the strikes no second SiN drop of 8 mA/mm or more is left, the first drop starts at the same voltage on all three meshes, and two solver paths give the same 28 V stress state.</p>
-          <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 54243913 · 54018786_6–11</span></div>
+          <h2>Dec 13–14 · Overlapping strikes read, L3 chosen, field-plate slide</h2>
+          <p>At Vg −2 V two strikes that overlap across the width fall once inside the window and are nearly 5 decades down by 1 V, but only about 1 decade down at 0.5 V against 5 for full-width damage; Ian chose the L3 wording and no separating run. A side study slid the field plate from source to drain, grounded and floating.</p>
+          <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 55425473_3 · 55675568 · 55722082</span></div>
         </div>
         <div class="cols">
           <div class="panel"><h3>Done</h3>
             <ul class="done">
-              <li>2.5 nm stress reached 28 V (resume b, 34.9 h); the 6 strike runs finished clean in 4–6 h each.</li>
-              <li>One strike: first drop <span class="num">280 → 189</span> mA/mm at 1.0–1.3 V and nothing later of 8 mA/mm or more. The current lost after the first drop shrinks 98 → 55 → 14 mA/mm from 10 to 5 to 2.5 nm: the second drop is a mesh effect.</li>
-              <li>The first drop starts at the same 0.1 V point on every mesh. Its size settles for near-full collapses (two strikes 297 / 296 / 296) but the one-strike drop keeps shrinking, 131 → 105 → 90; Ian accepts that.</li>
-              <li>The stress field agrees within <span class="num">0.03%</span> and the placed damage within 0.5% on all meshes, so the mesh effect comes from solving the collapsed state.</li>
-              <li>Path check: resume a (other solver settings) reached 28 V on Dec 7 and matches resume b point by point (stress field within <span class="num">3e-7</span>).</li>
+              <li>The overlapping tile (two strikes at different y that overlap across the width; rerun 55425473_3 at 128 GB) finished clean on Dec 13 at 06:50 after <span class="num">19.8 h</span>, reaching Vd 1 V (four retry bisections, all recovered), and repeats its killed first try up to 0.425 V. The Dec 14 power cut (power back at 14:22) lost nothing.</li>
+              <li>It falls once, half-way down at <span class="num">0.413 V</span>, inside the window (onset 0.375 V, just before it), and at 1 V carries 8.14e-4 mA/mm, still falling: at most 4.89 decades down and within about a decade of full-width strike B (7.0×). Inside the window it is shallow: only <span class="num">1.04</span> decades down at 0.5 V against B's 5.0.</li>
+              <li>Against the touching tile (5.79 mA/mm at 1 V) it carries <span class="num">3.85</span> decades less current at 1 V, and its onset is 0.025 V earlier. The overlap closes the seam between the strikes at rest (6.8× lower 2DEG density at mid-width), but the two tiles ran on 23 and 15 z planes, so overlap and mesh effects are mixed.</li>
+              <li>Ian chose L3 for the paper: the 2D strike stands for damage that crosses the gate width at near-full strength (width-spanning or overlapping), not one ion track, and strikes that only touch leave a seam that leaks. <code>stage3.png</code> panels (b) and (d) now show the finished rerun, with both z meshes stated.</li>
+              <li>Field-plate slide (55675568, 42 tasks; unirradiated, trap-free HighK at Vg −10 V / Vd 28 V; the plate's left edge y0 moved from −1.10 to 2.70 µm in 0.2 µm steps): a grounded plate lowers the peak lateral field at the 2DEG most at y0 0.9 µm, to <span class="num">0.268</span> MV/cm against 0.415 (−35%). A floating plate settles near the potential of what it sits over (−9.9 V over the gate, +27.6 V near the drain) and helps only at the gate head's edge (0.319 at y0 0.3, grounded 0.406).</li>
+              <li>Grounded plates with y0 ≥ 1.5 µm (7 of 42 runs) have no solution past Vd ≈ <span class="num">13.1</span> V: the 2DEG under the plate pinches off, and the stretch between gate and plate is then cut off from both contacts (inference). Ian kept these 7 frames grey and the stepped GIFs, and asked for larger titles in Helvetica (Nimbus Sans).</li>
             </ul>
           </div>
           <div class="panel"><h3>Needed work</h3>
             <ul class="todo">
-              <li><span class="pill open">open</span><span>3D gates G2/G3 wait for the FANGS port; the FANGS session is offline.</span></li>
-              <li><span class="pill open">open</span><span>Stage 1 of the 3D sweep (5 tasks) needs Ian's approval after G2/G3.</span></li>
-              <li><span class="pill noted">noted</span><span>On 5 nm (fs5 and the 3D lean mesh) the one-strike drop is at least 14% too deep; 3D stage 1 reads onsets and drop counts, which have converged.</span></li>
+              <li><span class="pill progress">in progress</span><span>HfO₂ to Vd 8 V (hk8V 55722082, submitted 14:54): B at Vg +1 and −2 V at the converged protocol, and pre-irradiation HfO₂ at −2 V. The HfO₂ runs with B stopped at 4 V, where a linear fit of the 3–4 V slope reaches zero at 4.3–4.5 V, so a drop just above 4 V is not ruled out. The 10 h limit ends the runs before HPG's maintenance (Dec 15 05:00 to Dec 17 23:59).</span></li>
+              <li><span class="pill noted">decided</span><span>Ian: "no run; state the confound". No 15-plane overlapping tile (about 9 h and 74 CPU-h, and not a clean test either), so how much of the 3.85 decades comes from overlap and how much from the z mesh stays unknown; the paper names both meshes.</span></li>
+              <li><span class="pill noted">noted</span><span>The overlapping tile's 4.89 decades is an upper bound at one step size (no −2 V 3D case has a step-size bracket). Its second steep stage in log starts in a retried step (0.5–0.525 V), so a retry effect cannot be separated.</span></li>
+              <li><span class="pill noted">decided</span><span>Field-plate slide closed: the 7 grey grounded frames stay as a finding, with no blending and no more runs.</span></li>
             </ul>
           </div>
         </div>
         <div class="figs wide">
-          <figure><a class="img" href="fig/fsmesh_check_fs2p5.jpg" target="_blank" rel="noopener"><img src="fig/fsmesh_check_fs2p5.jpg" alt="Eight Id-Vd panels at Vg +1 after the 28 V stress with field-scaled strikes: 10 nm library mesh in grey, 5 nm in blue, 2.5 nm dashed orange. SiN one strike: the first drop near 1 V is on all three meshes; the 10 nm drop at 6.8 to 8 V and the 5 nm drops at 10 to 12 V are absent on 2.5 nm. Other SiN panels overlap closely; HighK has no 2.5 nm run." loading="lazy"></a><figcaption><b>10, 5 and 2.5 nm</b>First SiN drop at the same voltage on all three; no second drop of 8 mA/mm or more on 2.5 nm.</figcaption></figure>
+          <figure><a class="img" href="fig/stage3.jpg" target="_blank" rel="noopener"><img src="fig/stage3.jpg" alt="Six panels of 3D strike-sweep stage 3 (SiN, FANGS 3D slice on rectangles, model output, step p 0.00625). (a) Linear Id-Vd at Vg −2 V: B over half the width does not fall, B over 95% falls 66 mA/mm from 0.500 V, full-width B falls 77 mA/mm from 0.425 V. (b) The same on a log axis with the tiles: the touching tile (15 z planes) is at 5.79 mA/mm at 1 V and still sinking slowly; the overlapping tile (23 z planes) falls in two steep log stages to 8.1e-4 mA/mm at 1 V, with open rings on its retried step; full-width B, the partner strike and their mean for reference. (c) Current left over the undamaged current at Vg −2 V against +1 V. (d) 2DEG density across the width at Vd 0.75 V for half, 95%, the touching and the overlapping tile, with the overlap zone shaded. (e) The 0.40 eV strike over half the width at Vg +1 V to 4 V: f_eff levels off below 0.5. (f) z-mesh check at W 0.25: 9 and 13 planes against 17." loading="lazy"></a><figcaption><b>Stage 3 with the overlapping tile</b>Panel (b): the overlapping tile is half-way down at 0.413 V and at 8.14e-4 mA/mm by 1 V; the touching tile is at 5.79 mA/mm. They ran on 23 and 15 z planes.</figcaption></figure>
+          <figure><a class="img" href="fig/fpslide_side_by_side.gif" target="_blank" rel="noopener"><img src="fig/fpslide_side_by_side.gif" alt="Animation in 20 frames: the 0.44 µm field plate slides from y −1.10 to 2.70 µm in 0.2 µm steps on the unirradiated device at Vgs −10 V, Vds 28 V. Grounded plate on the left, floating plate on the right. Top: the |E| cross-section on a log colour scale from 1e4 to 6e6 V/cm. Bottom: the lateral field along the 2DEG with its peak marked. Grounded frames from y0 1.5 µm on are grey placeholders that name the Vd the run reached." loading="lazy"></a><figcaption><b>Field plate sliding, grounded and floating</b>The grounded peak is lowest at y0 0.9 µm (0.268 MV/cm, −35%). The floating plate helps only at the head edge. Grounded frames from y0 1.5 µm are grey (no solution past 13.1 V).</figcaption></figure>
+          <figure><a class="img" href="fig/fpslide_diff.jpg" target="_blank" rel="noopener"><img src="fig/fpslide_diff.jpg" alt="Floating against grounded field plate at Vgs −10 V, Vds 28 V. Top: maps of |E| floating over |E| grounded with the plate's left edge at y0 0.3, 0.7 and 1.1 µm (red where the floating plate gives the higher field, blue where it gives the lower). Middle: lateral |E_y| along the 2DEG, grounded dashed and floating solid. Bottom left: peak channel field against plate position; the grounded curve dips to its lowest in the drift region and stops where the grounded runs fail, and the floating curve returns to about the source-side value. Bottom right: the floating plate's potential against plate position, from −9.9 V over the gate to +27.6 V near the drain." loading="lazy"></a><figcaption><b>Floating against grounded</b>At y0 0.3 the floating plate gives 0.319 MV/cm (grounded 0.406). Further toward the drain it floats up (+9.1 V at 0.7, +21.1 V at 1.1), and the peak returns to 0.43–0.44 MV/cm.</figcaption></figure>
         </div>
-        <div class="pager"><a href="#overview">← Overview</a><a href="#dec05">Dec 5 →</a></div>
+        <div class="pager"><a href="#overview">← Overview</a><a href="#dec12">Dec 12 →</a></div>
+      </section>
+      <div class="no-js-sep"></div>
+
+      <!-- DEC 12 -->
+      <section class="page" id="dec12" data-title="Dec 12">
+        <div class="pagehead">
+          <h2>Dec 12 · 3D at Vg −2 V: half coverage gives no fall, touching strikes fall once</h2>
+          <p>At the target bias, 95% coverage falls at most half a decade at the edge of the 0.4–0.5 V window, and two strikes at different y that only touch fall once inside it. The overlapping tile ran out of memory and was rerun at 128 GB.</p>
+          <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 55131181 · 55131182 · 54968357_4 · 55121350_6 · 55425473_3</span></div>
+        </div>
+        <div class="cols">
+          <div class="panel"><h3>Done</h3>
+            <ul class="done">
+              <li>Logs clean: the −2 V half, 95% and touching-tile runs, the −2 V partner reference, S1-3x (18.9 h) and S2-7b (12.9 h) all reach <code>RADIV DONE</code> with no GAVE UP and no cores; the touching tile's <span class="num">6</span> retry bisections all recovered.</li>
+              <li>Coverage at Vg −2 V (rectangles, W 1 µm, to Vd 1 V): half gives no fall (<span class="num">0.98</span> of the no-strike current at 1 V), and 95% falls at most <span class="num">0.54</span> decades from 0.500 V (half-way 0.541 V), 0.075 V after B. Parallel columns are rejected at −2 V too.</li>
+              <li>The touching tile falls once inside the window: onset 0.400 V, half-way <span class="num">0.4705</span> V, about a decade down by 1 V and still falling. The partner alone falls 0.125 V before B (half-way 0.337 V), so the −2 V tile is a staggered pair, not a matched-onset test.</li>
+              <li>S1-3x has no fall to 4 V; f_eff levels off at <span class="num">0.484–0.487</span> from 2.75 V, below 0.5. S2-7b shows the W 0.25 no-fall is z-converged to about <span class="num">0.3%</span> in Id (9 / 13 / 17 planes).</li>
+              <li>The overlapping tile (S3-tileov) was killed out of memory at 64 GB (peak <span class="num">63.5</span> GiB) at Vd 0.425 V; the 128 GB raise had never been applied. Ian chose a rerun at 128 GB and 2 days: 55425473_3 started at 10:59, ahead of the Dec 13 05:00 deadline.</li>
+            </ul>
+          </div>
+          <div class="panel"><h3>Needed work</h3>
+            <ul class="todo">
+              <li><span class="pill resolved">fixed Dec 14</span><span>Overlapping damage is not tested yet: the first try stops at 0.425 V and ran on 23 z planes against the touching tile's 15. The rerun's estimate is 24–27 h.</span></li>
+              <li><span class="pill resolved">fixed Dec 14</span><span>The HPG link dropped at 12:18 and again about 13:46 (the ssh connection timed out, probably on the HPG side or the path to it; inference); one reconnect after the first. The rerun was running normally at the last poll (peak memory <span class="num">60.7</span> GiB of 128), and Ian chose to reconnect “Tomorrow, for the finish”.</span></li>
+              <li><span class="pill open">open</span><span>Sideways spreading (H3) is undecided: S1-3x's margin below 0.5 is about a third of the shift in f_eff with finer-step references, and its clean half loses 35% of its n2DEG with 2.3–3.1× the trap fill, which cannot yet be split between its own capture and spreading.</span></li>
+              <li><span class="pill resolved">fixed Dec 14</span><span>Paper wording: the −2 V set supports L2; write “two strikes at different y that together cover the width fall once”, not “matched onsets”. The overlap clause waits on the rerun.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="figs wide">
+          <figure><a class="img" href="fig/stage3_dec12.jpg" target="_blank" rel="noopener"><img src="fig/stage3_dec12.jpg" alt="Six panels of 3D strike-sweep stage 3 in a FANGS 3D slice on rectangles, as drawn on Dec 12. (a) Id-Vd at Vg −2 V to 1 V: no strike and B over half the width nearly overlap; 95% coverage falls 66 mA/mm from 0.500 V to about 27 mA/mm; full-width B falls to near zero just before 0.5 V. (b) The same on a log axis with the touching tile, which falls once to 5.79 mA/mm at 1 V (half-way 0.4705 V); the partial overlapping tile, marked with an x where it was killed at 0.425 V; and full-width B, the partner and their mean, with B and the partner falling about six decades, the partner earliest. (c) Id over the no-strike current at Vg −2 V against +1 V for half, 95% and the tile, with B's half-way point at both biases marked. (d) n2DEG across the width at Vg −2 V and Vd 0.75 V: at y 0.60 the struck parts of the tile and of 95% coverage are pinched far below the clean parts, half coverage's struck part is depleted but not pinched off, and the tile's y 0.55 cut is lowest just past the seam. (e) S1-3x at Vg +1 V: f_eff rises to about 0.42 at 2 V and levels off below 0.5 to 4 V. (f) z mesh at W 0.25 and Vg +1 V: 9 and 13 planes stay within about 0.9% and 0.3% of 17 planes to 2 V." loading="lazy"></a><figcaption><b>Stage 3 at Vg −2 V (as of Dec 12)</b>Half coverage: no fall; 95%: at most 0.54 decades; the touching tile falls once, to 5.79 mA/mm at 1 V; the overlapping tile stops at 0.425 V (rerun pending).</figcaption></figure>
+        </div>
+        <div class="pager"><a href="#dec14">← Dec 13–14</a><a href="#dec10">Dec 10 →</a></div>
+      </section>
+      <div class="no-js-sep"></div>
+
+      <!-- DEC 10 -->
+      <section class="page" id="dec10" data-title="Dec 10">
+        <div class="pagehead">
+          <h2>Dec 10 · 3D stage 2: 95% of the width falls only half a decade</h2>
+          <p>At Vg +1 V a fall comes back once strike B covers between 50% and 75% of the gate width, but even 95% coverage loses only about half a decade: the current left is always more than the clean strip's share. Ian then chose a 3D set at Vg −2 V, to run before the Dec 15 maintenance.</p>
+          <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 54968356 · 54968358 · 55121350 · 55131181–2</span></div>
+        </div>
+        <div class="cols">
+          <div class="panel"><h3>Done</h3>
+            <ul class="done">
+              <li>Stage 2 read (Vg +1 V, W 1 µm): B over 50% of the width gives no fall, and over 75 / 90 / 95% it falls by <span class="num">17 / 51 / 78</span> mA/mm from 0.550 / 0.475 / 0.425 V. The 75% fall is only a dip.</li>
+              <li>95% falls at most <span class="num">0.56</span> decades: at 1 V its 50 nm clean strip carries the current of an 88 nm one, so parallel columns are rejected at every coverage. Even with no spreading, 95% could fall at most 1.03 decades at +1 V and 1.08 at −2 V, so it cannot give a deep collapse at either bias (inference).</li>
+              <li>Touching tile (B on one half, the partner y 0.485 at 2.4e18 on the other): one fall, onset 0.425 V, half-way point <span class="num">0.469</span> V. It is more than a decade down by 1.275 V, where the solver gave up, but far shallower than a continuous line.</li>
+              <li>z mesh at W 0.25: S2-7 (13 planes) is within <span class="num">0.61%</span> of S1-1 (9 planes) to 2 V, and neither falls. S2-7b (17 planes, cells 26.8 to 7.7 nm) was submitted as 55121350 with a 1-day limit.</li>
+              <li>Ian: M1, the 3D set at Vg −2 V to Vd 1 V before the shutdown: half coverage, 95%, the touching tile and an overlapping tile, plus the partner's 2D reference. About <span class="num">200</span> CPU-h, submitted as 55131181 / 55131182.</li>
+              <li>Ian: L2. The paper says the 2D strike stands for overlapping or width-spanning damage with no clean gap, not one ion track.</li>
+            </ul>
+          </div>
+          <div class="panel"><h3>Needed work</h3>
+            <ul class="todo">
+              <li><span class="pill resolved">fixed Dec 12</span><span>Running or pending: S1-3x (to 4 V), S2-7b and the −2 V set. S1-3x and S2-7b are read when they finish.</span></li>
+              <li><span class="pill resolved">fixed Dec 13</span><span>The overlapping tile (S3-tileov) has 23 z planes and needs about 70–75 GiB, more than its 64 GB. Asked the FANGS session to raise it to 128 GB and 2 days while it is pending.</span></li>
+              <li><span class="pill noted">decided Dec 14</span><span>Whether a tile blocks like a continuous line stays open: the two strikes only touch, each at half strength at the seam.</span></li>
+              <li><span class="pill open">open</span><span>W 1 is not yet checked in z. The tile's seam is only 3 nodes (about two 15.5 nm cells) wide.</span></li>
+              <li><span class="pill noted">noted</span><span>HPG maintenance runs Dec 15–17: a 1-day job has to start by Dec 14 05:00, a 2-day job by Dec 13 05:00.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="figs wide">
+          <figure><a class="img" href="fig/stage2.jpg" target="_blank" rel="noopener"><img src="fig/stage2.jpg" alt="Six panels of the 3D strike sweep, stage 2, at Vg +1 V on rectangles. (a) Id-Vd to 2 V with B over a fraction f of the 1 µm width. The no-strike curve rises with no fall. f 0.5 has no fall. f 0.75, 0.9 and 0.95 fall by 17, 51 and 78 mA/mm from 0.550, 0.475 and 0.425 V. Full-width B falls to about zero from 0.375 V. (b) The same on a log axis with the touching tile, which falls from about 107 to 4.6 mA/mm at 1.275 V, where its data stop. (c) Id over the no-strike current against f at 0.75 and 2 V. Every 3D point lies above the dotted parallel-column line 1 − f. (d) The tile against full-width B, the partner and their mean on a log axis. The tile falls later and stays about three decades above their mean. (e) n2DEG across the width at y 0.60 µm and Vd 1 V. In each case the struck part is pinched far below the open part. (f) Id difference of S2-7 (13 z planes) from S1-1 (9 planes), largest −0.61% at 1.125 V." loading="lazy"></a><figcaption><b>Coverage, tiling, z mesh</b>95% of the width falls 78 mA/mm (at most 0.56 decades), and the touching tile falls more than a decade. S2-7 is within 0.61% of S1-1.</figcaption></figure>
+        </div>
+        <div class="pager"><a href="#dec12">← Dec 12</a><a href="#dec09">Dec 9 →</a></div>
+      </section>
+      <div class="no-js-sep"></div>
+
+      <!-- DEC 9 -->
+      <section class="page" id="dec09" data-title="Dec 9">
+        <div class="pagehead">
+          <h2>Dec 9 · 3D stage 1: a half-width strike does not fall</h2>
+          <p>In the 3D slice at Vg +1 V, strike B over half the gate width gives no fall to 2 V at W 0.25 and 1 µm: the current spreads around the struck half, so a deep collapse needs collapsing damage across essentially the whole width (inference). Ian chose stage 2 (coverage and tiling), and the batch went in that night.</p>
+          <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 54639707–8 · 54968356–8</span></div>
+        </div>
+        <div class="cols">
+          <div class="panel"><h3>Done</h3>
+            <ul class="done">
+              <li>Stage 1 finished: all five tasks reached <code>RADIV DONE</code> at 2 V with clean logs (S1-4's three retry bisections all recovered), using <span class="num">431</span> CPU-h against an estimate of 200–370.</li>
+              <li>Half-width strikes do not fall: B over half of W 0.25 and of W 1, and the 0.40 eV strike over half of W 1, show no drop to 2 V, while full-width B falls at <span class="num">0.375–0.381</span> V by 90–91 mA/mm. The W 0.25 result holds at a 4× finer Vd step (S1-5 within 0.194% of S1-1).</li>
+              <li>Parallel columns (each part carrying its own 2D current) are rejected: the effective switched fraction f_eff is <span class="num">0.08–0.10</span> just after the full-width fall and 0.21–0.36 before it, against 0.5, and Id is 1.8× the parallel-column curve at 0.45–0.5 V. The struck half only soft-switches (a kink, no fall), at 0.75 V at W 1 and about 1.1 V at W 0.25.</li>
+              <li>S1-4 (B over one half, B′ over the other, W 1) falls once over the whole width, not in two steps: onset <span class="num">0.525</span> V, half-way point 0.628 V, between the 2D onsets of B and B′. At the y 0.55 cut the B′ half pinches off; the size of the fall depends on the step protocol and is not quoted.</li>
+              <li>Ian chose J1 (stage 2 tests coverage and tiling at W 1), all four K extras (“Not sure, try all”) and L1 (the paper framing waits for stage 2). He also picked the tiling partner (y 0.485 at 2.4e18), put the halved-z check S2-7 on S1-1 and added S2-c95, B over 95% of the width.</li>
+              <li>The FANGS session submitted r3dS2 at 23:50: about <span class="num">700</span> CPU-h in three jobs, 54968356–8. Ian then added S2-7b, S1-1 with every z spacing halved (about +70 CPU-h).</li>
+            </ul>
+          </div>
+          <div class="panel"><h3>Needed work</h3>
+            <ul class="todo">
+              <li><span class="pill resolved">fixed Dec 10</span><span>Running: stage 2 at W 1 (B over 75, 90 and 95% of the width, and the tile), plus S2-7 and six 2D references (54968356, 54968358). Most tasks take about 15 h.</span></li>
+              <li><span class="pill resolved">fixed Dec 12</span><span>S1-3 to 4 V (S1-3x, 54968357, about 30 h) checks whether f_eff, 0.42 at 2 V, passes 0.5. S2-7b still waits for its job ID from the FANGS session.</span></li>
+              <li><span class="pill resolved">fixed Dec 10</span><span>The paper framing is on hold until stage 2 is read (Ian: L1).</span></li>
+              <li><span class="pill open">open</span><span>S1-4: the y 0.55 cut is 50 nm from B's centre, so whether B's half switches, and which half carries the current after the fall, stays open. S1-4 also has no step bracket.</span></li>
+              <li><span class="pill noted">noted</span><span>Peak Te in 3D is not converged in step (1675 against 1911 K at 2 V). The W trend is confounded with the z spacing, and the W 1 tasks have no step bracket.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="figs wide">
+          <figure><a class="img" href="fig/stage1.jpg" target="_blank" rel="noopener"><img src="fig/stage1.jpg" alt="Six panels from 3D strike sweep stage 1: a FANGS 3D slice on rectangles, SiN after the 28 V stress, Vg +1 V, Vd 0 to 2 V. (a) Id-Vd for B over half the width at W 0.25 µm (S1-1, and S1-5 at the finer step) and at W 1 µm (S1-2): all three rise with no fall, below the no-strike curve N0 and well above the parallel-column mean, while full-width B falls to almost zero at 0.375 to 0.41 V. (b) Effective switched fraction f_eff for S1-1, S1-5, S1-2 and S1-3: about 0.21 to 0.36 before the full-width fall, 0.08 to 0.10 just after it, then rising with Vd, always below the parallel-column line at 0.5. (c) The 0.40 eV strike over half of W 1 rises with no fall, while its full-width reference falls from 0.425 V. (d) S1-4, B on one half and B prime on the other at W 1: one fall from 145.8 mA/mm at 0.525 V, not two steps, with its three recovered retry intervals marked. (e) n2DEG across the width at y 0.55 µm and Vd 1 V: the B halves sit about three times below the clean half, the 0.40 eV half far lower, and in S1-4 the B prime half pinches off. (f) Trap fill across the width at Vd 1 V, peaking just past the strike edge in S1-4." loading="lazy"></a><figcaption><b>Stage 1 on rectangles, Vg +1 V</b>No half-width strike falls to 2 V. f_eff is 0.08–0.10 just after B's full-width fall, against 0.5 for parallel columns; S1-4 falls once, from 0.525 V.</figcaption></figure>
+        </div>
+        <div class="pager"><a href="#dec10">← Dec 10</a><a href="#dec08">Dec 8 →</a></div>
+      </section>
+      <div class="no-js-sep"></div>
+
+      <!-- DEC 8 -->
+      <section class="page" id="dec08" data-title="Dec 8">
+        <div class="pagehead">
+          <h2>Dec 8 · Converged protocol: strike B falls in the Vg −2 V window</h2>
+          <p>At p 0.00078, the drain voltage added per fill pass, the stress-only SiN drop is gone and dense strike B carries the collapse; at the target bias Vg −2 V, B falls inside the 0.4–0.5 V window and HighK stays flat. Ian set the paper strikes-first and closed the band-only route.</p>
+          <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 54566907 · 54567288 · 54639674 · 54639706 · 54642442 · 54654341 · 54654646 · 54680029 · 54680074 · 54639707–8</span></div>
+        </div>
+        <div class="cols">
+          <div class="panel"><h3>Done</h3>
+            <ul class="done">
+              <li>2D batch at p 0.00078 (triangles / rectangles, T / R): the stress-only band 6e17 is no longer a drop (largest fall <span class="num">3.6 / 8.0</span> mA/mm), while strike B's fall has converged at 92.6 / 91.1 mA/mm (onset 0.397 / 0.378 V). B's depth, 2.96 / 4.42 decades, still falls about 0.3 per halving of p, and the residual dips are about 2.2× deeper on rectangles, so depths are now quoted as a T–R bracket.</li>
+              <li>Converged check at Vg −2 V: B falls inside the 0.4–0.5 V window on both element types, and the fall has converged at p 0.00078 (half-current point <span class="num">0.4763 / 0.4575</span> V, fall 79.6 / 78.8 mA/mm). Its depth is 3.72–5.25 decades (upper bounds), and HighK with B never drops.</li>
+              <li>Band-only check: at Vg +1 V the deep-collapse threshold lies between 1e18 and 1.25e18 on both element types, and HighK stays flat at 1.25e18 and 1.5e18 (10–11% below pre). At Vg −2 V band 1.25e18 falls 0.20–0.24 V after the window (half-current point <span class="num">0.737 / 0.701</span> V).</li>
+              <li>Exponent scan (damage-law exponent m = 2 / 4 / 6, p 0.0016, triangles): SiN band + B collapses at every m (99.6–100% loss at 2 V) and HighK band + B never drops. At m = 2 HighK loses <span class="num">36.5%</span> at 2 V through a hot, gradual knee, the same within about 1% at half the p and on rectangles.</li>
+              <li>Channel cuts of B at Vg −2 V (F1): no trap empties after the fall (the fill only ratchets up). The drain lowers an electrostatic barrier over the fixed-charge pocket (log Id follows it at <span class="num">92%</span> of the 300 K thermionic slope), so the current recovers about 1 dec/V rather than creeping slightly.</li>
+              <li>3D stage 1 submitted (five tasks, Vg +1 V, to 2 V). By 22:10 S1-1, S1-5 and S1-3 had finished and none of these half-width strikes falls (first look); S1-5 matches S1-1 within <span class="num">0.2%</span>.</li>
+            </ul>
+          </div>
+          <div class="panel"><h3>Needed work</h3>
+            <ul class="todo">
+              <li><span class="pill noted">decided</span><span>Ian: A1. Band 2e17 + strike B carries the SiN collapse; the 6e17 band is now a smooth current loss.</span></li>
+              <li><span class="pill noted">decided</span><span>Ian (SISPAD): the paper leads with the strikes, and the convergence series becomes its verification section. Ian: G1. The band-only route is closed as a collapse model; the paper keeps it as support for strikes.</span></li>
+              <li><span class="pill noted">decided</span><span>Ian: H1 and I1. B's depth at Vg −2 V is quoted as 3.72–5.25 decades, with element type the main uncertainty. The recovery after the fall is a stated model limitation. No new runs.</span></li>
+              <li><span class="pill resolved">fixed Dec 9</span><span>3D stage 1: S1-2 and S1-4 were still running at 22:10, and the checked read waits for them.</span></li>
+              <li><span class="pill noted">noted</span><span>B still falls earlier at Vg +1 V than at −2 V (0.394 against 0.450 V, triangles, p 0.0016), the opposite of the measured trend. Only two biases were run.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="figs wide">
+          <figure><a class="img" href="fig/pconv_tri_quad.jpg" target="_blank" rel="noopener"><img src="fig/pconv_tri_quad.jpg" alt="Eight panels at Vg +1 V to 4 V: Id-Vd for the stress-only band 6e17, one strike N1, two strikes N2, the 0.40 eV strike, dense strike B, no strike N0 and HighK with one strike, each at p 0.025, 0.00625, 0.0016 and 0.00078, triangles solid and rectangles dashed. The last panel plots drawdown against p. As p falls, the band, N1 and N2 drops shrink to small dips, with rectangles dipping more; B keeps a full fall near 0.4 V on both element types; N0 and HighK do not change." loading="lazy"></a><figcaption><b>Triangles against rectangles</b>At p 0.00078, B still falls 92.6 / 91.1 mA/mm (T / R); the stress-only band drop shrinks to 3.6 / 8.0.</figcaption></figure>
+          <figure><a class="img" href="fig/convchk.jpg" target="_blank" rel="noopener"><img src="fig/convchk.jpg" alt="Six panels from the Dec 8 checks, triangles solid and rectangles dashed. (a, b) SiN band only at Vg +1 V at 1e18, 1.25e18 and 1.5e18: 1e18 falls partly, 1.25e18 and 1.5e18 collapse fully. (c) HighK band only: smooth curves a little below the pre curve. (d) SiN strike B and the 0.40 eV strike at Vg −2 V on a log scale, both falling in the shaded 0.4–0.5 V window. (e) HighK with B at Vg −2 V: no fall. (f) HighK band + B at m = 2: a gradual knee, the same at two p and on both element types." loading="lazy"></a><figcaption><b>Scale and Vg −2 V checks</b>At Vg −2 V, B falls inside the window and HighK with B stays flat; at Vg +1 V the band-only threshold is between 1e18 and 1.25e18.</figcaption></figure>
+          <figure><a class="img" href="fig/convfol.jpg" target="_blank" rel="noopener"><img src="fig/convfol.jpg" alt="Three panels from the D1 and E1 follow-ups, triangles solid and rectangles dashed. (a) SiN strike B at Vg −2 V on a log scale at p 0.00625, 0.0016 and 0.00078: the fall sits in the shaded 0.4–0.5 V window at every p, and the floor rises as p shrinks. (b) SiN band only 1.25e18 against B at Vg −2 V: the band falls after the window. (c) HighK band only at 1e18, 1.25e18 and 1.5e18 at Vg +1 V: smooth curves below pre, no fall." loading="lazy"></a><figcaption><b>Strike against band at Vg −2 V</b>B falls inside the window (half-current point 0.4763 / 0.4575 V at p 0.00078); band 1.25e18 falls 0.20–0.24 V after it (Ian: G1).</figcaption></figure>
+          <figure><a class="img" href="fig/convexp.jpg" target="_blank" rel="noopener"><img src="fig/convexp.jpg" alt="Six panels at Vg +1 V, p 0.0016, triangles, for damage-law exponents m = 2, 4 and 6, with the pre-irradiation curves dashed. SiN band + B collapses at 0.33–0.44 V at every m (linear and log panels). HfO2 band + B has no drop, and at m = 2 it bends into a flat knee near 1.5 V. The band alone gives a small smooth loss on both decks. The last panel plots the loss at 2 V against m: SiN about 100%, HfO2 36.5 / 9.1 / 6.4%." loading="lazy"></a><figcaption><b>Exponent scan</b>SiN band + B collapses at m = 2, 4 and 6; HighK never drops and loses 36.5 / 9.1 / 6.4% at 2 V.</figcaption></figure>
+        </div>
+        <div class="pager"><a href="#dec09">← Dec 9</a><a href="#dec07">Dec 6–7 →</a></div>
+      </section>
+      <div class="no-js-sep"></div>
+
+      <!-- DEC 6-7 -->
+      <section class="page" id="dec07" data-title="Dec 6–7">
+        <div class="pagehead">
+          <h2>Dec 6–7 · 2.5 nm check, element type, drop depth follows the fill step</h2>
+          <p>The 2.5 nm and path checks showed that the second SiN drop is a mesh effect. On Dec 7 the FANGS gates traced the 3D gap to the element type, and a Vd-step series showed that the drop depth follows the drain voltage added per fill pass, so Ian adopted a converged sweep protocol.</p>
+          <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 54243913 · 54018786_6–11 · 54530403–7 · 54545785 · 54546990 · 54551690 · 54551704</span></div>
+        </div>
+        <div class="cols">
+          <div class="panel"><h3>Done</h3>
+            <ul class="done">
+              <li>2.5 nm check (resume b, 34.9 h to 28 V): one strike gives a first drop of <span class="num">280 → 189</span> mA/mm at 1.0–1.3 V and nothing later of 8 mA/mm or more. The current lost after the first drop shrinks 98 → 55 → 14 mA/mm from 10 to 5 to 2.5 nm, so the second drop is a mesh effect.</li>
+              <li>The first drop starts at the same 0.1 V point on every mesh and the stress field agrees within <span class="num">0.03%</span>, but the one-strike depth keeps shrinking (131 → 105 → 90 mA/mm); Ian accepts that. Resume a (a second solver path) reached 28 V on Dec 7 and matches resume b node by node (stress field within <span class="num">2.8e-7</span> relative).</li>
+              <li>FANGS gates: G2a (FANGS 2D = FLOOXS to the 7th digit) and G2b (the STRUMPACK solver = UMFPACK) pass. G3 fails for one strike, 3D 281.9 → 143.2 mA/mm against 2D 283.1 → 179.5 (<span class="num">+34%</span>, limit 10%), but FANGS 2D on rectangles equals the 3D slice to the printed digit, so the gap is the element type (FLOOXS 2D uses triangles).</li>
+              <li>Vd-step series: the drop depth follows p = Vd step / fill passes, the drain voltage added per fill pass, not the step alone; 0.05 V × 2 passes matches 0.1 V × 4 within 3%. The one-strike drop is <span class="num">103.6 / 52.5 / 25.2</span> mA/mm at p 0.025 / 0.0125 / 0.00625, onsets move by at most 0.1 V, and the no-strike and HighK curves do not change.</li>
+              <li>p series down to 0.0016 (Ian: option A, triangles and rectangles): the accepted 28 V stress-only drop shrinks to <span class="num">128 / 20 / 4.9</span> mA/mm at p 0.025 / 0.00625 / 0.0016 on triangles (164 / 49 / 10 on rectangles). Only the dense strike B (about 90 mA/mm at 0.38–0.41 V at every p) and the 0.40 eV strike still collapse.</li>
+              <li>138 pre-fix sweep files moved to <code>archive/sweeps/</code>, a KB audit applied about 90 fixes, and a private SISPAD 2027 methods-paper plan was written.</li>
+            </ul>
+          </div>
+          <div class="panel"><h3>Needed work</h3>
+            <ul class="todo">
+              <li><span class="pill resolved">fixed Dec 7</span><span>3D gates: G2a (with its G1 cases on FANGS triangles, 54546990) and G2b pass, and the G3 gap is the element type. Ian: read the 3D sweep against FANGS 2D on rectangles and skip the stripe currents for now.</span></li>
+              <li><span class="pill noted">decided</span><span>Ian: quote 2D and 3D numbers with the converged protocol (about 0.00625–0.025 V steps × 4 passes, checked against the finest step). Results at p 0.025, the mesh-series depths and the G3 +34% among them, are relabelled as the fixed-pass protocol.</span></li>
+              <li><span class="pill resolved">fixed Dec 8</span><span>Full 2D batch on both element types (convBatch 54566907, 33 tasks, triangles; r3dBatchQ 54567288, 11 tasks, rectangles); Ian decides the damage scale after its scan.</span></li>
+              <li><span class="pill resolved">fixed Dec 8</span><span>3D stage 1 held until the batch is read, then re-targeted (Ian): B half-width at W 0.25 and 1, the 0.40 eV strike half-width at W 1, a B|B′ pair, 0.025 V steps × 4 to 2 V.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="figs wide">
+          <figure><a class="img" href="fig/fsmesh_check_fs2p5.jpg" target="_blank" rel="noopener"><img src="fig/fsmesh_check_fs2p5.jpg" alt="Eight Id-Vd panels at Vg +1 after the 28 V stress with field-scaled strikes: 10 nm library mesh in grey, 5 nm in blue, 2.5 nm dashed orange. SiN one strike: the first drop near 1 V is on all three meshes; the 10 nm drop at 6.8 to 8 V and the 5 nm drops at 10 to 12 V are absent on 2.5 nm. No strike and two strikes overlap; with three strikes the 10 nm curve sits a little lower after the drop. With trap 0.40 eV and one strike the 5 and 2.5 nm curves lie close and only the 10 nm curve has a later drop. HighK has no 2.5 nm run." loading="lazy"></a><figcaption><b>10, 5 and 2.5 nm (0.1 V steps)</b>First SiN drop at the same voltage on all three; no second drop of 8 mA/mm or more on 2.5 nm.</figcaption></figure>
+        </div>
+        <div class="pager"><a href="#dec08">← Dec 8</a><a href="#dec05">Dec 5 →</a></div>
       </section>
       <div class="no-js-sep"></div>
 
@@ -270,7 +458,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
               <li><span class="pill resolved">fixed Dec 6</span><span>2.5 nm check: the SiN stress resume is at 19 V (54243913, about 1.5 h per volt); its 6 strike runs start when it reaches 28 V.</span></li>
               <li><span class="pill resolved">fixed Dec 5</span><span>Research direction (Ian): the field-scaled model gives SiN one drop and HighK none, so accept the contrast without a staircase, or go to strikes that switch only part of the gate width (3D).</span></li>
               <li><span class="pill resolved">fixed Dec 6</span><span>The HPG checkout stays on the old code until the 6 held 2.5 nm runs start: they were queued with the old job script, which doesn't copy the new retry helper.</span></li>
-              <li><span class="pill open">open</span><span>3D gates G2/G3 wait for the FANGS port (spec sent to the FANGS session); stage 1 needs Ian's approval.</span></li>
+              <li><span class="pill resolved">fixed Dec 8</span><span>3D gates G2/G3 wait for the FANGS port (spec sent to the FANGS session); stage 1 needs Ian's approval.</span></li>
             </ul>
           </div>
         </div>
@@ -300,9 +488,9 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
           </div>
           <div class="panel"><h3>Needed work</h3>
             <ul class="todo">
-              <li><span class="pill progress">in progress</span><span>Fine-mesh check: 8 strike runs on 5 nm start when the SiN stress finishes; 6 runs on 2.5 nm wait for the resume (54243913).</span></li>
+              <li><span class="pill resolved">fixed Dec 6</span><span>Fine-mesh check: 8 strike runs on 5 nm start when the SiN stress finishes; 6 runs on 2.5 nm wait for the resume (54243913).</span></li>
               <li><span class="pill resolved">fixed Dec 5</span><span>Code clean-up (one deck file for both passivations, a shared retry helper, two small fixes): written, being checked for identical outputs.</span></li>
-              <li><span class="pill open">open</span><span>What next if the second SiN drop survives the finer mesh, or if it doesn't: partial-width strikes (3D) remain the candidate for steps with strike count.</span></li>
+              <li><span class="pill resolved">fixed Dec 5</span><span>What next if the second SiN drop survives the finer mesh, or if it doesn't: partial-width strikes (3D) remain the candidate for steps with strike count.</span></li>
               <li><span class="pill noted">noted</span><span>The group's /blue space is at its 1 TB limit; new saved states go to the HPG home.</span></li>
             </ul>
           </div>
@@ -337,9 +525,9 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
           </div>
           <div class="panel"><h3>Needed work</h3>
             <ul class="todo">
-              <li><span class="pill progress">in progress</span><span>Mesh check of the two single-strike cases with two SiN drops, on new 5 nm and 2.5 nm meshes around the strikes (submitted Dec 3). <a class="daylink" href="#dec03">Dec 3</a></span></li>
-              <li><span class="pill open">open</span><span>A strike law that steps SiN with strike count and keeps HighK flat; strikes that switch only part of the gate width (3D) are the candidate.</span></li>
-              <li><span class="pill open">open</span><span>Irradiation bias of the unbiased device: Vg −10 / Vd 0 is Ian's recollection; no data file records it.</span></li>
+              <li><span class="pill resolved">fixed Dec 6</span><span>Mesh check of the two single-strike cases with two SiN drops, on new 5 nm and 2.5 nm meshes around the strikes (submitted Dec 3). <a class="daylink" href="#dec03">Dec 3</a></span></li>
+              <li><span class="pill resolved">fixed Dec 9</span><span>A strike law that steps SiN with strike count and keeps HighK flat; strikes that switch only part of the gate width (3D) are the candidate.</span></li>
+              <li><span class="pill resolved">fixed Dec 5</span><span>Irradiation bias of the unbiased device: Vg −10 / Vd 0 is Ian's recollection; no data file records it.</span></li>
               <li><span class="pill noted">accepted</span><span>HfO₂ transfer fit with the corrected contact: rms 2.6% (was 1.8%); Ian: no refit.</span></li>
             </ul>
           </div>
@@ -441,7 +629,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
           </div>
           <div class="panel"><h3>Needed work</h3>
             <ul class="todo">
-              <li><span class="pill open">open</span><span>2.5 nm check of the strike steps: needs a new 28 V stress (~90 h). Ian's call.</span></li>
+              <li><span class="pill resolved">fixed Nov 25</span><span>2.5 nm check of the strike steps: needs a new 28 V stress (~90 h). Ian's call.</span></li>
               <li><span class="pill open">open</span><span>Drop size per switch (some ~100 mA/mm, others under 10), why ~0.5 V is sometimes not enough (2-strike stress band holds 0.50–0.54 V without switching), and why the 10.5 V second stage is missing on 5 nm.</span></li>
               <li><span class="pill resolved">fixed Nov 20</span><span>SiN stress library: resumed from its 60 V state (51998839), at 69 V of 84.</span></li>
             </ul>
@@ -1157,7 +1345,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
             </ul>
           </div>
           <div class="panel"><h3>Needed work</h3>
-            <ul class="todo"><li><span class="pill open">open</span><span>The 2D model spreads each blob over the full gate width. A real cascade damages ~0.16 µm of width, about 0.5–4.8% of the device in total, so device-level collapse needs a 3D run to judge.</span></li></ul>
+            <ul class="todo"><li><span class="pill resolved">fixed Dec 14</span><span>The 2D model spreads each blob over the full gate width. A real cascade damages ~0.16 µm of width, about 0.5–4.8% of the device in total, so device-level collapse needs a 3D run to judge.</span></li></ul>
           </div>
         </div>
         <div class="figs">

@@ -3312,4 +3312,11 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - **Task 2:** HfO2 pre at Vg −2 V (convChk task 10).
   - **Vg +1 V pre:** not rerun. It already goes to 12 V (r3dG1 54379369 task 1, `RADIV DONE`).
 - **Next:** reconnect HPG (one Duo push), `git pull` there, then submit with `sweeps/radIV.slurm` (1 CPU, 4 GB, 10 h, so the jobs end before the 05:00 maintenance).
-- **15:12 — HPG reconnected** (one `bin/hpg_reconnect.sh`; Duo approved) **and hk8V submitted: 55722082** (3 tasks, `sweeps/radIV.slurm`, RUN=20261214_hk8V, 1 CPU, 4 GB, 10 h, ee1-b; must end before the maintenance reservation at Dec 15 05:00). No other ee1 jobs were queued. Polling every 5 min in the background.
+- **14:54 — HPG reconnected** (one `bin/hpg_reconnect.sh`; Duo approved) **and hk8V submitted: 55722082** (started 14:55; this line first said 15:12, corrected from sacct) (3 tasks, `sweeps/radIV.slurm`, RUN=20261214_hk8V, 1 CPU, 4 GB, 10 h, ee1-b; must end before the maintenance reservation at Dec 15 05:00). No other ee1 jobs were queued. Polling every 5 min in the background.
+
+### 2026-12-14 15:35 — work-log dashboard updated (Version 26)
+- **New pages Dec 8, Dec 9, Dec 10, Dec 12 and Dec 13–14.** The Dec 6–7 page is re-wrapped with the Dec 7 afternoon (FANGS gates, element type, the Vd-step finding, the p series). The Overview is now at the Dec 14 afternoon snapshot: three tiles (SiN at Vg −2 V, HighK to 4 V, 3D partial width), open items, and 21 older questions. Eight pills on older pages now read "fixed".
+- **How it was made:** a workflow (wf_cd2c91f7-21d) drafted each page from this log and the KB, and three checkers re-checked every number against those sources and removed anything unsourced. No measured values appear.
+- **Figures:** 10 new web copies in `dashboard/fig/`; the Dec 12 page uses the Dec 12 version of stage3.png (from 0ef5a3b).
+- **Published** to https://claude.ai/artifact/7gwNdzD3SysL7TP9swRkEd.
+- **hk8V 55722082:** the HfO2 pre at Vg −2 V (task 2) finished at 8 V; the two B runs were at about 3 V at 15:20.
