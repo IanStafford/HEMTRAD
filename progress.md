@@ -3348,3 +3348,8 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - **Running in the background:**
   - Workflow wf_8ae33b43-4f7: a builder and a reviewer per figure. F4 gets both Vgs +1 V and −2 V panels, since the headline question is still Ian's.
   - Workflow wf_bb89e5aa-598: a reader and a checker per paper, open-access texts only, judged against claims G1-G6. The results go to the private plan folder.
+- **Paper figures F1, F2, F4, F5: drafts done (private folder `~/HEMT-paper-draft/sispad2027/figs/`; scripts `analysis/paper_F*.py`).**
+  - **Process:** wf_8ae33b43-4f7 built each figure and reviewed it adversarially; F1, F4 and F5 had material issues (caption errors such as "four or more decades", invisible N0 references, a misplaced depth-bound arrow, missing L3 and field-independent damage terms). wf_d099c1fe-f50 applied every fix and verified it. The verifiers re-checked every printed number against the data and the KB. Two last F1 fixes and an F4 tidy-up were done by hand.
+  - **`paperstyle.py`:** now embeds Helvetica as converted TrueType, so the PDFs no longer carry a font-type mismatch that IEEE PDF eXpress might flag.
+  - **For Ian:** full captions and the open choices in `figs/captions.md`: the F4 headline (both Vg panels kept), the unit of p, the F2 field wording against the plan, and caption length for the two-page abstract.
+- **Literature full texts (wf_bb89e5aa-598):** none of Song 2024, Stockman 2019, Kalavagunta 2009, Patrick 2015 or Lin 2026 pre-empts the paper's claims. Partial precedents are listed with suggested wording in the private `literature_fulltexts.md`; the public facts are in [[rad-literature-paper]] §6a. Paywalled and worth getting through UF: the Song 2024 and Stockman 2019 full texts.
