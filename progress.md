@@ -3341,3 +3341,10 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - Identical to the 4 V runs up to 4 V. Figure `figures/rad/fpfix/hk8v.png` (`analysis/plot_hk8V.py`).
   - KB updated: p-convergence section 7, model-caveats, current-status. The private paper plan now says HfO2 shows no drop to 8 V with B (backup plan.md.bak-20261214b).
 - **HPG maintenance:** the reservation starts Dec 15 05:00; Ian says the cluster is down from 8 AM ET until the evening of Thu Dec 17. No job of ours is on HPG.
+
+### 2026-12-15 — HPG down (maintenance to Dec 17 evening); Ian: paper figures and literature full texts
+- **Ian picked two items from the no-HPG options:** paper-style figures F1, F2, F4, F5 for the SISPAD 2027 abstract (plan section 3), and the full texts the plan flags before any "first" claim (Song 2024, Stockman 2019, Kalavagunta 2009, Patrick 2015, Lin 2026). Not picked: a local SiN mesh check and the abstract draft.
+- **Shared figure style:** `analysis/paperstyle.py`. IEEE column widths, Nimbus Sans (Helvetica) 7-8 pt, the repo deck colours (HfO2 #1B4F9C, SiN #C2410C, validated: CVD ΔE 22.2, normal 31.4), grey references, T solid / R dashed, PDF + 600 dpi PNG. Outputs go to the private paper folder; the scripts are `analysis/paper_F*.py`.
+- **Running in the background:**
+  - Workflow wf_8ae33b43-4f7: a builder and a reviewer per figure. F4 gets both Vgs +1 V and −2 V panels, since the headline question is still Ian's.
+  - Workflow wf_bb89e5aa-598: a reader and a checker per paper, open-access texts only, judged against claims G1-G6. The results go to the private plan folder.
