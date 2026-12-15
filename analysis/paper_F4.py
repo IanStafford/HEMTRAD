@@ -1,6 +1,6 @@
 """SISPAD 2027 figure F4: the strike model at the converged protocol. Id-Vd after the 28 V stress, SiN band 2e17 + B
 (collapses near 0.4 V) against HfO2 with the same damage (no drop), with the band alone (N0) and the pre-irradiation
-curves as references, at Vgs +1 V (a) and Vgs -2 V (b). Log Id axis, 0-2 V. Model output only (no measured data).
+curves as references, at Vgs -2 V (a, the measured-collapse bias; Ian 2026-12-15) and Vgs +1 V (b). Log Id axis, 0-2 V. Model output only (no measured data).
 
 usage: python3 analysis/paper_F4.py [outdir]
     outdir  output folder (default ~/HEMT-paper-draft/sispad2027/figs, paperstyle.OUT); writes paper_F4.pdf and a
@@ -258,12 +258,12 @@ def main(out=OUT):
           f"{max(abs(at(a, v) - at(b, v)) for v in vb):.3f} mA/mm, max |ratio - 1| "
           f"{100 * max(abs(at(a, v) / at(b, v) - 1) for v in vb if v > 0):.3f}%")
     fig, axs = plt.subplots(1, 2, figsize=(WIDE, 2.9), sharey=True)
-    for ax, b, first in zip(axs, ("+1", "-2"), (True, False)):
+    for ax, b, first in zip(axs, ("-2", "+1"), (True, False)):     # Ian (2026-12-15): -2 V leads
         panel(ax, b, data[b], met[b], first)
     h = [Line2D([], [], color=SIN, lw=LW_B), Line2D([], [], color=HFO2, lw=LW_B),
          Line2D([], [], color=REF, lw=LW_REF, ls=LS_N0, dash_capstyle="round"), Line2D([], [], **PRE_MK),
          Line2D([], [], color=INK2, lw=LW_B, ls=LS_T), Line2D([], [], color=INK2, lw=LW_B, ls=LS_R)]
-    names = ["SiN, band + strike B (p 0.00078 V)", "HfO$_2$, band + strike B (p 0.0016 V)",
+    names = ["SiN, band + strike B (p 0.78 mV)", "HfO$_2$, band + strike B (p 1.6 mV)",
              "band alone, N0 (SiN and HfO$_2$; T)", "pre-irradiation (SiN and HfO$_2$; T)", "T: triangles",
              "R: rectangles"]
     fig.legend(h, names, loc="upper center", ncol=3, handlelength=2.4, columnspacing=2.0, bbox_to_anchor=(0.5, 1.0))

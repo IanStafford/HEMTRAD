@@ -3353,3 +3353,8 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - **`paperstyle.py`:** now embeds Helvetica as converted TrueType, so the PDFs no longer carry a font-type mismatch that IEEE PDF eXpress might flag.
   - **For Ian:** full captions and the open choices in `figs/captions.md`: the F4 headline (both Vg panels kept), the unit of p, the F2 field wording against the plan, and caption length for the two-page abstract.
 - **Literature full texts (wf_bb89e5aa-598):** none of Song 2024, Stockman 2019, Kalavagunta 2009, Patrick 2015 or Lin 2026 pre-empts the paper's claims. Partial precedents are listed with suggested wording in the private `literature_fulltexts.md`; the public facts are in [[rad-literature-paper]] §6a. Paywalled and worth getting through UF: the Song 2024 and Stockman 2019 full texts.
+- **Ian's figure decisions (Dec 15):**
+  - **F4** keeps both biases with Vgs −2 V first (panel a) and +1 V second.
+  - **The fill step p is given in mV** everywhere in the paper (the figures and captions are in mV; plan sections 2 and 4 converted; the KB stays in V).
+  - **The text quotes F2's field as the figure shows it:** peak lateral field 0.86 against 0.50 MV/cm just drain-side of the head edge; damage peaks "about 5" and "about 9" times higher on SiN.
+  - Done in `analysis/paper_F4.py`, `figs/captions.md` and plan.md (decision 9; backup plan.md.bak-20261215a).
