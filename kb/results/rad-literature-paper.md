@@ -116,6 +116,16 @@ Checked against full text by the fact-checkers unless noted.
 | Islam 2019, Rasel: fluence/energy details | Islam: 1.5 MeV Au, ex situ, 6.5e13-e15; the 2.8 MeV lamella was an unbiased imaging test; off-state refers to the later electrical test |
 | Sun et al., EDL 46, 813 (2025) as a GaN HEMT (topic brief, [[see-plan]]) | It is a β-Ga2O3 junction barrier diode; don't cite it as a HEMT precedent |
 
+## 6a. Full-text check of five papers (2026-12-15)
+
+Workflow wf_bb89e5aa-598 (a reader and a checker per paper, open-access sources only). Access tags as in §8.
+- **Song 2024** (APL 124, 172106, doi:10.1063/5.0185373) [A + reference list]: 3D Sentaurus single-event-*transient* simulation of one heavy-ion strike in a GaN HEMT and a super-heterojunction FET; transient current from bulk punch-through, 70% lower peak in the SHJFET. No lasting damage, SRIM/TRIM, post-strike I-V or collapse indicated. Full text closed.
+- **Stockman 2019** (IEEE TED 66, 372, doi:10.1109/TED.2018.2881325) [A + co-author thesis, Tajalli 2018]: 3 MeV protons (unbiased) almost remove dynamic Ron in C-doped-buffer power HEMTs; a 2D transient TCAD snapshot models the radiation only as a more conductive UID GaN layer acting on pre-existing carbon acceptors. No placed damage, no pulsed Id-Vd sweep.
+- **Kalavagunta 2009** (IEEE TNS 56, 3192) [A]; dissertation (Vanderbilt 2009, hdl:1803/11752) [F]: 1.8 MeV protons, all pins grounded; one SRIM density per layer; gate-lag simulated as transients and explained by electrostatics, not hot-electron capture; an unirradiated hydrodynamic study gives hot-electron gate-lag only for acceptors about 1 eV above midgap, none for a level about 0.33 eV below Ec; SiN passivation (vs bare) lowers the edge field and gate-lag; matching the data needs more than 1e19 cm⁻³, about 10× SRIM.
+- **Patrick 2015** is ECS J. Solid State Sci. Technol. 4(3), Q21 (doi:10.1149/2.0181503jss) [F, open access], not an IEEE TNS paper. TRIM gives one total Ga-vacancy density (about 1e17 cm⁻³ for 5 MeV protons at 2e14 cm⁻², matching the mobility loss), placed uniformly in a layer or a hand-chosen slab; DC only, no bias during irradiation.
+- **Lin 2026** (IEEE TED 73(9), 5342, doi:10.1109/TED.2026.3714370) [F, accepted manuscript, CC BY]: as in §1; it also has Silvaco Atlas TCAD, but only a fitted fresh device and picosecond strike transients at 360 V vs 0 V, from which bias-promoted defect generation is argued; no damage is placed in any simulation.
+- **Not reached:** the Song 2024 and Stockman 2019 full texts; Sehra 2021 (Semicond. Sci. Technol. 36, 035009), cited by Song, may be another 3D GaN strike TCAD study.
+
 ## 7. Not reached (library list)
 Song 2024 (the only 3D GaN strike study found, 10.1063/5.0185373); Dalapati 2024 (HfO2 vs SiN X-ray collapse, 10.1016/j.apsusc.2024.161532); Hu 2025 and Hu 2018; Kinoshita 1985; Grupen 2019; Kaushik 2013 (direction of the change); Braga 2004; El Fatimy thesis; Cester 2004 (10.1109/TNS.2004.839203); Sonia 2006 (10.1109/TNS.2006.885006). Zhang Ka-band TED 2026 (10.1109/TED.2026.3678900) was seen only as a title.
 
