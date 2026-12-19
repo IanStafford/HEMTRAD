@@ -122,7 +122,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
   <header class="top">
     <h1>Radiation-induced current collapse: work log</h1>
     <p class="lede">FLOOXS model of an AlGaN/GaN HEMT: what ran each day and what is still open. Id in <span style="white-space:nowrap">mA/mm</span> at Vg = −2 V unless noted; work before Oct 1 used constant mobility and is archived.</p>
-    <p class="meta">Snapshot Dec 14, afternoon</p>
+    <p class="meta">Snapshot Dec 19, afternoon</p>
   </header>
 
   <div class="layout">
@@ -130,6 +130,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
       <a href="#overview" data-page="overview"><span class="d">Overview</span><span class="t">status</span></a>
       <div class="sep"></div>
       <div class="era">Field mobility</div>
+      <a href="#dec19" data-page="dec19"><span class="d">Dec 15–19</span><span class="t">8 V · figures · strikes</span></a>
       <a href="#dec14" data-page="dec14"><span class="d">Dec 13–14</span><span class="t">overlap · FP slide</span></a>
       <a href="#dec12" data-page="dec12"><span class="d">Dec 12</span><span class="t">3D at −2 V · tiles</span></a>
       <a href="#dec10" data-page="dec10"><span class="d">Dec 10</span><span class="t">3D coverage · −2 V</span></a>
@@ -176,26 +177,27 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
       <section class="page" id="overview" data-title="Overview">
         <div class="pagehead">
           <h2>Where things stand</h2>
-          <p>At the target bias Vg −2 V the SiN model (band 2e17 + strike B) collapses inside the 0.4–0.5 V window and HighK stays flat; in 3D only full-width damage is deep inside the window, so the paper describes the 2D strike as damage that crosses the gate width at near-full strength, not one ion track (Ian: L3, Dec 14). Next: hk8V checks whether HighK stays flat to Vd 8 V before HPG's Dec 15–17 maintenance.</p>
+          <p>At the target bias Vg −2 V the SiN model (band 2e17 + strike B) collapses inside the 0.4–0.5 V window and HighK stays flat; in 3D only full-width damage is deep inside the window, so the paper describes the 2D strike as damage that crosses the gate width at near-full strength, not one ion track (Ian: L3, Dec 14). HighK stays flat to Vd 8 V. Next: the onset-vs-Vg check (vgTrend) and the strike-position maps.</p>
         </div>
         <div class="tiles">
           <div class="tile"><span class="k">SiN collapse at Vg −2 V</span><span class="v">Inside the window</span><span class="s">Band 2e17 + strike B: converged fall, half-way down at 0.4763 / 0.4575 V (triangles / rectangles); depth 3.72–5.25 dec (upper bounds). A band alone (1.25e18) falls 0.20–0.24 V after the window.</span></div>
-          <div class="tile"><span class="k">HighK</span><span class="v">No drop to 4 V</span><span class="s">No drop with B, B′ or the 0.40 eV strike on triangles or rectangles, nor with B at Vg −2 V; the contrast holds at damage exponents m = 2, 4 and 6. Above 4 V: hk8V, running.</span></div>
+          <div class="tile"><span class="k">HighK</span><span class="v">No drop to 8 V</span><span class="s">No drop with B, B′ or the 0.40 eV strike on triangles or rectangles, nor with B at Vg −2 V; the contrast holds at damage exponents m = 2, 4 and 6. With B, flat to 8 V at Vg +1 and −2 V (hk8V).</span></div>
           <div class="tile"><span class="k">Partial width (3D, Vg −2 V)</span><span class="v">Near-full width needed</span><span class="s">Half: no fall. 95%: ≤ 0.54 dec. Touching strikes ≤ 1.11 dec and overlapping strikes ≤ 4.89 dec by 1 V (15 and 23 z planes), but the overlapping pair is only 1.04 dec down at 0.5 V against full-width B's 5.0.</span></div>
         </div>
 
         <div class="panel">
           <h3>Open items</h3>
           <ul class="todo">
-            <li><span class="pill progress">in progress</span><span>HighK to Vd 8 V (hk8V 55722082: band 2e17 + B at Vg +1 and −2 V, pre-irradiation at −2 V). The HighK runs with B stopped at 4 V, and a linear fit of the 3–4 V slope reaches zero at 4.3–4.5 V, so a drop just above 4 V is not ruled out yet. The 10 h limit ends it before HPG's maintenance (Tue Dec 15 05:00 to Thu Dec 17 23:59). <a class="daylink" href="#dec14">Dec 13–14</a></span></li>
+            <li><span class="pill progress">in progress</span><span>Strike transients with maps: position scan (8 positions, both decks) and a 10 ns decay with SRH, on HPG since Dec 19. <a class="daylink" href="#dec19">Dec 15–19</a></span></li>
             <li><span class="pill progress">in progress</span><span>SISPAD 2027 paper: it leads with the strikes, with the convergence series as verification (Ian, Dec 8); the 3D result goes in with the L3 wording and both z meshes stated. Abstract due Apr 5, 2027. <a class="daylink" href="#dec08">Dec 8</a> · <a class="daylink" href="#dec14">Dec 13–14</a></span></li>
-            <li><span class="pill open">open</span><span>Onset vs Vg: at the converged protocol B still collapses earlier at more positive Vg (onset 0.394 V at Vg +1, 0.450 V at −2; triangles, p 0.0016), the opposite of the measured trend. Two biases only; noted to Ian on Dec 8, no decision asked. <a class="daylink" href="#dec08">Dec 8</a> · <a class="daylink" href="#nov11">Nov 11</a></span></li>
+            <li><span class="pill progress">in progress</span><span>Onset vs Vg: at the converged protocol B still collapses earlier at more positive Vg (onset 0.394 V at Vg +1, 0.450 V at −2; triangles, p 0.0016), the opposite of the measured trend. The check at Vg −1.5, −1, −0.5 and 0 V (vgTrend 56035633) is running; the paper's wording waits on it (Ian, Dec 19). <a class="daylink" href="#dec19">Dec 15–19</a> · <a class="daylink" href="#dec08">Dec 8</a> · <a class="daylink" href="#nov11">Nov 11</a></span></li>
             <li><span class="pill noted">noted</span><span>Waiting on a comprehensive measured set (same-device pre and post); then a summary of what in the rad model is empirical and what is fitted. <a class="daylink" href="#nov05">Nov 5</a></span></li>
             <li><span class="pill open">open</span><span>Laptop clone: reset to origin/main after the Nov 19 history rewrite (<code>git fetch origin &amp;&amp; git reset --hard origin/main</code>); not logged as done. <a class="daylink" href="#nov19">Nov 19</a></span></li>
           </ul>
           <details class="older">
-            <summary>Older questions (21)</summary>
+            <summary>Older questions (22)</summary>
             <ul class="todo">
+              <li><span class="pill resolved">fixed Dec 14</span><span>HighK above 4 V: band 2e17 + B has no falling step to Vd 8 V at Vg +1 or −2 V (hk8V 55722082). <a class="daylink" href="#dec19">Dec 15–19</a></span></li>
               <li><span class="pill resolved">fixed Dec 14</span><span>3D strike sweep: stages 1–3 read Dec 9, 10 and 12, the overlapping strikes Dec 14; no 3D run is left on HPG, and any further one needs Ian's approval. <a class="daylink" href="#dec14">Dec 13–14</a></span></li>
               <li><span class="pill resolved">fixed Dec 9</span><span>No strike law steps SiN with strike count and keeps HighK flat; 3D was the candidate, but half-width strikes do not fall and B|B′ gives one fall, not two steps (Vg +1 V). <a class="daylink" href="#dec09">Dec 9</a></span></li>
               <li><span class="pill noted">parked</span><span>3D stress damage: the 5.5e7 V/cm stored peak stays unexplained and HPG's FLOOXS stays unpatched; the 3D sweep sidesteps both by copying the 2D 28 V stress onto every z plane and running FANGS with the brick fix. <a class="daylink" href="#nov18">Nov 18</a> · <a class="daylink" href="#dec05">Dec 5</a></span></li>
@@ -220,6 +222,40 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
             </ul>
           </details>
         </div>
+      </section>
+      <div class="no-js-sep"></div>
+
+      <!-- DEC 15-19 -->
+      <section class="page" id="dec19" data-title="Dec 15–19">
+        <div class="pagehead">
+          <h2>Dec 15–19 · HfO₂ flat to 8 V, paper figures, new strike transients</h2>
+          <p>HfO₂ with band + strike B has no falling step up to Vd 8 V. During HPG's maintenance the paper figures were built and the cited papers checked in full text. With HPG back, three new run sets went in: a strike-position scan with maps, a 10 ns decay, and onset against Vg.</p>
+          <div class="chips"><span class="chip era-field">field mobility</span><span class="chip">jobs 55722082 · 56030758 · 56030759 · 56035633 · 56037862</span></div>
+        </div>
+        <div class="cols">
+          <div class="panel"><h3>Done</h3>
+            <ul class="done">
+              <li>hk8V (55722082, 3 tasks, clean, no retries): HfO₂ band 2e17 + B has <span class="num">no falling step to 8 V</span>. At Vg +1 V the loss against pre-irradiation is 13.9 / 18.9 / 17.8% at 4 / 6 / 8 V and the slope is still +13.5 mA/mm/V at 8 V; at −2 V the loss stays 10.8–11.1%.</li>
+              <li>Paper figures F1 (device and method), F2 (field and placed damage), F4 (the strike result, Vgs −2 V first) and F5 (convergence in p and mesh) were built from <code>analysis/paper_F*.py</code>, reviewed and every number rechecked. They use IEEE widths and Helvetica, and p is given in mV. On Dec 19 Ian chose captions of about <span class="num">80–120</span> words and a one-row F5.</li>
+              <li>Full-text check of five cited radiation papers; the notes are in <code>kb/results/rad-literature-paper.md</code>.</li>
+              <li>Strike transients (Ian, Dec 19): a position scan (<span class="num">10</span> tasks, strikes at y −0.6, 0, 0.725, 1.6 and 2.8 µm on both decks at Vg −10 / Vd 28 V, to 1 ns) and a decay to 10 ns with SRH (τ 1 ns) and a 20 ps step cap. <code>plot_seeMaps.py</code> now also draws carrier-density maps.</li>
+              <li>The 0.725 µm strike is at the field plate's drain edge. Two early failures in the DC ramp were resubmitted: a bus-error crash on the SiN y −0.6 task (56035835) and a ramp give-up of the HfO₂ decay with SRH, rerun with half-size ramp steps (56035836).</li>
+            </ul>
+          </div>
+          <div class="panel"><h3>Needed work</h3>
+            <ul class="todo">
+              <li><span class="pill progress">in progress</span><span>Onset against Vg (vgTrend 56035633, 9 tasks): strike B at Vg −1.5, −1, −0.5 and 0 V at p 1.6 mV with band-only references, plus field cuts at +1 V. It tests whether the model's onset really moves the opposite way to the measured one. The paper's wording waits on it.</span></li>
+              <li><span class="pill progress">in progress</span><span>Position scan 56030758 (+56035835) runs about a day; decay 56030759 / 56035836 up to 4 days. Then current- and carrier-density maps for every position.</span></li>
+              <li><span class="pill progress">in progress</span><span>HfO₂ band-only at Vg +1 V at p 6.25 mV (hkN0p 56037862), the one reference in F4 still at p 25 mV.</span></li>
+              <li><span class="pill open">open</span><span>F1 wording (how the second implementation reuses the stored stress state; keep the hatched strip?).</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="figs">
+          <figure><a class="img" href="fig/hk8v.jpg" target="_blank" rel="noopener"><img src="fig/hk8v.jpg" alt="HfO2 with band 2e17 plus strike B, Id against Vd to 8 V at Vg +1 and −2 V, with the pre-irradiation curves: the damaged curves stay a fixed fraction below pre and rise smoothly with no falling step." loading="lazy"></a><figcaption><b>HfO₂ to 8 V</b>No falling step at Vg +1 or −2 V; at +1 V the loss is 17.8% at 8 V and the curve still rises.</figcaption></figure>
+          <figure><a class="img" href="fig/strike_elecDens_preview.jpg" target="_blank" rel="noopener"><img src="fig/strike_elecDens_preview.jpg" alt="Electron density on the full cross-section (log scale 1e10 to 1e20 per cm3) for a strike at y 0.53 µm on SiN (top row) and HfO2 (bottom row) at Vg −10 / Vd 28 V: before the strike, then 3, 6, 12, 31, 100, 300 ps and 1 ns. The track fills with plasma at 3–6 ps, electrons spread under the gate toward the source by 12 ps, and by 1 ns the whole buffer holds about 1e18." loading="lazy"></a><figcaption><b>New: carrier-density maps</b>Tested on the Nov 25 strike at y 0.53 µm: the plasma fills the buffer under the off gate by about 100 ps on both decks. The position scan will give this for 8 positions.</figcaption></figure>
+        </div>
+        <div class="pager"><a href="#overview">← Overview</a><a href="#dec14">Dec 13–14 →</a></div>
       </section>
       <div class="no-js-sep"></div>
 
@@ -255,7 +291,7 @@ code { font-family: var(--f-mono); font-size: .88em; background: var(--gray-soft
           <figure><a class="img" href="fig/fpslide_side_by_side.gif" target="_blank" rel="noopener"><img src="fig/fpslide_side_by_side.gif" alt="Animation in 20 frames: the 0.44 µm field plate slides from y −1.10 to 2.70 µm in 0.2 µm steps on the unirradiated device at Vgs −10 V, Vds 28 V. Grounded plate on the left, floating plate on the right. Top: the |E| cross-section on a log colour scale from 1e4 to 6e6 V/cm. Bottom: the lateral field along the 2DEG with its peak marked. Grounded frames from y0 1.5 µm on are grey placeholders that name the Vd the run reached." loading="lazy"></a><figcaption><b>Field plate sliding, grounded and floating</b>The grounded peak is lowest at y0 0.9 µm (0.268 MV/cm, −35%). The floating plate helps only at the head edge. Grounded frames from y0 1.5 µm are grey (no solution past 13.1 V).</figcaption></figure>
           <figure><a class="img" href="fig/fpslide_diff.jpg" target="_blank" rel="noopener"><img src="fig/fpslide_diff.jpg" alt="Floating against grounded field plate at Vgs −10 V, Vds 28 V. Top: maps of |E| floating over |E| grounded with the plate's left edge at y0 0.3, 0.7 and 1.1 µm (red where the floating plate gives the higher field, blue where it gives the lower). Middle: lateral |E_y| along the 2DEG, grounded dashed and floating solid. Bottom left: peak channel field against plate position; the grounded curve dips to its lowest in the drift region and stops where the grounded runs fail, and the floating curve returns to about the source-side value. Bottom right: the floating plate's potential against plate position, from −9.9 V over the gate to +27.6 V near the drain." loading="lazy"></a><figcaption><b>Floating against grounded</b>At y0 0.3 the floating plate gives 0.319 MV/cm (grounded 0.406). Further toward the drain it floats up (+9.1 V at 0.7, +21.1 V at 1.1), and the peak returns to 0.43–0.44 MV/cm.</figcaption></figure>
         </div>
-        <div class="pager"><a href="#overview">← Overview</a><a href="#dec12">Dec 12 →</a></div>
+        <div class="pager"><a href="#dec19">← Dec 15–19</a><a href="#dec12">Dec 12 →</a></div>
       </section>
       <div class="no-js-sep"></div>
 

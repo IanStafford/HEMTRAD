@@ -1,9 +1,9 @@
 ---
 title: Current status
 tags: [status]
-date: 2026-12-14
+date: 2026-12-19
 ---
-# Current status (as of 2026-12-14)
+# Current status (as of 2026-12-19)
 
 What is running, what is open, and the current answer on each topic, with a link to the note that owns it.
 
@@ -26,6 +26,15 @@ The notes for the work in progress; CLAUDE.md points here instead of naming them
 - **Running jobs:** [[sweep-pattern]], [[hpg-workflow]], [[stress-library]].
 
 ## Now
+
+**On HPG (2026-12-19), all submitted with Ian's approval (progress.md 2026-12-19):**
+- **Strike transients with maps** ([[see-plan]]):
+  - position scan seePos28 56030758 + 56035835 (task 0 resubmitted after a bus error): 10 tasks, y −0.6 / 0 / 0.725 / 1.6 / 2.8 µm on both decks at Vg −10 / Vd 28 V, to 1 ns;
+  - decay seeDecay28 56030759_0 (SiN) + 56035836 (HighK, ramp step 0.5 V after a ramp give-up with SRH on): y 0.53, to 10 ns with `srhTau` 1 ns and `seeUserStep` 2e-11.
+  `plot_seeMaps.py` now draws carrier density too (`--qty dens`).
+- **Onset vs Vg** (vgTrend 56035633, 9 tasks; 8 of 9 clean by 16:50): B at Vg −1.5 / −1 / −0.5 / 0 V at p 1.6 mV, with N0 references and +1 V cuts. The paper's Vg wording waits on it (Ian).
+- **HfO2 N0 at Vg +1 V at p 6.25 mV** (hkN0p 56037862), for the F4 caption.
+- **Paper (private folder):** Ian chose short captions (80-120 words; drafted) and a one-row F5 (`paper_F5.py` default `rows=1`).
 
 **On HPG (2026-12-14): no 3D job.** The S3-tileov rerun 55425473_3 (row 3 of `params/r3dS3a.csv` in HEMTRAD-FANGS, the overlapping tile at Vg −2 V to Vd 1 V, 8 CPU, 128 GB) **completed on Dec 13 at 06:50** after 19:50:41 (158.7 CPU-h, MaxRSS 62.4 GiB of 128 GB; its first try, 55131181_3, was killed OUT_OF_MEMORY at 64 GB at Vd 0.425 V; [[run-cost]]). Its log is clean (`RADIV DONE`; four `RETRY … failed` bisections, all recovered); it was copied to `results/fangs_r3d/20261212_r3dS3b/task_3/` and read on Dec 14 (below). All of r3dS3, S1-3x and S2-7b is now done, checked and read. The only job submitted since is a 2D one outside the 3D sweep, the field-plate slide array fpSlide 55675568 (Dec 14 09:56; progress.md).
 - **HfO2 to 8 V: done and read Dec 14** (hk8V 55722082, 3 tasks, all `RADIV DONE`, no retries; Ian approved; `sweeps/params_hk8V.txt`, FLOOXS triangles, p 0.0016). HfO2 band 2e17 + B has no falling step anywhere to 8 V: at Vg +1 V the loss against pre is 13.9 / 18.9 / 17.8% at 4 / 6 / 8 V and the slope is still +13.5 mA/mm/V at 8 V; at Vg −2 V the loss stays 10.8-11.1%. The runs equal the earlier 4 V runs to 4 V. Figure `figures/rad/fpfix/hk8v.png` ([[p-convergence]] section 7).
