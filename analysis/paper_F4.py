@@ -18,8 +18,9 @@ Files are <label>_IdVd.csv (columns Vd, Id_dev, Id_ext, peak Te), found by glob 
                        costLeanLoad 0 levers with Vd_step 0.025, to 6 V); checked against costLeanLoad 54341307 task 0
                        (T, p 0.025, cost_lean_sin_c3d_d2e17_b8e17_N0); R p 0.0016: r3dPquad 54551704 task 14
                        (results/fangs_r3d/20261207_r3dPquad, pq_dv0.00625_f4_N0; numbers only)
-    HfO2 N0 T p 0.025 (fixed-pass protocol; the only HfO2 N0 at +1 V): costLeanLoad 54341307 task 6
-                       (results/20261205_costLeanLoad, cost_lean_hk_c3d_d2e17_b8e17_N0); no R
+    HfO2 N0 T p 0.0016: hkN0p 56037862 task 0 (results/20261219_hkN0p, hkN0_vg1_dv0.00625; convChk's HighK c3d
+                       N0 levers at +1 V, to 4 V); equal to the fixed-pass costLeanLoad 54341307 task 6 (p 0.025,
+                       cost_lean_hk_c3d_d2e17_b8e17_N0) on its 0.1 V points; no R
     pre     T only, 0.25 V steps: r3dG1 54379369 tasks 0-1 (results/20261205_r3dG1, r3dg1_{sin,hk}_pre); no R pre
   Vgs -2 V
     SiN B   p 0.00078  T convFol 54680029 task 0 (results/20261208_convFol, conv_vgm2_dv0.003125_sin_c3d_B; to 2 V)
@@ -59,6 +60,7 @@ from plot_convFol import load, fall, at
 CB, QB = "results/20261207_convBatch", "results/fangs_r3d/20261207_r3dBatchQ"
 LEAN, QUAD, G1 = "results/20261205_costLeanLoad", "results/fangs_r3d/20261207_r3dPquad", "results/20261205_r3dG1"
 VDS = "results/20261207_vdStep"
+HKN0P = "results/20261219_hkN0p"
 CF, FQ = "results/20261208_convFol", "results/fangs_r3d/20261208_r3dFolQ"
 CC, CQ = "results/20261208_convChk", "results/fangs_r3d/20261208_r3dChkQ"
 
@@ -68,7 +70,7 @@ RUNS = {
         sinB={"T": (CB, "conv_lim_dv0.003125_sin_c3d_B"), "R": (QB, "q_conv_lim_dv0.003125_sin_c3d_B")},
         hkB={"T": (CB, "conv_hk_dv0.00625_hk_c3d_B"), "R": (QB, "q_conv_hk_dv0.00625_hk_c3d_B")},
         sinN0={"T": (VDS, "vdstep_dv025_sin_c3d_d2e17_b8e17_N0"), "R": (QUAD, "pq_dv0.00625_f4_N0")},
-        hkN0={"T": (LEAN, "cost_lean_hk_c3d_d2e17_b8e17_N0")},
+        hkN0={"T": (HKN0P, "hkN0_vg1_dv0.00625")},
         sinPre={"T": (G1, "r3dg1_sin_pre")}, hkPre={"T": (G1, "r3dg1_hk_pre")}),
     "-2": dict(
         sinB={"T": (CF, "conv_vgm2_dv0.003125_sin_c3d_B"), "R": (FQ, "q_conv_vgm2_dv0.003125_sin_c3d_B")},
