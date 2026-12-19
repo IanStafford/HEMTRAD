@@ -3358,3 +3358,11 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - **The fill step p is given in mV** everywhere in the paper (the figures and captions are in mV; plan sections 2 and 4 converted; the KB stays in V).
   - **The text quotes F2's field as the figure shows it:** peak lateral field 0.86 against 0.50 MV/cm just drain-side of the head edge; damage peaks "about 5" and "about 9" times higher on SiN.
   - Done in `analysis/paper_F4.py`, `figs/captions.md` and plan.md (decision 9; backup plan.md.bak-20261215a).
+
+## 2026-12-19 — More strike transients with maps (Ian's picks)
+
+- Ian asked for more transient strikes with surface maps. He picked the **position scan** and the **longer decay to 10 ns**. The maps will show current density (|Jp|, |Jn|) and carrier density (MapN, MapP).
+- Params written, not submitted (both runs need sbatch approval, and HPG needs a Duo reconnect):
+  - `sweeps/params_seePos28.txt` (10 tasks): Vg −10 / Vd 28 V, unirradiated, fixed contact, τ 2 ps, W_eff 1 µm, to 1 ns with maps at DC and 3 ps to 1 ns as in fxSeeMap28. Strikes at y −0.6 (source access), 0.0 (gate centre), 0.725 (FP drain edge), 1.6 (mid drift) and 2.8 µm (near drain), each on SiN and HighK. Together with y 0.2 / 0.53 / 0.8 this gives 8 positions.
+  - `sweeps/params_seeDecay28.txt` (2 tasks): the same bias, strike at y 0.53 (head edge), to 10 ns with SRH `srhTau` 1 ns (approved 2026-10-29) and the step capped at `seeUserStep` 2e-11 s (FLOOXS `userstep` = maximum time step; seeGen2's bad steps came at 6-9e-11 s). Maps at 3 ps, 12 ps, 100 ps, 1, 3 and 10 ns. These need a 96 h limit.
+- Waiting on: Ian's approval to submit both (`DRV=seeIV`, 8 GB; 48 h for the scan, 96 h for the decay).
