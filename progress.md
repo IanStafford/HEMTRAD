@@ -3367,3 +3367,11 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - `sweeps/params_seeDecay28.txt` (2 tasks): the same bias, strike at y 0.53 (head edge), to 10 ns with SRH `srhTau` 1 ns (approved 2026-10-29) and the step capped at `seeUserStep` 2e-11 s (FLOOXS `userstep` = maximum time step; seeGen2's bad steps came at 6-9e-11 s). Maps at 3 ps, 12 ps, 100 ps, 1, 3 and 10 ns. These need a 96 h limit.
 - Waiting on: Ian's approval to submit both (`DRV=seeIV`, 8 GB; 48 h for the scan, 96 h for the decay).
 - **Submitted (Ian approved, Dec 19):** HPG reconnect with Duo worked. Position scan **56030758** (10 tasks, `results/20261219_seePos28/`, 8 GB, 48 h). Decay **56030759** (2 tasks, `results/20261219_seeDecay28/`, 8 GB, 96 h). Both use `DRV=seeIV`, HPG at fe0fc3b, and ee1 was empty when submitted. Next: check every task's log for `SEEIV DONE` and `transient stopped`, rsync back without cores, then plot the |J| and n/p maps (`analysis/plot_seeMaps.py`).
+
+## 2026-12-19 — Vg-trend check (Ian approved)
+
+- Ian picked all four side tasks while the strike runs go: map-plot prep, the Vg-trend check, paper captions and text, and the dashboard.
+- `sweeps/params_vgTrend.txt` (9 tasks) uses the same levers as convChk task 6 (SiN c3d stress, band 2e17 + strike B, triangles):
+  - B at Vg −1.5, −1, −0.5 and 0 V at p 1.6 mV (Vd_step 0.00625), each with its band-only N0 at Vd_step 0.025, all to Vd 1.5 V;
+  - B at Vg +1 V to 1 V with `vdCuts=1`, to check voltage sharing between the gated channel and the damaged spot.
+- Purpose: an onset-vs-Vg curve from −2 to +1 V. The model's onset comes earlier at more positive Vg, the opposite of measured.
