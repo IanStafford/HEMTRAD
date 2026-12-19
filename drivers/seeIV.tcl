@@ -64,6 +64,11 @@ if {![info exists seeCutTimes]} { set seeCutTimes {1e-13 1e-12 1e-11 1e-10 1e-9 
 # densities MapN, MapP (cm^-3). For Fig. 5-style maps (analysis/plot_seeMaps.py).
 if {![info exists seeMapTimes]} { set seeMapTimes {} }
 if {![info exists seeMapDC]}    { set seeMapDC 0 }
+# srhAtStrike (default 0 = unchanged): with srhTau set, leave SRH out of the DC ramp and switch it on
+# at the strike (t = 0) through the field SrhOn (model/Continuity.tcl srhSwitch). The HighK off-state
+# ramp to 28 V fails with SRH on (seeDecay28, Dec 19); Ian OK 2026-12-19.
+if {![info exists srhAtStrike]} { set srhAtStrike 0 }
+if {$srhAtStrike && [info exists srhTau]} { set srhSwitch SrhOn }
 # Numerics as in radIV's stress (which reaches Vd 28 V, job 48182110): the trap model is
 # on with an empty trap density (TrapN = 1e-30*(1+x^2), physically no traps) and the
 # overflow-safe occupancy. With trapEn 0 the off-state drain ramp diverges in Qfn/Qfp
@@ -92,6 +97,7 @@ set N0 [expr {$seePairs / ($seeWeff * 1.0e-4 * sqrt(2.0 * 3.14159265358979) * $s
 set dN "($N0*exp(-((y-($seeY0))*(y-($seeY0)))/(2.0*$seeSigma*$seeSigma))*(x>=$seeXmin)*(x<=$seeXmax)*$sem)"
 sel z=$dN name=SeeDN
 sel z=1.0e-30*(1.0+x*x) name=SeeGenOn
+if {[info exists srhSwitch]} { sel z=1.0e-30*(1.0+x*x) name=SrhOn }
 foreach m {GaN AlGaN Nitride} { pdbSetDouble $m DevPsi DampValue $dampValue }
 pdbSetDouble GaN Qfn DampValue $dampValue
 pdbSetDouble GaN Qfp DampValue $dampValue
@@ -149,7 +155,12 @@ foreach c $contacts { foreach s {Qfn Qfp} { append line " $c.$s=[Flux $c $s]" } 
 puts $sf $line; flush $sf
 if {$seeMapDC} { MapDump ${tag}_map_dc.vtk 0.0 }
 
-# 2. inject the plasma
+# 2. inject the plasma (and switch SRH on first with srhAtStrike)
+if {[info exists srhSwitch]} {
+    sel z=1.0+1.0e-30*x*x name=SrhOn
+    puts $sf "SRH on at the strike (srhAtStrike, tau $srhTau s)"
+    flush $sf
+}
 if {$seeStrike && $seeMethod eq "gen"} {
     sel z=1.0+1.0e-30*x*x name=SeeGenOn
     puts $sf "generation on: peak dN [format %.4e $N0] /cm3, t0 $seeT0 s, tau $seeGenTau s"

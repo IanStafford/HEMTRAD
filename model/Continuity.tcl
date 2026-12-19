@@ -20,8 +20,16 @@ proc TranSign {old} {
     return $old
 }
 
+# srhSwitch (default unset = unchanged): name of a data field that multiplies the SRH term, so a
+# driver can switch SRH on mid-run (drivers/seeIV.tcl srhAtStrike; Ian OK 2026-12-19)
+proc SrhSw {} {
+    global srhSwitch
+    if {[info exists srhSwitch]} { return "$srhSwitch*" }
+    return ""
+}
+
 proc ElecContinuity {Mat} {
-    global Vt eTemp etStats etThermo etThermoJ srhTau seeGenExpr
+    global Vt eTemp etStats etThermo etThermoJ srhTau seeGenExpr srhSwitch
 
     pdbSetDouble $Mat Qfn Rel.Error 1.0e-2
     pdbSetDouble $Mat Qfn Abs.Error 1.0e-2
@@ -38,7 +46,7 @@ proc ElecContinuity {Mat} {
     # srhTau (s, default off; Ian OK 2026-10-29 for the single-event transient): SRH
     # recombination R = n p / (tau (n + p)) with n1 = p1 = ni neglected (ni ~ 1e-10 cm^-3
     # in GaN), added with the sign of ddt in both continuity equations
-    if {[info exists srhTau]} { append eqn " + Elec*Hole/($srhTau*(Elec+Hole+1.0e-10))" }
+    if {[info exists srhTau]} { append eqn " + [SrhSw]Elec*Hole/($srhTau*(Elec+Hole+1.0e-10))" }
     # seeGenExpr (cm^-3 s^-1, default off): pair generation G (heavy-ion strike, drivers/seeIV.tcl),
     # with the sign opposite to recombination
     if {[info exists seeGenExpr]} { append eqn " - ($seeGenExpr)" }
@@ -71,14 +79,14 @@ proc ElecContinuity {Mat} {
 }
 
 proc HoleContinuity {Mat} {
-    global Vt carFloor srhTau seeGenExpr
+    global Vt carFloor srhTau seeGenExpr srhSwitch
 
     pdbSetDouble $Mat Qfp Rel.Error 1.0e-2
     pdbSetDouble $Mat Qfp Abs.Error 1.0e-2
     pdbSetDouble $Mat Qfp DampValue 0.1
 
     set eqn "ddt(Hole) [TranSign -] ([pdbDelayDouble $Mat Hole mob]) * (Hole+1.0e2) * grad(Qfp)"
-    if {[info exists srhTau]} { append eqn " + Elec*Hole/($srhTau*(Elec+Hole+1.0e-10))" }
+    if {[info exists srhTau]} { append eqn " + [SrhSw]Elec*Hole/($srhTau*(Elec+Hole+1.0e-10))" }
     # seeGenExpr (cm^-3 s^-1, default off): pair generation G (heavy-ion strike, drivers/seeIV.tcl),
     # with the sign opposite to recombination
     if {[info exists seeGenExpr]} { append eqn " - ($seeGenExpr)" }

@@ -56,6 +56,7 @@ Each driver sets some levers before it sources the model file, so the same lever
 | `pGaN` | Metal.tcl | 0 | 1 = treat the gate as an ohmic pGaN contact; `phiB` then enters only the initial guess (`InitMetal`). No params file sets it |
 | `tranSign` | Continuity.tcl | unset = 0 | Sign of the transport term. 0 = old form; 1 = FLOOXS's own form, needed for transients. DC solutions are unchanged; contact fluxes change sign |
 | `srhTau` | Continuity.tcl | unset = off | SRH recombination R = np/(τ(n+p)) in both continuity equations (s). Ian OK 2026-10-29 for the single-event transient; seeGen1 and seeSmoke1 used 1e-9 |
+| `srhSwitch` | Continuity.tcl | unset = off | Name of a data field that multiplies the SRH term, so a driver can switch SRH on mid-run. Set by seeIV's `srhAtStrike`; Ian OK 2026-12-19 |
 | `seeGenExpr` | Continuity.tcl | unset = off | Pair generation term (cm⁻³ s⁻¹). Built by seeIV from its `see*` levers; not set by hand |
 | `carFloor` | Continuity.tcl | unset = off | Additive floor on Elec and Hole (cm⁻³), a floating-point guard for fully depleted regions (Ian approved 2026-10-29). stressFloor1 used 1e-100 and 1e-30 |
 | `occSafe` | Poisson.tcl | unset = off | 1 = trap occupancy written as w·e⁻ᵃ/(e⁻ᵃ + g), the same function without the exp overflow. Needed for a stress above Vd ~17.7 V (jobs 48125435-48161617), so every study that reaches the 28 V stress sets it; seeIV default 1 |
@@ -185,6 +186,7 @@ Each driver sets some levers before it sources the model file, so the same lever
 | `seeXmin`, `seeXmax` | 0.0 (0.0155 for qf), 1.4 | Depth range of the track (µm) |
 | `seeGenTau` | 1.0e-12 | Width of the generation pulse (s); centred at 3·seeGenTau |
 | `seeTinit`, `seeTend`, `seeUserStep` | 1.0e-15, 1.0e-9, 0.0 | Transient first step, end time, step cap (0 = none) |
+| `srhAtStrike` | 0 | With `srhTau`, leave SRH out of the DC ramp and switch it on at the strike (field `SrhOn`, from ~0 to 1). Added 2026-12-19 because the HighK off-state ramp to 28 V fails with SRH on (seeDecay28); Ian OK |
 | `seeCutTimes` | {1e-13 1e-12 ... 1e-7} | Times of the `<tag>_cuts_<k>.txt` cuts |
 | `seeMapTimes`, `seeMapDC` | {}, 0 | Times of the `<tag>_map_<k>.vtk` maps; 1 = also a map of the DC state |
 | `seeInjectOnly` | unset | 1 = stop after the qf injection checks |
