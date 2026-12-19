@@ -3375,3 +3375,6 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
   - B at Vg −1.5, −1, −0.5 and 0 V at p 1.6 mV (Vd_step 0.00625), each with its band-only N0 at Vd_step 0.025, all to Vd 1.5 V;
   - B at Vg +1 V to 1 V with `vdCuts=1`, to check voltage sharing between the gated channel and the damaged spot.
 - Purpose: an onset-vs-Vg curve from −2 to +1 V. The model's onset comes earlier at more positive Vg, the opposite of measured.
+- **Two early failures (Dec 19, both in the DC drain ramp, before the strike):**
+  - seePos28 task 0 (SiN, y −0.6) died at 41 min with a bus error (core dump) during a retry near Vd 10 V. Other tasks show the usual ~80 retries, as in fxSeeMap28 and fxStrikeField28, so the crash looks intermittent. Resubmitted unchanged.
+  - seeDecay28 task 1 (HighK, SRH on) ended with `RAMP GAVE UP D at 7.0` (stalled at 6.39 V). SRH also acts in the DC ramp. Added line 2 `decay_hk_y0.53_r2` with Vd_rampStep 0.5 and retryDepth 8 (solver side only) and resubmitted it.
