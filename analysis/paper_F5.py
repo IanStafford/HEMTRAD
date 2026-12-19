@@ -183,16 +183,25 @@ def draw(ax, pts, key, el, col=SIN, y="dd", lw=LW, z=3):
     return x, v
 
 
-def main(out=OUT):
+def main(out=OUT, rows=1):
+    """rows 1 (Ian, 2026-12-19): one row of the drawdown, depth, shrinking-drop and mesh panels, lettered (a)-(d);
+    rows 2: the earlier 2 x 3 layout with the onset (b) and band Id-Vd (d) panels."""
+    rows = int(rows)
     out = os.path.abspath(os.path.expanduser(out))
     os.chdir(ROOT)
     S, EQ = series(), equal_p()
     M, ST = mesh()
 
-    fig = plt.figure(figsize=(WIDE, 3.75))
-    gs = fig.add_gridspec(2, 3, left=0.075, right=0.985, top=0.885, bottom=0.105, wspace=0.42, hspace=0.62)
-    axa, axb, axc = (fig.add_subplot(gs[0, k]) for k in range(3))
-    axd, axe, axf = (fig.add_subplot(gs[1, k]) for k in range(3))
+    if rows == 2:
+        fig = plt.figure(figsize=(WIDE, 3.75))
+        gs = fig.add_gridspec(2, 3, left=0.075, right=0.985, top=0.885, bottom=0.105, wspace=0.42, hspace=0.62)
+        axa, axb, axc = (fig.add_subplot(gs[0, k]) for k in range(3))
+        axd, axe, axf = (fig.add_subplot(gs[1, k]) for k in range(3))
+    else:
+        fig = plt.figure(figsize=(WIDE, 2.3))
+        gs = fig.add_gridspec(1, 4, left=0.06, right=0.985, top=0.80, bottom=0.18, wspace=0.45)
+        axa, axc, axe, axf = (fig.add_subplot(gs[0, k]) for k in range(4))
+        axb = axd = None
 
     # (a) fall size of the two collapses
     for key in ("B", "lev"):
@@ -207,15 +216,16 @@ def main(out=OUT):
     axa.text(0.00072, 96.6, f"{ft:.1f} / {fr:.1f}\n(T / R)", color=INK2, fontsize=6.5, ha="right", va="center",
              linespacing=0.95)
 
-    # (b) onset of the two collapses
-    for key in ("B", "lev"):
-        for el in ("T", "R"):
-            draw(axb, S[(key, el)], key, el, y="onset")
-    pax(axb)
-    axb.set_ylim(0.355, 0.47)
-    axb.set_ylabel("onset Vd (V)")
-    axb.text(0.0105, 0.4605, "0.40 eV strike", color=INK, fontsize=7.5, ha="center", va="bottom")
-    axb.text(0.0105, 0.362, "B", color=INK, fontsize=7.5, ha="center", va="bottom")
+    if axb is not None:
+        # (b) onset of the two collapses
+        for key in ("B", "lev"):
+            for el in ("T", "R"):
+                draw(axb, S[(key, el)], key, el, y="onset")
+        pax(axb)
+        axb.set_ylim(0.355, 0.47)
+        axb.set_ylabel("onset Vd (V)")
+        axb.text(0.0105, 0.4605, "0.40 eV strike", color=INK, fontsize=7.5, ha="center", va="bottom")
+        axb.text(0.0105, 0.362, "B", color=INK, fontsize=7.5, ha="center", va="bottom")
 
     # (c) depth of the two collapses, upper bounds at the finest p
     ub = offset_copy(axc.transData, fig=fig, x=4.6, y=0, units="points")   # bound marker: 4.6 pt right of its point
@@ -235,26 +245,27 @@ def main(out=OUT):
                loc="upper right", borderaxespad=0.1, handletextpad=0.2, handlelength=0.8, fontsize=6.5,
                labelcolor=INK2)
 
-    # (d) the stress-only band at the fixed-pass protocol and at the finest p
     band = {(el, p): (d, f) for el in ("T", "R") for p, d, f in S[("band", el)]}
-    for el in ("T", "R"):
-        for p, col, lw in ((0.025, SIN_LIGHT, 1.2), (0.00078125, SIN, 1.1)):
-            d, _ = band[(el, p)]
-            axd.plot(d[:, 0], d[:, 1], ls=LS_T if el == "T" else LS_R, color=col, lw=lw, zorder=3 if p < 0.01 else 2)
-    d, f = band[("T", 0.025)]
-    k = int(np.argmin(np.abs(d[:, 0] - (f["onset"] + 0.2))))
-    axd.annotate("", xy=(f["vfloor"], f["floor"]), xytext=(f["vfloor"], f["peak"]),
-                 arrowprops=dict(arrowstyle="<|-|>", color=INK2, lw=0.7, mutation_scale=5, shrinkA=0, shrinkB=0))
-    axd.text(f["vfloor"] + 0.08, (f["peak"] + f["floor"]) / 2, f"DD {f['dd']:.0f} (T)", color=INK2, fontsize=6.5,
-             ha="left", va="center")
-    axd.text(2.45, 205, "p 25 mV\n(fixed-pass)", color=INK2, fontsize=7, ha="left", va="top", linespacing=1.0)
-    axd.text(2.45, 428, "p 0.78 mV", color=INK, fontsize=7, ha="left", va="bottom")
-    axd.set_xlim(0, 4)
-    axd.set_ylim(0, 480)
-    axd.set_xlabel("Vd (V)")
-    axd.set_ylabel("Id at Vgs +1 V (mA/mm)")
-    axd.text(0.10, 0.04, "band 6e17 (stress only)", transform=axd.transAxes, color=INK, fontsize=7, ha="left",
-             va="bottom")
+    if axd is not None:
+        # (d) the stress-only band at the fixed-pass protocol and at the finest p
+        for el in ("T", "R"):
+            for p, col, lw in ((0.025, SIN_LIGHT, 1.2), (0.00078125, SIN, 1.1)):
+                d, _ = band[(el, p)]
+                axd.plot(d[:, 0], d[:, 1], ls=LS_T if el == "T" else LS_R, color=col, lw=lw, zorder=3 if p < 0.01 else 2)
+        d, f = band[("T", 0.025)]
+        k = int(np.argmin(np.abs(d[:, 0] - (f["onset"] + 0.2))))
+        axd.annotate("", xy=(f["vfloor"], f["floor"]), xytext=(f["vfloor"], f["peak"]),
+                     arrowprops=dict(arrowstyle="<|-|>", color=INK2, lw=0.7, mutation_scale=5, shrinkA=0, shrinkB=0))
+        axd.text(f["vfloor"] + 0.08, (f["peak"] + f["floor"]) / 2, f"DD {f['dd']:.0f} (T)", color=INK2, fontsize=6.5,
+                 ha="left", va="center")
+        axd.text(2.45, 205, "p 25 mV\n(fixed-pass)", color=INK2, fontsize=7, ha="left", va="top", linespacing=1.0)
+        axd.text(2.45, 428, "p 0.78 mV", color=INK, fontsize=7, ha="left", va="bottom")
+        axd.set_xlim(0, 4)
+        axd.set_ylim(0, 480)
+        axd.set_xlabel("Vd (V)")
+        axd.set_ylabel("Id at Vgs +1 V (mA/mm)")
+        axd.text(0.10, 0.04, "band 6e17 (stress only)", transform=axd.transAxes, color=INK, fontsize=7, ha="left",
+                 va="bottom")
 
     # (e) drops that shrink with p; equal-p check (crosses just right of p 6.25 mV, joined to the T point at that p)
     XSH = {"N2": 0.74, "N1": 1.25}   # where the R lines leave a gap: N2 on the fine side, N1 on the coarse side
@@ -286,11 +297,11 @@ def main(out=OUT):
     axf.plot(h, [r[4] for r in M["N1"]], ls=LS_T, color=SIN_LIGHT, lw=LW, zorder=2)
     axf.plot(h, [r[4] for r in M["N1"]], MK["N1"], ms=MS["^"], color=SIN_LIGHT, ls="none", zorder=2)
     axf.set_xscale("log")
-    axf.set_xlim(12.5, 1.32)
+    axf.set_xlim(12.5, 1.32 if rows == 2 else 1.0)
     axf.set_xticks([10, 5, 2.5])
     axf.set_xticklabels(["10", "5", "2.5"])
     axf.xaxis.set_minor_locator(NullLocator())
-    axf.set_xlabel("mesh spacing at the strikes (nm)")
+    axf.set_xlabel("mesh spacing at the strikes (nm)" if rows == 2 else "mesh at the strikes (nm)")
     axf.set_ylabel("first drop (mA/mm)")
     axf.set_ylim(0, 400)
     lab = {"N2": "N2", "lev": "0.40 eV", "N1": "N1"}
@@ -305,19 +316,21 @@ def main(out=OUT):
     axf.text(0.5, 0.535, f"28 V field within {100 * (max(fs) - min(fs)) / min(fs):.2f}%\n"
              f"placed damage within {dmax:.1f}%\nfirst-drop onset unchanged",
              transform=axf.transAxes, color=INK2, fontsize=6.5, ha="center", va="center", linespacing=1.15)
-    axf.text(0.03, 0.985, "T, fixed-pass protocol (p 25 mV):\nchecks the mesh, not the drops",
+    axf.text(0.03, 0.985, "T, fixed-pass protocol (p 25 mV):\nchecks the mesh, not the drops" if rows == 2
+             else "T, fixed-pass (p 25 mV):\nchecks mesh, not drops",
              transform=axf.transAxes, color=INK2, fontsize=6.5, ha="left", va="top", linespacing=1.05)
 
-    for ax, s in zip((axa, axb, axc, axd, axe, axf), "abcdef"):
+    axs = [ax for ax in (axa, axb, axc, axd, axe, axf) if ax is not None]
+    for ax, s in zip(axs, "abcdef"):
         grid(ax)
-        letter(ax, s, x=-0.17, y=1.05)
+        letter(ax, s, x=-0.17 if rows == 2 else -0.22, y=1.05)
 
     handles = [Line2D([], [], color=INK2, ls=LS_T, lw=LW, marker="s", ms=3.2, mfc=INK2),
                Line2D([], [], color=INK2, ls=LS_R, lw=LW, marker="s", ms=3.2, mfc="white")]
     leg = fig.legend(handles, ["T: triangles (FLOOXS 2D)", "R: rectangles (2D, second implementation)"],
                      loc="upper left", bbox_to_anchor=(0.07, 0.995), ncol=2, handlelength=2.6, columnspacing=1.3,
                      fontsize=7)
-    cond = fig.text(0.985, 0.962, "SiN, Vgs +1 V, 4 fill passes per Vd point (× in (e): 16)", color=INK2,
+    cond = fig.text(0.985, 0.962, f"SiN, Vgs +1 V, 4 fill passes per Vd point (× in ({'e' if rows == 2 else 'c'}): 16)", color=INK2,
                     fontsize=7, ha="right", va="center")
     fig.canvas.draw()
     rl, rc = leg.get_window_extent(), cond.get_window_extent()
@@ -337,6 +350,8 @@ def main(out=OUT):
         for n in (16, 2):
             p, f = EQ[(key, n)]
             print(f"  {key} {'0.1 V x 16' if n == 16 else '0.05 V x 2'} (p {p:g}): DD {f['dd']:.1f}, onset {f['onset']:.3f}")
+    if rows == 1:
+        print("(band 6e17 panel not drawn in the one-row layout; numbers below)")
     print("(d) band 6e17 Id (mA/mm) at 1 / 2 / 4 V:")
     for (el, p), (d, f) in sorted(band.items()):
         if p in (0.025, 0.00078125):
