@@ -32,12 +32,26 @@ Branches `explore/field-capture` and `explore/gate-injection` (on GitHub; workst
 
 ## Converged check on the fixed contact (Dec 8)
 - At the converged protocol (p 0.0016, [[p-convergence]] §12) the field-scaled strike B collapses at Vg +1 V with onset 0.394 V (T) / 0.381 V (R), and at Vg −2 V with onset 0.450 V (T) / 0.4375 V (R). So the model's collapse still comes **earlier at more positive Vg**, the opposite of the measured trend, as in section A.
-- Only two biases were run, and Vg +1 V lies outside the measured bias range. Whether the onset moves monotonically between them is untested (inference).
+- Only two biases were run, and Vg +1 V lies outside the measured bias range. The vgTrend check (next section) fills in the biases between them.
+
+## Onset at six biases (vgTrend 56035633, Dec 19)
+- Same state and protocol as convChk task 6 (SiN, band 2e17 + B, T, p 1.6 mV): B at Vg −1.5, −1, −0.5 and 0 V with band-only N0 references, and B at +1 V with `vdCuts`, all to Vd ≤ 1.5 V. All 9 logs are clean (RADIV DONE, no retries or give-ups). Figure `figures/rad/fpfix/vgtrend.png` (`analysis/plot_vgTrend.py`; metrics of `plot_convChk.fall`, v50 = first point at or below half the peak, curves cut at 1.5 V).
+
+| Vg (V) | −2 | −1.5 | −1 | −0.5 | 0 | +1 |
+|---|---|---|---|---|---|---|
+| onset (V) | 0.450 | 0.425 | 0.419 | 0.4125 | 0.400 | 0.394 |
+| v50 (V) | 0.481 | 0.456 | 0.450 | 0.444 | 0.4375 | 0.431 |
+| DD (mA/mm) | 79.4 | 84.2 | 87.8 | 90.4 | 91.6 | 92.4 |
+| depth to 1.5 V (dec, upper bound) | 3.97 | 3.72 | 3.54 | 3.41 | 3.38 | 3.30 |
+
+- **The onset moves monotonically and gradually earlier as Vg rises:** 0.056 V over 3 V, with the biggest step (0.025 V) between −2 and −1.5 V. It is not switch-like, and every bias falls inside or just below the 0.4-0.5 V window. So the model's ordering is opposite to the measured one at every bias run, not only at the two end points.
+- The current at Vd 0.1 V with B is 0.68-0.69 of N0 at every Vg from −1.5 to 0 V.
+- The +1 V field cuts (voltage sharing between the gated channel and the damaged spot) are in `results/20261219_vgTrend/task_8/*_vdcuts.txt` and have not been read yet.
 
 ## Reading
 Only a mechanism that sees **Vd − Vg** (the gate-edge field) gives the measured trend, and it needs positive feedback to collapse sharply; a trap sheet along the surface supplies both. This is the classic "virtual gate" (Vetury et al., IEEE TED 2001). The hot-electron energy balance explains the measured onset voltage only for access-region traps, which are current-driven.
 
-Open: gradual vs switch-like shift (needs the new data: onset at each Vg); creep and depth of the collapse; whether gate-edge hot-electron traps (A) give the trend without new physics.
+Open: gradual vs switch-like shift in the measured data (the model's shift is gradual, Dec 19); creep and depth of the collapse; whether gate-edge hot-electron traps (A) give the trend without new physics.
 
 ## Converged fill (fillConv, Oct 16–17)
 - **What it does:** `fillConv 1` (branch `explore/field-capture`) iterates each Vd point until the trapped charge stops changing, instead of a fixed 4 rounds.
