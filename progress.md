@@ -3378,3 +3378,10 @@ Submitted **job 44441813** → `results/20261002_posMapLate/`. Polling every 5 m
 - **Two early failures (Dec 19, both in the DC drain ramp, before the strike):**
   - seePos28 task 0 (SiN, y −0.6) died at 41 min with a bus error (core dump) during a retry near Vd 10 V. Other tasks show the usual ~80 retries, as in fxSeeMap28 and fxStrikeField28, so the crash looks intermittent. Resubmitted unchanged.
   - seeDecay28 task 1 (HighK, SRH on) ended with `RAMP GAVE UP D at 7.0` (stalled at 6.39 V). SRH also acts in the DC ramp. Added line 2 `decay_hk_y0.53_r2` with Vd_rampStep 0.5 and retryDepth 8 (solver side only) and resubmitted it.
+
+## 2026-12-19 — Paper decisions (Ian) and the HfO2 N0 run
+
+- **Vg trend in the paper:** decide once vgTrend is read.
+- **Captions:** short, about 80-120 words. The details (the second implementation, the lean-mesh link, the N1 retry caveat, the list of controls) move to the body text.
+- **F5:** one row (a, c, e, f), panel (d) dropped. The band result goes in one sentence of text.
+- **F4:** no window shading, no linear-Id row, the fade stays as drawn. Run HfO2 N0 at Vg +1 V at p 6.25 mV (`sweeps/params_hkN0p.txt`, 1 task, convChk's HighK c3d N0 levers at Vd_step 0.00625 to 4 V). This removes the one p exception in the F4 caption.
